@@ -25,6 +25,7 @@ STAGE_CONTEXT: dict[str, frozenset[str]] = {
     "propose_value": frozenset({"field", "level", "previous"}),
     "generate": frozenset(),
     "generate_part": frozenset({"part"}),  # 병렬 생성의 조각 하나(policy.parallel_generation)
+    "refine": frozenset({"request", "target", "result_text"}),  # 고쳐 달라고 말하기: 요청 글, 고른 섹션 제목(없으면 None), 지금 결과 글
     "validate": frozenset({"result_text"}),
     "image": frozenset({"heading", "text"}),
 }

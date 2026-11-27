@@ -116,6 +116,24 @@ class EditSectionRequest(RequestModel):
     text: str = Field(min_length=1, max_length=2500)  # 디자인의 문구 입력 상한
 
 
+REFINE_REQUEST_MAX = 500
+
+
+class RefineRequest(RequestModel):
+    """고쳐 달라고 말하기. section_order가 있으면 그 섹션만 고친다."""
+
+    request: str
+    section_order: int | None
+
+    @field_validator("request")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        value = value.strip()
+        if not 1 <= len(value) <= REFINE_REQUEST_MAX:
+            raise ValueError(f"고쳐 달라는 내용은 1~{REFINE_REQUEST_MAX}자로 적어 주세요.")
+        return value
+
+
 class RenameSessionRequest(RequestModel):
     name: str  # 공백(줄바꿈·탭 포함)을 하나로 접고 앞뒤를 뺀 1~40자
 

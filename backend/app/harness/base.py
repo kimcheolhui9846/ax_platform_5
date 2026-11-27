@@ -6,7 +6,7 @@
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -206,12 +206,16 @@ def generate_reason(state: SessionState) -> VersionReason:
 
 
 def new_version(
-    state: SessionState, result: GenerationResult, report: ValidationReport, private: frozenset[str]
+    state: SessionState,
+    result: GenerationResult,
+    report: ValidationReport,
+    private: frozenset[str],
+    reason: VersionReason,
 ) -> ResultVersion:
     """[코드·순수] 방금 만든 결과의 버전 기록. 그때의 사실·가정·미정·보완 정보를 복사해 함께 남긴다."""
     return ResultVersion.snapshot(
         len(state.versions) + 1,
-        generate_reason(state),
+        reason,
         result,
         report,
         state.facts,
@@ -641,22 +645,55 @@ class BaseHarness:
     # ── 생성·검증 ─────────────────────────────────────────────
 
     def generate(self, state: SessionState) -> None:
-        """[LLM] 현재 정보로 결과를 만든다. 언제든 부를 수 있다(설계서 원칙 8).
+        """[LLM] 현재 정보로 결과를 만든다. 언제든 부를 수 있다(설계서 원칙 8)."""
+        self._produce(state, generate_reason(state), lambda: self._draft(state))
+
+    def _draft(self, state: SessionState) -> GenerationResult:
+        """[LLM] 생성 단계의 초안. 정책에 parallel_generation이 있으면 조각으로 나눠 동시에 부른다."""
+        if self.policy.parallel_generation is not None:
+            return self._generate_parts(state)
+        return to_generation_result(self._call_retrying_bad_output(state, "generate", self.result_model))
+
+    def refine(self, state: SessionState, request: str, section_order: int | None) -> bool:
+        """[LLM] 고쳐 달라고 말하기: 지금 결과 글과 요청 글로 결과를 다시 쓴 새 버전(refine).
+
+        지금 세션의 기준(사실·가정·미정·보완 정보)으로 만드는 새 생성이라 원자성·실패·이미지·검증 규칙이 generate와 같다.
+        섹션을 고르면 그 섹션만 고치라고 지시한다. 병렬 생성 정책과 상관없이 한 번 부른다.
+        결과가 없을 때는 부르지 않는다(라우터 404). 고른 섹션이 없으면 False(세션 그대로). 빈 요청이면 HarnessError.
+        """
+        cleaned = request.strip()
+        if not cleaned:
+            raise HarnessError("고쳐 달라는 내용을 적어 주세요.")
+        current = state.result
+        target = None
+        if section_order is not None:
+            section = next((s for s in current.sections if s.order == section_order), None)
+            if section is None:
+                return False
+            target = section.heading
+        self._produce(
+            state,
+            VersionReason.REFINE,
+            lambda: to_generation_result(
+                self._call_retrying_bad_output(
+                    state, "refine", self.result_model, request=cleaned, target=target, result_text=current.full_text
+                )
+            ),
+        )
+        return True
+
+    def _produce(self, state: SessionState, reason: VersionReason, draft: Callable[[], GenerationResult]) -> None:
+        """[LLM] 초안(draft)을 만들고 가정 합치기·근거 옮기기·이미지·검증을 거쳐 새 버전으로 반영한다(generate·refine 공통).
 
         먼저 계산하고 마지막에 반영한다. 실패하면 질문·입력은 그대로 두고 FAILED로만 표시한다.
         사용자에게 보일 문구는 하네스가 정하지 않는다. 뷰가 FAILED 상태에서 만든다.
         HarnessError(사용자 입력·규칙 문제)는 세션을 되돌린 채 그대로 올린다(API 422).
         ProviderBusy(호출 자리가 없음)도 생성 실패가 아니므로 되돌린 채 올린다(API 503).
-        정책에 parallel_generation이 있으면 결과 항목을 조각으로 나눠 동시에 부른다(_generate_parts).
         """
         try:
             with _atomic(state):
                 state.status = SessionStatus.GENERATING
-                result = (
-                    self._generate_parts(state)
-                    if self.policy.parallel_generation is not None
-                    else to_generation_result(self._call_retrying_bad_output(state, "generate", self.result_model))
-                )
+                result = draft()
                 result.assumptions = merge_assumptions(
                     result.assumptions, state.assumptions, self.policy.labels
                 )
@@ -677,12 +714,14 @@ class BaseHarness:
         state.result = result
         state.result_stale = False
         state.validation = report
-        state.versions.append(new_version(state, result, report, self.private(state)))
+        state.versions.append(new_version(state, result, report, self.private(state), reason))
         state.status = SessionStatus.COMPLETED
 
     @staticmethod
     def _fail_generation(state: SessionState, exc: Exception) -> None:
-        """[코드] 실패를 trace에 기록하고 FAILED로 표시한다. 내부 사정은 trace에만 남는다.
+        """[코드] 생성 단계(generate·refine)의 실패를 trace에 기록하고 FAILED로 표시한다. 내부 사정은 trace에만 남는다.
+
+        단계 이름은 항상 generate로 남긴다(ProviderError는 _send가 실제 단계 이름으로 이미 남긴다).
 
         이전 결과는 그대로 남기고 result_stale도 건드리지 않는다. 입력이 그대로면 이전 결과는 여전히
         지금 입력에 맞는 결과이고, 입력이 바뀌었다면 _set_fact가 이미 true로 해 두었다.
@@ -950,16 +989,16 @@ class BaseHarness:
         return private_names(self.policy.private_fields, state.private_overrides)
 
     def _call_retrying_bad_output(
-        self, state: SessionState, stage: str, response_model: type[M]
+        self, state: SessionState, stage: str, response_model: type[M], **context: Any
     ) -> M:
         """스키마를 지키지 않은 응답(ProviderOutputError)이면 한 번만 다시 부른다.
 
         출력 구조는 제공자가 response_model로 강제한다. 프롬프트에 스키마를 싣지 않는다.
         """
         try:
-            return self._call(state, stage, response_model)
+            return self._call(state, stage, response_model, **context)
         except ProviderOutputError:
-            return self._call(state, stage, response_model)
+            return self._call(state, stage, response_model, **context)
 
     def _generate_parts(self, state: SessionState) -> GenerationResult:
         """[LLM] 조각마다 generate_part를 동시에 부르고 코드로 합친다(harness/parallel.py).

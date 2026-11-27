@@ -189,6 +189,8 @@ def render_generate_system(harness) -> str:
         "level": 3,
         "previous": [],
         "result_text": "결과",
+        "request": "더 짧게",
+        "target": None,
         "heading": "섹션 제목",
         "text": "섹션 본문",
         "part": SAMPLE_PART,

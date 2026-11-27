@@ -27,6 +27,7 @@ class VersionReason(StrEnum):
     EDIT = "edit"  # 문구 수정
     SUPPLEMENT = "supplement"  # 보완 정보 반영
     EVIDENCE = "evidence"  # 근거 자료 반영
+    REFINE = "refine"  # 고쳐 달라고 말하기(요청 글로 다시 쓴 초안)
 
 
 class ResultCard(ContractModel):

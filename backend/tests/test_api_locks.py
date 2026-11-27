@@ -57,7 +57,7 @@ def test_different_sessions_do_not_block_each_other():
         t.join(timeout=5)
 
 
-@pytest.mark.parametrize("route", ["answer", "revise", "generate", "continue", "deepen"])
+@pytest.mark.parametrize("route", ["answer", "revise", "generate", "continue", "deepen", "refine"])
 def test_mutating_routes_hold_the_session_lock_during_harness_call(monkeypatch, route):
     app = create_app(provider=MockProvider(), debug=True)
     client = api_client(app)
@@ -66,10 +66,12 @@ def test_mutating_routes_hold_the_session_lock_during_harness_call(monkeypatch, 
     harness = app.state.registry.get("product_planning")
     seen: list[bool] = []
 
+    if route == "refine":  # 결과가 있어야 한다
+        client.post(f"{BASE}/sessions/{sid}/generate")
     if route == "revise":
         client.post(f"{BASE}/sessions/{sid}/answers", json={"question_id": qid, "answer_type": "option", "option_ids": ["o1"]})
 
-    method = {"answer": "apply_answer", "revise": "revise_answer", "generate": "generate", "continue": "resume", "deepen": "deepen"}[route]
+    method = {"answer": "apply_answer", "revise": "revise_answer", "generate": "generate", "continue": "resume", "deepen": "deepen", "refine": "refine"}[route]
     original = getattr(harness, method)
 
     def spy(*args, **kwargs):
@@ -85,6 +87,8 @@ def test_mutating_routes_hold_the_session_lock_during_harness_call(monkeypatch, 
         response = client.post(f"{BASE}/sessions/{sid}/continue")
     elif route == "deepen":
         response = client.post(f"{BASE}/sessions/{sid}/deepen")
+    elif route == "refine":
+        response = client.post(f"{BASE}/sessions/{sid}/refine", json={"request": "더 짧게", "section_order": None})
     else:
         response = client.post(f"{BASE}/sessions/{sid}/generate")
 

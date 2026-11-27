@@ -41,6 +41,7 @@ from app.schemas.coaching import (
     CreateSessionRequest,
     EditSectionRequest,
     EvidenceItem,
+    RefineRequest,
     RenameSessionRequest,
     ResultView,
     ReviseAnswerRequest,
@@ -366,6 +367,21 @@ def save_version(
         if saved is None:
             raise HTTPException(status_code=404, detail=VERSION_NOT_FOUND_MESSAGE)
     return to_version_view(state, saved, harness.policy.fields, harness.policy.supplement_fields)
+
+
+@router.post(
+    "/sessions/{session_id}/refine", response_model=ResultView, responses=error_responses(404, 422, 502, 503)
+)
+def refine_result(
+    session_id: str, body: RefineRequest, registry: Registry, store: Store, locks: Locks, owner: Owner
+) -> ResultView:
+    """고쳐 달라고 말하기. 요청 글로 결과를 다시 쓴 새 버전(refine)."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        if state.result is None:
+            raise HTTPException(status_code=404, detail=RESULT_NOT_READY_MESSAGE)
+        if not harness.refine(state, body.request, body.section_order):
+            raise HTTPException(status_code=404, detail=SECTION_NOT_FOUND_MESSAGE)
+    return to_result_view(state, harness.policy.fields, harness.policy.supplement_fields)
 
 
 @router.patch(
