@@ -77,6 +77,26 @@ def masked_state(state: SessionState, private: frozenset[str], raw_input_field: 
     return state.model_copy(update=update)
 
 
+def private_values(state: SessionState, private: frozenset[str], raw_input_field: str | None) -> list[str]:
+    """[순수] 지금 비공개인 값들: 비공개 이름의 사실·가정·보완 정보·가져온 값, 처음 입력 필드가 비공개면 요청 글.
+
+    masked_state가 가리는 것과 같은 범위다. 사용자가 섹션 글에 도로 쓴 값을 찾아 가릴 때 쓴다(mask_values).
+    """
+    values = [item.value for items in (state.facts, state.assumptions, state.supplements) for name, item in items.items() if name in private]
+    if state.context is not None:
+        values += [i.value for i in state.context.items if i.field in private]
+    if raw_input_field is not None and raw_input_field in private:
+        values.append(state.raw_input)
+    return values
+
+
+def mask_values(text: str, values: Iterable[str]) -> str:
+    """[순수] 글 속의 각 값을 표시 글로 바꾼다. 겹치면 긴 값을 먼저 바꾸고, 빈 값은 건너뛴다."""
+    for value in sorted({v for v in values if v.strip()}, key=len, reverse=True):
+        text = text.replace(value, PRIVATE_MARK)
+    return text
+
+
 def outbound_prompt(prompt: Prompt) -> tuple[Prompt, dict[str, int]]:
     """[순수] system·user 둘 다 개인정보를 가린다. 개수는 합친다."""
     system, a = redact(prompt.system)

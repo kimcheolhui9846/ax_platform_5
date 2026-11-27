@@ -57,7 +57,7 @@ from app.harness.errors import GenerationFailed, HarnessError, PromptLeakError
 from app.harness.evidence import EvidenceSource, evidence_record, load_evidence
 from app.harness.parallel import PartResult, check_parts, merge_parts, part_models, prompt_key
 from app.harness.policy import FieldKind, FieldPolicy, load_policy
-from app.harness.privacy import NOTICE_VERSION, masked_state, outbound_prompt, private_names, redact
+from app.harness.privacy import NOTICE_VERSION, mask_values, masked_state, outbound_prompt, private_names, private_values, redact
 from app.harness.prompting import PromptRenderer
 from app.harness.stage_models import Diagnosis, GeneratedQuestion, LLMReview, ProposedValues
 from app.harness.untrusted import leaked_lines, output_texts
@@ -663,9 +663,9 @@ class BaseHarness:
         결과가 없으면 HarnessError(세션 그대로). 고른 섹션이 없으면 False(세션 그대로). 빈 요청이면 HarnessError.
 
         AI에 보내는 '지금 결과'는 사용자가 보는 섹션들을 이어 붙인 글(compose_full_text)이다. 문구 직접 고치기도
-        반영되고, 모델이 따로 쓴 복사본(full_text)과 다를 수 있어 그것은 쓰지 않는다. 바깥으로 나가는 프롬프트는
-        outbound_prompt의 개인정보 가림을 거치지만, masked_state는 사용자가 섹션에 직접 쓴 글에는 적용되지 않는다
-        (validate·image 단계와 같다).
+        반영되고, 모델이 따로 쓴 복사본(full_text)과 다를 수 있어 그것은 쓰지 않는다. 사용자가 섹션에 직접 도로 쓴
+        비공개 값이 새지 않게, 보내기 전에 그 글에서 지금 비공개인 값을 가린다(private_values·mask_values). 프롬프트는
+        그 위에 outbound_prompt의 개인정보 가림을 거친다. (validate·image 단계는 방금 AI가 만든 글만 보므로 해당 없다.)
         """
         current = state.result
         if current is None:
@@ -679,12 +679,16 @@ class BaseHarness:
             if section is None:
                 return False
             target = section.heading
+        private = self.private(state)
+        result_text = mask_values(
+            compose_full_text(current.sections), private_values(state, private, self.policy.raw_input_field)
+        )
         self._produce(
             state,
             VersionReason.REFINE,
             lambda: to_generation_result(
                 self._call_retrying_bad_output(
-                    state, "refine", self.result_model, request=cleaned, target=target, result_text=compose_full_text(current.sections)
+                    state, "refine", self.result_model, request=cleaned, target=target, result_text=result_text
                 )
             ),
         )
