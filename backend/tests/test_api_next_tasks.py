@@ -37,3 +37,34 @@ def test_context_outdated_when_source_gets_new_version():
     assert client.get(f"{BASE}/sessions/{target}").json()["context_outdated"] is False
     generate(client, source)  # 출처에 V2
     assert client.get(f"{BASE}/sessions/{target}").json()["context_outdated"] is True
+
+
+def test_next_tasks_rejects_bad_requests_with_422():
+    app = create_app()
+    mine = api_client(app)
+    sid = start(mine, "product_planning")["session_id"]
+    generate(mine, sid)
+    assert mine.get(f"{BASE}/sessions/{sid}/next-tasks", params={"version": 0}).status_code == 422
+    assert mine.get(f"{BASE}/sessions/{sid}/next-tasks").status_code == 422
+    anonymous = api_client(app, client_id=None)
+    assert anonymous.get(f"{BASE}/sessions/{sid}/next-tasks", params={"version": 1}).status_code == 422
+
+
+def test_context_outdated_stays_false_after_source_deleted():
+    client = api_client(create_app())
+    source = start(client, "product_planning")["session_id"]
+    generate(client, source)
+    target = start(client, "branding", from_session_id=source, from_version=1)["session_id"]
+    generate(client, source)
+    assert client.delete(f"{BASE}/sessions/{source}").status_code == 204
+    assert client.get(f"{BASE}/sessions/{target}").json()["context_outdated"] is False
+
+
+def test_next_tasks_ignores_session_whose_context_was_cleared():
+    client = api_client(create_app())
+    source = start(client, "product_planning")["session_id"]
+    generate(client, source)
+    target = start(client, "branding", from_session_id=source, from_version=1)["session_id"]
+    assert client.delete(f"{BASE}/sessions/{target}/context").status_code == 200
+    items = client.get(f"{BASE}/sessions/{source}/next-tasks", params={"version": 1}).json()
+    assert next(i for i in items if i["task_type"] == "branding")["started_session_id"] is None

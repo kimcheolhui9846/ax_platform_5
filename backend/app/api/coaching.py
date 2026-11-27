@@ -99,8 +99,9 @@ def _context_outdated(store: SessionStore, state: SessionState) -> bool:
     if state.context is None:
         return False
     source = store.get(state.context.session_id)
-    mine = source is not None and source.owner_id == state.owner_id and source.versions
-    return context_outdated(state.context.version, source.versions[-1].version if mine else None)
+    if source is None or source.owner_id != state.owner_id or not source.versions:
+        return context_outdated(state.context.version, None)
+    return context_outdated(state.context.version, source.versions[-1].version)
 
 
 def _view(store: SessionStore, state: SessionState, harness: BaseHarness) -> SessionView:
