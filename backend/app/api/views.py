@@ -167,7 +167,7 @@ def session_finished(state: SessionState) -> bool:
     )
 
 
-def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
+def to_session_view(state: SessionState, harness: BaseHarness, context_outdated: bool) -> SessionView:
     """can_generate는 비동기 생성을 도입할 때를 위해 남겨 둔 값이다(지금 생성은 동기라 항상 true)."""
     private = harness.private(state)
     return SessionView(
@@ -192,6 +192,7 @@ def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
         private_names=sorted(private),
         supplements_changed=supplements_changed(state.supplements, state.versions[-1] if state.versions else None),
         context=to_session_context(state.context, harness.policy.labels) if state.context else None,
+        context_outdated=context_outdated,
         can_generate=state.status is not SessionStatus.GENERATING,
         has_result=state.result is not None,
         result_stale=state.result_stale,

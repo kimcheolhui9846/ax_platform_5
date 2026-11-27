@@ -199,6 +199,7 @@ class SessionView(ContractModel):
     private_names: list[str]  # 지금 비공개인 필드·보완 항목 이름(정렬)
     supplements_changed: bool  # 보완 정보가 마지막 결과에 반영되지 않았다
     context: SessionContext | None  # 이전 과제에서 가져온 기준
+    context_outdated: bool  # 가져온 작업(출처)에 가져온 뒤 새 버전이 생겼다
     can_generate: bool
     has_result: bool  # 이전에 만든 결과가 있어 GET /result로 다시 볼 수 있다
     result_stale: bool
@@ -294,3 +295,13 @@ class EvidenceItem(ContractModel):
     url: str
     applies_to: CardType
     record: EvidenceProposalView | None  # 결과에 붙일 점검 문구(배경 자료면 None)
+
+
+class NextTaskItem(ContractModel):
+    """과제 고르기 목록의 과제 하나. carried_count는 이 결과에서 가져올 수 있는 내용 수, started_session_id는 이미 이어 온 내 작업."""
+
+    task_type: str
+    title: str
+    description: str
+    carried_count: int
+    started_session_id: str | None

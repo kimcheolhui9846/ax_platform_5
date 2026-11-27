@@ -1,8 +1,10 @@
+from datetime import timedelta
+
 import pytest
 
-from app.core.state import SessionStatus
+from app.core.state import CarriedContext, SessionState, SessionStatus
 from app.harness.errors import HarnessError
-from app.harness.finish import is_finished
+from app.harness.finish import context_outdated, is_finished, started_from
 
 
 def test_finished_when_marked_version_is_latest_and_fresh():
@@ -68,3 +70,27 @@ def test_unfinish_clears_mark(harness):
     harness.unfinish(state)
     harness.unfinish(state)  # 멱등
     assert state.finished_version is None
+
+
+def test_context_outdated_only_when_source_has_newer_version():
+    assert context_outdated(carried_version=1, source_latest=2)
+    assert not context_outdated(carried_version=2, source_latest=2)
+    assert not context_outdated(carried_version=1, source_latest=None)  # 출처가 지워졌거나 남의 것
+
+
+def _carried_session(task: str, source: str, minutes: int) -> SessionState:
+    context = CarriedContext(session_id=source, task_type="product_planning", version=1, title="t", summary="")
+    state = SessionState(task_type=task, context=context)
+    state.updated_at = state.updated_at + timedelta(minutes=minutes)
+    return state
+
+
+def test_started_from_picks_latest_session_of_that_task_from_that_source():
+    older = _carried_session("branding", "sess_a", 0)
+    newer = _carried_session("branding", "sess_a", 5)
+    other_source = _carried_session("branding", "sess_b", 9)
+    other_task = _carried_session("marketing_content", "sess_a", 9)
+    plain = SessionState(task_type="branding")  # 가져온 기준을 뺐거나 처음부터 시작한 세션
+    states = [older, newer, other_source, other_task, plain]
+    assert started_from(states, "sess_a", "branding") == newer.session_id
+    assert started_from(states, "sess_a", "ir_pitch") is None
