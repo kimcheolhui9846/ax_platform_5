@@ -26,6 +26,7 @@ from app.core.results import (
     ValidationReport,
     VersionReason,
     carry_evidence,
+    compose_full_text,
     image_target,
     section_text,
     sections_from_cards,
@@ -659,12 +660,19 @@ class BaseHarness:
 
         지금 세션의 기준(사실·가정·미정·보완 정보)으로 만드는 새 생성이라 원자성·실패·이미지·검증 규칙이 generate와 같다.
         섹션을 고르면 그 섹션만 고치라고 지시한다. 병렬 생성 정책과 상관없이 한 번 부른다.
-        결과가 없을 때는 부르지 않는다(라우터 404). 고른 섹션이 없으면 False(세션 그대로). 빈 요청이면 HarnessError.
+        결과가 없으면 HarnessError(세션 그대로). 고른 섹션이 없으면 False(세션 그대로). 빈 요청이면 HarnessError.
+
+        AI에 보내는 '지금 결과'는 사용자가 보는 섹션들을 이어 붙인 글(compose_full_text)이다. 문구 직접 고치기도
+        반영되고, 모델이 따로 쓴 복사본(full_text)과 다를 수 있어 그것은 쓰지 않는다. 바깥으로 나가는 프롬프트는
+        outbound_prompt의 개인정보 가림을 거치지만, masked_state는 사용자가 섹션에 직접 쓴 글에는 적용되지 않는다
+        (validate·image 단계와 같다).
         """
+        current = state.result
+        if current is None:
+            raise HarnessError("아직 생성된 결과가 없습니다.")
         cleaned = request.strip()
         if not cleaned:
             raise HarnessError("고쳐 달라는 내용을 적어 주세요.")
-        current = state.result
         target = None
         if section_order is not None:
             section = next((s for s in current.sections if s.order == section_order), None)
@@ -676,7 +684,7 @@ class BaseHarness:
             VersionReason.REFINE,
             lambda: to_generation_result(
                 self._call_retrying_bad_output(
-                    state, "refine", self.result_model, request=cleaned, target=target, result_text=current.full_text
+                    state, "refine", self.result_model, request=cleaned, target=target, result_text=compose_full_text(current.sections)
                 )
             ),
         )
