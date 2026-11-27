@@ -243,7 +243,8 @@ function settle(done: AppState, inflight: Inflight, action: Settled): AppState {
       return { ...done, nextTasks: { sessionId: action.sessionId, version: action.version, items: action.items } };
     case "sessionFinished":
       // 저장 표시가 바뀌었으니 결과는 다시 받고, 결과물 목록은 새로 받는다
-      return { ...done, route: { name: "documents" }, session: action.session, sessionOutdated: false, result: null, version: null, sessions: null, toast: action.notice };
+      // 이동은 navigate를 거쳐 stalled·목록·이미지 같은 남은 값도 정리한다. 받은 세션은 그대로 둔다(다시 열 때 마무리 표시가 맞다)
+      return { ...navigate(done, { name: "documents" }), session: action.session, sessionOutdated: false, result: null, version: null, sessions: null, toast: action.notice };
     case "carryLoaded":
       return { ...done, carry: { task: action.task, key: action.key, context: action.context } };
     case "evidenceLoaded":

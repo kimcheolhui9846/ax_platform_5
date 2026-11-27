@@ -434,6 +434,15 @@ describe("과제 단위 흐름", () => {
     expect(state.toast).toBe("n");
   });
 
+  it("마무리 이동은 화면 이동처럼 남은 값을 정리한다", () => {
+    const session = makeSession({ session_id: "sess_1", finished: true });
+    const base: AppState = { ...initialState(route), session: makeSession({ session_id: "sess_1" }), stalled: "nextTasks:sess_1:1", nextTasks: { sessionId: "sess_1", version: 1, items } };
+    const state = reducer(waiting(base, 1), { type: "sessionFinished", seq: 1, session, notice: "n" });
+    expect(state.stalled).toBeNull();
+    expect(state.nextTasks).toBeNull();
+    expect(state.route).toEqual({ name: "documents" });
+  });
+
   it("지운 작업이 지금 세션이면 목록도 버린다", () => {
     const base: AppState = { ...initialState(route), session: makeSession({ session_id: "sess_1" }), nextTasks: { sessionId: "sess_1", version: 1, items } };
     const state = reducer(waiting(base, 1), { type: "sessionDeleted", seq: 1, sessionId: "sess_1", notice: "x" });

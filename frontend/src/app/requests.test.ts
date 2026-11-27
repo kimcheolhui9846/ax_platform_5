@@ -189,6 +189,4 @@ describe("loadAsset", () => {
   it("예외가 나면 null이다", async () => {
     vi.mocked(getAsset).mockRejectedValue(new TypeError("Failed to fetch"));
     expect(await loadAsset("a")).toBeNull();
-  });
-
-});
+  });});
