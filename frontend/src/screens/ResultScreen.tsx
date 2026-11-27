@@ -1,4 +1,5 @@
 import { useId } from "react";
+import type { JSX } from "react";
 import type { ResultView, SessionView, TaskSummary, VersionSummary } from "../api/types";
 import { FlowSummary } from "../components/FlowSummary";
 import { DownloadMenu } from "../components/DownloadMenu";
@@ -75,6 +76,7 @@ type SideProps = {
   onChangeAnswers: (() => void) | null;
   onContinue: () => void;
   onDownload: (format: DocumentFormat) => void;
+  next: JSX.Element | null;
 };
 
 /** 결과 화면 오른쪽: 흐름 요약과 다음 할 일(다시 만들기·저장·답변 바꾸기·이어 가기·내려받기). */
@@ -93,6 +95,7 @@ export function ResultSide({
   onChangeAnswers,
   onContinue,
   onDownload,
+  next,
 }: SideProps) {
   const hintId = useId();
   const stale = session.result_stale;
@@ -149,6 +152,7 @@ export function ResultSide({
         </button>
         <DownloadMenu full disabled={busy || stale} describedBy={hinted} onDownload={onDownload} />
       </div>
+      {next}
       {stale && (
         <p id={hintId} className="small muted">
           {STALE_SAVE_HINT}

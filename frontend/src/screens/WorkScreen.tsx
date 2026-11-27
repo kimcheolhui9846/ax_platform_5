@@ -29,7 +29,10 @@ export function WorkScreen({ sessions, busy, onResume, onRename, onDelete, onHom
         sessions.map((summary) => (
           <article key={summary.session_id} className="card listitem">
             <div className="grow stack8">
-              <h2>{`${summary.name} · ${summary.title}`}</h2>
+              <div className="row">
+                <h2>{`${summary.name} · ${summary.title}`}</h2>
+                {summary.finished && <span className="small">마무리</span>}
+              </div>
               <p className="muted">{`${modeName(summary.mode)} · ${stageLabel(summary)} · ${formatDate(summary.updated_at)}`}</p>
             </div>
             <div className="item-buttons">

@@ -497,7 +497,7 @@ describe("생성 실패 화면", () => {
 });
 
 describe("ContextBox", () => {
-  const html = (context = makeContext(), busy = false) => renderToString(<ContextBox context={context} busy={busy} onExclude={noop} />);
+  const html = (context = makeContext(), busy = false, outdated = false) => renderToString(<ContextBox context={context} busy={busy} outdated={outdated} onExclude={noop} />);
 
   it("라벨·제목·요약·항목 한 줄·제외 버튼", () => {
     const rendered = html(makeContext({ items: [
@@ -510,6 +510,11 @@ describe("ContextBox", () => {
     expect(rendered).toContain("상품: 향초 · 고객: 집들이");
     expect(rendered).toContain("가져온 내용 제외");
     expect(rendered).not.toContain("disabled");
+  });
+
+  it("가져온 작업에 새 버전이 있을 때만 안내한다", () => {
+    expect(html(makeContext(), false, true)).toContain("가져온 작업에 새 버전이 있어요");
+    expect(html()).not.toContain("가져온 작업에 새 버전이 있어요");
   });
 
   it("이전 작업에서 비공개였던 항목에는 'AI에 보내지 않음'을 붙인다", () => {
@@ -591,20 +596,25 @@ describe("작업 이름·삭제 대화상자", () => {
 });
 
 describe("SavedMain", () => {
-  const html = (next: { title: string; onStart: () => void } | null) =>
-    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} next={next} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+  const html = () =>
+    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
 
-  it("버튼 넷(이어가기 포함)도 한 줄 묶음 하나에 내려받기 메뉴가 같이 있다", () => {
-    const out = html({ title: "마케팅", onStart: noop });
+  it("버튼 줄 하나에 목록·다시 보기·내려받기 메뉴가 같이 있고, 세 갈래는 그 아래에 놓인다", () => {
+    const out = html();
     expect(out.match(/class="saved-actions"/g)).toHaveLength(1);
     const group = out.match(/<div class="saved-actions">.*?<\/div><\/div>/)?.[0] ?? "";
-    expect(group).toContain("이 결과로 마케팅 시작");
     expect(group).toContain("결과물 목록 보기");
     expect(group).toContain("저장한 결과 다시 보기");
     expect(group).toContain('class="download-menu stack8"');
+    expect(group).not.toContain("시작");
+    expect(out.indexOf("세 갈래 자리")).toBeGreaterThan(out.indexOf("saved-actions"));
+  });
+
+  it("결과물 목록 보기는 주 버튼이 아니다", () => {
+    expect(html()).toMatch(/class="btn"[^>]*>결과물 목록 보기/);
   });
 
   it("내려받기 버튼은 다른 버튼처럼 칸 폭을 채운다(full)", () => {
-    expect(html(null)).toMatch(/class="btn full"[^>]*>문서 내려받기/);
+    expect(html()).toMatch(/class="btn full"[^>]*>문서 내려받기/);
   });
 });

@@ -1,0 +1,28 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { nextSteps } from "../lib/nextSteps";
+import { makeSession } from "../testing/factories";
+import { button, click, expand, findAll, textOf } from "../testing/shallow";
+import { NextSteps } from "./NextSteps";
+
+vi.mock("react", async (original) => (await import("../testing/shallow")).stubHooks(await original()));
+
+const draw = (steps: ReturnType<typeof nextSteps>, onAct = vi.fn()) => expand(<NextSteps steps={steps} onAct={onAct} />);
+
+describe("NextSteps", () => {
+  it("세 갈래 버튼을 그리고 누른 갈래를 알린다", () => {
+    const onAct = vi.fn();
+    const tree = draw(nextSteps(makeSession({ has_result: true }), false), onAct);
+    click(button(tree, "이 과제 더 보완하기"));
+    expect(onAct).toHaveBeenCalledWith("refine");
+    expect(button(tree, "다른 과제로 이어가기").props.disabled).toBe(false);
+  });
+
+  it("막힌 마무리는 이유를 버튼 설명으로 잇는다", () => {
+    const tree = draw(nextSteps(makeSession({ has_result: true, result_stale: true }), false));
+    const finish = button(tree, "이 과제 마무리");
+    expect(finish.props.disabled).toBe(true);
+    const hint = findAll(tree, "p", (element) => element.props.id === finish.props["aria-describedby"]);
+    expect(hint.map(textOf)).toEqual(["바뀐 기준으로 결과를 먼저 다시 만들어야 마무리할 수 있어요."]);
+  });
+});

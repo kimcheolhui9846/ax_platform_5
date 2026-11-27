@@ -169,9 +169,9 @@ describe("renderScreen", () => {
     expect(side).toMatch(/<button[^>]*disabled=""[^>]*>문서 내려받기</);
     // 다시 만들기는 본문 배너 하나뿐이다(오른쪽 패널에는 없다)
     expect(side).not.toContain("다시 만들기");
-    expect(side).not.toContain("btn primary");
+    expect(side).not.toMatch(/btn primary[^>]*>(?!이 과제 마무리)/); // 주 버튼은 세 갈래의 마무리뿐(막혀 있다)
     // 막은 두 버튼은 이유 문단을 가리킨다
-    const hintId = /<p id="([^"]+)"[^>]*>바뀐 기준으로/.exec(side ?? "")?.[1];
+    const hintId = new RegExp(`<p id="([^"]+)"[^>]*>${STALE_SAVE_HINT}`).exec(side ?? "")?.[1];
     expect(hintId).toBeTruthy();
     expect(side).toMatch(new RegExp(`<button[^>]*aria-describedby="${hintId}"[^>]*>현재 버전 저장<`));
     expect(side).toMatch(new RegExp(`<button[^>]*aria-describedby="${hintId}"[^>]*>문서 내려받기<`));
@@ -419,11 +419,18 @@ describe("이어가기 화면", () => {
     expect(draw({ kind: "confirm", task, session: makeSession() }).main).not.toContain("가져온 기준");
   });
 
-  it("다음 과제가 없으면 지금 모습", () => {
-    const session = makeSession({ next_question: null, has_result: true });
-    const main = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} }).main;
-    expect(main).not.toContain("시작</button>");
-    expect(main).toMatch(/btn primary[^>]*>결과물 목록 보기/);
-    expect(main).not.toContain("다음 작업에는");
+  it("가져온 작업에 새 버전이 있으면(context_outdated) 답변 확인이 안내한다", () => {
+    const note = "가져온 작업에 새 버전이 있어요";
+    expect(draw({ kind: "confirm", task, session: makeSession({ context, context_outdated: true }) }).main).toContain(note);
+    expect(draw({ kind: "confirm", task, session: makeSession({ context }) }).main).not.toContain(note);
+  });
+
+  it("마무리한 작업은 내 작업과 결과물 제목 줄에 '마무리'가 붙는다", () => {
+    const saved = { version: 1, created_at: "2026-10-16T10:00:00Z", reason: "first" as const, saved: true };
+    const finished = makeSessionSummary({ finished: true, saved_versions: [saved] });
+    expect(draw({ kind: "work", sessions: [finished] }).main).toContain("마무리</span>");
+    expect(draw({ kind: "work", sessions: [makeSessionSummary()] }).main).not.toContain("마무리</span>");
+    expect(draw({ kind: "documents", sessions: [finished] }).main).toContain("마무리</span>");
+    expect(draw({ kind: "documents", sessions: [makeSessionSummary({ saved_versions: [saved] })] }).main).not.toContain("마무리</span>");
   });
 });

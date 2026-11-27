@@ -28,7 +28,7 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
       <h1>{`${task.title}에서 어떤 도움이 필요한가요?`}</h1>
       <p className="muted">질문이나 아이디어를 보내 주세요. 다음 단계에서 원하는 코칭 방식을 선택해요.</p>
       {carryFailed && <CarryFailedNotice busy={busy} onContinue={onExcludeContext} />}
-      {context && <ContextBox context={context} busy={busy} onExclude={onExcludeContext} />}
+      {context && <ContextBox context={context} busy={busy} outdated={false} onExclude={onExcludeContext} />}
       <div className="notice stack8">
         <p className="label">외부 AI 전송 안내</p>
         <p>{NOTICE_TEXT}</p>
