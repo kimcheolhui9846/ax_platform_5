@@ -457,3 +457,64 @@ cases:
   method: 자동
   tests:
   - backend:tests/acceptance/test_tc9_inventory.py::test_tc9_6_한도를_넘는_자동_주문은_줄이지_않고_보류
+- id: TC10-1
+  group: TC10
+  item: 과제 단위 흐름(마무리·보완·이어가기)
+  title: 마무리하면 지금 버전이 저장되고, 보완해 새 버전이 생기면 마무리가 풀린다
+  precondition: 상품기획 결과 V1이 있는 작업
+  steps:
+  - '''이 과제 마무리''를 누른다'
+  - 내 작업 목록을 연다
+  - 고쳐 달라고 말해 V2를 만든다
+  expected: 마무리 후 finished=true이고 V1이 결과물에 저장된다. V2가 생기면 finished=false
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc10_task_flow.py::test_tc10_1_마무리하면_저장되고_보완하면_마무리가_풀린다
+- id: TC10-2
+  group: TC10
+  item: 과제 단위 흐름(마무리·보완·이어가기)
+  title: 고쳐 달라고 말하면 새 버전이 쌓이고 지난 버전은 남는다
+  precondition: 상품기획 결과 V1이 있는 작업
+  steps:
+  - 가격 부분(섹션 1)을 고쳐 달라고 말한다
+  - V1을 다시 연다
+  expected: 새 버전의 reason이 refine이고, V1의 결과 글은 처음 그대로다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc10_task_flow.py::test_tc10_2_고쳐_달라고_말하면_새_버전이_쌓이고_지난_버전은_남는다
+- id: TC10-3
+  group: TC10
+  item: 과제 단위 흐름(마무리·보완·이어가기)
+  title: 질문 더 받기는 멈춘 뒤에도 더 묻는다
+  precondition: 빠른 모드로 질문을 마치고 결과를 만든 상품기획 작업
+  steps:
+  - '''질문 더 받기''를 누른다'
+  expected: 아직 묻지 않은 필드의 질문이 걸린다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc10_task_flow.py::test_tc10_3_질문_더_받기는_멈춘_뒤에도_더_묻는다
+- id: TC10-4
+  group: TC10
+  item: 과제 단위 흐름(마무리·보완·이어가기)
+  title: 다른 과제 고르기는 가져올 내용과 이미 한 과제를 보인다
+  precondition: 상품기획 결과 V1이 있는 작업
+  steps:
+  - 다른 과제 목록을 연다
+  - 브랜딩으로 이어가 시작한다
+  - 목록을 다시 연다
+  expected: 상품기획을 뺀 네 과제가 나오고, 시작한 브랜딩에는 그 작업 id가 표시된다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc10_task_flow.py::test_tc10_4_다른_과제_고르기는_가져올_내용과_이미_한_과제를_보인다
+- id: TC10-5
+  group: TC10
+  item: 과제 단위 흐름(마무리·보완·이어가기)
+  title: 앞 과제에 새 버전이 생기면 뒤 과제에 안내한다
+  precondition: 상품기획에서 이어 시작한 브랜딩 작업
+  steps:
+  - 상품기획에서 결과를 다시 만든다
+  - 브랜딩 작업을 연다
+  expected: 브랜딩 세션의 context_outdated가 true다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc10_task_flow.py::test_tc10_5_앞_과제에_새_버전이_생기면_뒤_과제에_안내한다
