@@ -2,8 +2,7 @@ import shutil
 
 import pytest
 
-from app.core.results import VersionReason
-from app.core.results import section_text
+from app.core.results import VersionReason, section_text
 from app.core.state import SessionStatus
 from app.harness.errors import GenerationFailed, HarnessError
 from app.providers.base import ProviderBusy
