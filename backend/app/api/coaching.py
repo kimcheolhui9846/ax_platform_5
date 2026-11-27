@@ -297,6 +297,16 @@ def continue_session(
     return to_session_view(state, harness)
 
 
+@router.post(
+    "/sessions/{session_id}/deepen", response_model=SessionView, responses=error_responses(404, 422, 502, 503)
+)
+def deepen_session(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
+    """'질문 더 받기'. 준비도 기준을 넘어 더 묻는다. 남은 질문이 없으면 세션은 그대로다."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        harness.deepen(state)
+    return to_session_view(state, harness)
+
+
 @router.put("/sessions/{session_id}/supplements", response_model=SessionView, responses=error_responses(404, 422))
 def save_supplements(
     session_id: str, body: SupplementsRequest, registry: Registry, store: Store, locks: Locks, owner: Owner

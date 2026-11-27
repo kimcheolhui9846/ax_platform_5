@@ -418,6 +418,22 @@ class BaseHarness:
                 self._pose(state, question)
                 _settle_status(state)
 
+    def deepen(self, state: SessionState) -> None:
+        """'질문 더 받기'. 준비도 기준을 넘어 가장 큰 상한까지 아직 묻지 않은 필드를 묻는다.
+
+        걸린 질문이 있으면 더 받기만 켜고 그 질문으로 돌아간다. 고를 질문이 없으면 세션을 그대로 둔다(켜지도 않는다).
+        결과는 stale로 만들지 않는다(새 답이 _set_fact로 표시한다).
+        """
+        with _atomic(state):
+            state.deep_questions = True
+            if state.pending_question is None:
+                question = self.select_question(state)
+                if question is None:
+                    state.deep_questions = False
+                    return
+                self._pose(state, question)
+            _settle_status(state)
+
     @staticmethod
     def _pose(state: SessionState, question: Question) -> None:
         """질문을 화면에 건다(질문을 거는 곳은 여기 한 곳). 상태는 호출한 쪽이 _settle_status로 정한다."""
@@ -596,7 +612,9 @@ class BaseHarness:
         return round(score / total, 3) if total else 0.0
 
     def question_cap(self, state: SessionState) -> int:
-        return self.policy.question_caps[state.mode]
+        """모드 상한. '질문 더 받기' 중이면 가장 큰 상한이다."""
+        caps = self.policy.question_caps
+        return max(caps.values()) if state.deep_questions else caps[state.mode]
 
     def asked_count(self, state: SessionState) -> int:
         """질문 상한에 세는 수(counted_fields 참고)."""
@@ -605,6 +623,8 @@ class BaseHarness:
     def should_stop(self, state: SessionState) -> bool:
         if self.asked_count(state) >= self.question_cap(state):
             return True
+        if state.deep_questions:  # 더 받기 중에는 준비도로 멈추지 않는다
+            return False
         musts = [f.name for f in self.policy.fields if f.kind is FieldKind.MUST_CONFIRM]
         return (
             all(name in state.facts for name in musts)
@@ -652,6 +672,7 @@ class BaseHarness:
         self._drop_unanswered(state)
         state.trace.append(_validation_trace(report))
         state.generation_parts = {}
+        state.deep_questions = False
         state.result = result
         state.result_stale = False
         state.validation = report
@@ -697,6 +718,7 @@ class BaseHarness:
             self._drop_unanswered(state)
             if state.status is SessionStatus.CLARIFYING:
                 state.status = SessionStatus.COMPLETED
+        state.deep_questions = False  # 마무리도 질문을 끝낸다
         latest = state.versions[-1]
         latest.saved = True
         state.finished_version = latest.version
