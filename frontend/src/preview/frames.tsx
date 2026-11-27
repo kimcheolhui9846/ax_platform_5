@@ -228,7 +228,7 @@ export const FRAMES: Frame[] = [
     "saved",
     "저장 완료 · 버튼 4개(이어가기 포함)",
     { name: "saved", sessionId: SESSION_ID, version: SAVED_VERSION.version.version },
-    { kind: "saved", task: PRODUCT, session: SESSION_DONE, version: SAVED_VERSION, images: {}, next: null },
+    { kind: "saved", task: PRODUCT, session: SESSION_DONE, version: SAVED_VERSION, images: {} },
   ),
   frame(
     "version",

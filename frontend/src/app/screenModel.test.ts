@@ -5,7 +5,9 @@ import { sectionText } from "../lib/document";
 import { HOME } from "../lib/routes";
 import type { Route } from "../lib/routes";
 import { makeContext, makeFlowItem, makeForm, makeQuestion, makeResult, makeSession, makeSessionSummary, makeTask, makeVersionView } from "../testing/factories";
+import { refineDraftKey } from "../lib/drafts";
 import { inputDraftKey, screenModel } from "./screenModel";
+import type { ScreenModel } from "./screenModel";
 import { initialState } from "./state";
 import type { AppState } from "./state";
 
@@ -105,7 +107,7 @@ describe("screenModel", () => {
     const route: Route = { name: "saved", sessionId: "sess_1", version: 1 };
     const session = makeSession({ next_question: null, has_result: true });
     const version = makeVersionView({ version: { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true } });
-    expect(screenModel(at(route, { session, version, result: makeResult() }))).toEqual({ kind: "saved", task, session, version, images: {}, next: null });
+    expect(screenModel(at(route, { session, version, result: makeResult() }))).toEqual({ kind: "saved", task, session, version, images: {}, });
     expect(screenModel(at(route, { session }))).toEqual({ kind: "loading" });
     expect(screenModel(at(route, { session, stalled: "version:sess_1:1" }))).toEqual({ kind: "unavailable" });
   });
@@ -278,5 +280,34 @@ describe("입력 초안 (보내기 전 글)", () => {
 
   it("입력 칸이 없는 화면은 키가 없다", () => {
     expect(inputDraftKey(screenModel(at(HOME, { sessions: [] })))).toBeNull();
+  });
+});
+
+describe("과제 단위 흐름 화면", () => {
+  const session = makeSession({ session_id: "sess_1", has_result: true, next_question: null });
+  const result = makeResult({ session_id: "sess_1" });
+  const base = { session, result };
+
+  it("보완 메뉴는 결과와 요청 글 초안으로 그린다", () => {
+    const state = at({ name: "refine", sessionId: "sess_1" }, { ...base, drafts: { [refineDraftKey("sess_1", 1)]: "더 짧게" } });
+    expect(screenModel(state)).toMatchObject({ kind: "refine", result, draft: "더 짧게", draftKey: refineDraftKey("sess_1", 1) });
+  });
+
+  it("보완 메뉴는 결과가 없으면 결과 화면(빈 결과)으로 보인다", () => {
+    const empty = makeSession({ session_id: "sess_1", has_result: false });
+    expect(screenModel(at({ name: "refine", sessionId: "sess_1" }, { session: empty })).kind).toBe("result");
+  });
+
+  it("과제 고르기는 목록이 와야 그린다", () => {
+    const state = at({ name: "next", sessionId: "sess_1", version: 1 }, base);
+    expect(screenModel(state).kind).toBe("loading");
+    const items = [{ task_type: "branding", title: "브랜딩", description: "d", carried_count: 1, started_session_id: null }];
+    expect(screenModel({ ...state, nextTasks: { sessionId: "sess_1", version: 1, items } })).toMatchObject({ kind: "next", version: 1, items });
+    expect(screenModel({ ...state, nextTasks: { sessionId: "sess_1", version: 2, items } }).kind).toBe("loading");
+  });
+
+  it("보완 메뉴의 요청 글 칸은 초안 키를 낸다", () => {
+    const model = { kind: "refine", draftKey: "k" } as unknown as ScreenModel;
+    expect(inputDraftKey(model)).toBe("k");
   });
 });

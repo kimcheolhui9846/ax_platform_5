@@ -1,5 +1,6 @@
 import type {
   EvidenceItem,
+  NextTaskItem,
   Question,
   ResultSection,
   ResultView,
@@ -12,7 +13,7 @@ import type {
 } from "../api/types";
 import { sectionText } from "../lib/document";
 import type { Images } from "../lib/document";
-import { answerDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
+import { answerDraftKey, refineDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
 import { carryKey } from "../lib/carry";
 import { isEditable } from "../lib/flowView";
 import type { EditableFlowItem } from "../lib/flowView";
@@ -36,14 +37,16 @@ export type ScreenModel =
   | { kind: "result"; task: TaskSummary; session: SessionView; result: ResultView | null; images: Images }
   | { kind: "edit"; task: TaskSummary; session: SessionView; result: ResultView; section: ResultSection; images: Images; draft: string; draftKey: string }
   | { kind: "evidence"; task: TaskSummary; session: SessionView; result: ResultView; items: EvidenceItem[] }
-  | { kind: "saved"; task: TaskSummary; session: SessionView; version: VersionView; images: Images; next: TaskSummary | null }
+  | { kind: "refine"; task: TaskSummary; session: SessionView; result: ResultView; draft: string; draftKey: string }
+  | { kind: "next"; task: TaskSummary; session: SessionView; version: number; items: NextTaskItem[] }
+  | { kind: "saved"; task: TaskSummary; session: SessionView; version: VersionView; images: Images }
   | { kind: "version"; task: TaskSummary; session: SessionView; version: VersionView; images: Images };
 
 const LOADING: ScreenModel = { kind: "loading" };
 
 /** [순수] 이 화면의 보내기 전 입력 초안 키(입력 칸이 없는 화면이면 null). */
 export function inputDraftKey(model: ScreenModel): string | null {
-  return model.kind === "question" || model.kind === "revise" || model.kind === "edit" ? model.draftKey : null;
+  return model.kind === "question" || model.kind === "revise" || model.kind === "edit" || model.kind === "refine" ? model.draftKey : null;
 }
 
 /** [순수] 지금 그릴 화면. 데이터가 모자라면 loading, 불러오기가 실패했으면 unavailable이다. */
@@ -90,19 +93,28 @@ function resolve(state: AppState): ScreenModel {
       // 초안을 만드는 동안은 어느 세션 화면이든 생성 중 화면이다(주소는 그대로)
       if (state.inflight?.generating) return { kind: "generating", task, session };
       if (route.name === "failed") return { kind: "failed", task, session };
+      if (route.name === "next") {
+        const list = state.nextTasks;
+        const loaded = list !== null && list.sessionId === session.session_id && list.version === route.version;
+        return loaded ? { kind: "next", task, session, version: route.version, items: list.items } : LOADING;
+      }
       if (route.name === "version" || route.name === "saved") {
         const version = state.version;
         const loaded = version !== null && version.session_id === session.session_id && version.version.version === route.version;
         if (!loaded) return LOADING;
         // 저장하지 않은 번호로 저장 완료 주소를 열었으면(직접 입력·북마크) 버전 보기로 보여 준다
         const saved = route.name === "saved" && version.version.saved;
-        return saved ? { kind: "saved", task, session, version, images: state.assets, next: null }
+        return saved ? { kind: "saved", task, session, version, images: state.assets }
           : { kind: "version", task, session, version, images: state.assets };
       }
-      if (route.name === "result" || route.name === "edit" || route.name === "evidence") {
+      if (route.name === "result" || route.name === "edit" || route.name === "evidence" || route.name === "refine") {
         if (!session.has_result) return { kind: "result", task, session, result: null, images: state.assets };
         const result = state.result !== null && state.result.session_id === session.session_id ? state.result : null;
         if (result === null) return LOADING;
+        if (route.name === "refine") {
+          const draftKey = refineDraftKey(session.session_id, result.version.version);
+          return { kind: "refine", task, session, result, draft: state.drafts[draftKey] ?? "", draftKey };
+        }
         if (route.name === "evidence") {
           const evidence = state.evidence !== null && state.evidence.sessionId === session.session_id ? state.evidence : null;
           return evidence === null ? LOADING : { kind: "evidence", task, session, result, items: evidence.items };

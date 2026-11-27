@@ -16,6 +16,7 @@ import { questionKicker } from "../lib/question";
 import { appliedSourceIds, evidenceButton, resultHeading, versionBeforeEvidence } from "../lib/evidence";
 import type { ExampleAction } from "../lib/question";
 import type { CarrySource } from "../lib/carry";
+import type { NextTaskRow } from "../lib/nextSteps";
 import type { Route } from "../lib/routes";
 import { versionIsStale } from "../lib/sessions";
 import { enabledNav, railActive, railItems, routePhase } from "../lib/shell";
@@ -77,6 +78,12 @@ export type Handlers = {
   startNext: (task: string, from: CarrySource) => void;
   dropCarry: (task: string) => void;
   clearContext: () => void;
+  finish: () => void;
+  openRefine: () => void;
+  openNext: (version: number) => void;
+  refineRequest: (text: string, sectionOrder: number | null) => void;
+  deepen: () => void;
+  pickNext: (row: NextTaskRow, from: CarrySource) => void;
 };
 
 export type ScreenParts = { main: JSX.Element; side: JSX.Element | null };
@@ -105,6 +112,8 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
         side: <FailedSide flow={model.session.flow} />,
       };
     case "loading":
+    case "refine": // Task 7에서 화면을 만든다
+    case "next":
       return { main: <LoadingScreen />, side: null };
     case "evidence":
       return {
@@ -283,7 +292,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
           <SavedMain
             task={model.task}
             version={model.version}
-            next={savedNext(model, on)}
+            next={null}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
             onDownload={download}
@@ -321,14 +330,6 @@ function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: H
       onPrevious={previous ? () => on.edit(previous) : null}
     />
   );
-}
-
-/** 저장 완료의 '이 결과로 ○○ 시작': 다음 과제가 없으면 없다. */
-function savedNext(model: Extract<ScreenModel, { kind: "saved" }>, on: Handlers) {
-  const next = model.next;
-  if (next === null) return null;
-  const from = { sessionId: model.session.session_id, version: model.version.version.version };
-  return { title: next.title, onStart: () => on.startNext(next.task_type, from) };
 }
 
 /** 보완 패널에 넘길 값: 지금 입력과 미반영 여부는 세션, 반영한 값은 지금 결과의 것이다. */

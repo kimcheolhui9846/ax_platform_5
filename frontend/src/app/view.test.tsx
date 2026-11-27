@@ -208,7 +208,7 @@ describe("renderScreen", () => {
 
   it("저장 완료는 결과물·다시 보기·내려받기", () => {
     const session = makeSession({ next_question: null, has_result: true });
-    const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {}, next: null });
+    const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} });
     expect(main).toContain("✓ 저장 완료");
     expect(main).toContain("상품기획 초안을 저장했어요.");
     expect(main).toContain("결과물 목록 보기");
@@ -419,26 +419,9 @@ describe("이어가기 화면", () => {
     expect(draw({ kind: "confirm", task, session: makeSession() }).main).not.toContain("가져온 기준");
   });
 
-  it("저장 완료는 다음 과제가 있으면 시작 버튼이 주 버튼이고 startNext로 이어진다", () => {
-    const session = makeSession({ session_id: "sess_1", next_question: null, has_result: true });
-    const version = makeVersionView();
-    const branding = makeTask({ task_type: "branding", title: "브랜딩" });
-    const model: ScreenModel = { kind: "saved", task, session, version, images: {}, next: branding };
-    const main = draw(model).main;
-    expect(main).toContain("이 결과로 브랜딩 시작");
-    expect(main).toContain("다음 작업에는 현재 결과의 핵심 내용과 보완 정보를 전달해요. 가져온 내용은 제외할 수 있습니다.");
-    expect(main).toMatch(/btn primary[^>]*>이 결과로 브랜딩 시작/);
-    expect(main).not.toMatch(/btn primary[^>]*>결과물 목록 보기/);
-    const calls: unknown[][] = [];
-    const spy = { ...NOOP_HANDLERS, startNext: (...args: unknown[]) => calls.push(args) };
-    const element = renderScreen(model, false, spy).main as ReactElement<{ next: { onStart: () => void } }>;
-    element.props.next.onStart();
-    expect(calls).toEqual([["branding", { sessionId: "sess_1", version: version.version.version }]]);
-  });
-
   it("다음 과제가 없으면 지금 모습", () => {
     const session = makeSession({ next_question: null, has_result: true });
-    const main = draw({ kind: "saved", task, session, version: makeVersionView(), images: {}, next: null }).main;
+    const main = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} }).main;
     expect(main).not.toContain("시작</button>");
     expect(main).toMatch(/btn primary[^>]*>결과물 목록 보기/);
     expect(main).not.toContain("다음 작업에는");

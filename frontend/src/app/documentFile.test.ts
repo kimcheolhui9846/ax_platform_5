@@ -16,7 +16,7 @@ describe("documentFileOf", () => {
     expect(html(file)).toContain("한글 파우치");
 
     const saved = makeVersionView({ version: { version: 2, created_at: "2026-10-16T10:00:00Z", reason: "regenerate", saved: true } });
-    expect(documentFileOf({ kind: "saved", task, session, version: saved, images: {}, next: null })?.basename).toBe("AX_product_planning_V2");
+    expect(documentFileOf({ kind: "saved", task, session, version: saved, images: {} })?.basename).toBe("AX_product_planning_V2");
   });
 
   it("파일 이름은 작업 이름으로 만들고, 쓸 수 없는 문자는 뺀다", () => {

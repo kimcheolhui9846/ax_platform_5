@@ -8,10 +8,11 @@ vi.mock("../api/coaching", () => ({
   listSessions: vi.fn(),
   getVersion: vi.fn(),
   getAsset: vi.fn(),
+  listNextTasks: vi.fn(),
 }));
 
 import { BACKEND_UNREACHABLE } from "../api/client";
-import { getAsset, getResult, getSession, getTaskForm, getVersion, listSessions, listTasks } from "../api/coaching";
+import { getAsset, getResult, getSession, getTaskForm, getVersion, listNextTasks, listSessions, listTasks } from "../api/coaching";
 import { makeForm, makeResult, makeSession, makeSessionSummary, makeTask, makeVersionView } from "../testing/factories";
 import { createRunner, loadAsset, startLoad } from "./requests";
 import type { Call, Runner } from "./requests";
@@ -154,6 +155,15 @@ describe("startLoad", () => {
     expect(sessions.done([makeSessionSummary()], 1)).toEqual({ type: "sessionsLoaded", seq: 1, sessions: [makeSessionSummary()] });
     expect(version.done(makeVersionView(), 2)).toEqual({ type: "versionLoaded", seq: 2, version: makeVersionView() });
   });
+
+  it("과제 고르기 목록은 그 세션·버전으로 부른다", async () => {
+    const { run, calls } = capture();
+    await startLoad(run, { kind: "nextTasks", sessionId: "sess_1", version: 2 });
+    expect(calls[0].load).toBe("nextTasks:sess_1:2");
+    await calls[0].request();
+    expect(listNextTasks).toHaveBeenCalledWith("sess_1", 2);
+    expect(calls[0].done([], 4)).toEqual({ type: "nextTasksLoaded", seq: 4, sessionId: "sess_1", version: 2, items: [] });
+  });
 });
 
 describe("loadAsset", () => {
@@ -180,4 +190,5 @@ describe("loadAsset", () => {
     vi.mocked(getAsset).mockRejectedValue(new TypeError("Failed to fetch"));
     expect(await loadAsset("a")).toBeNull();
   });
+
 });

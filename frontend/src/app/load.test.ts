@@ -134,3 +134,20 @@ describe("재고 주소", () => {
     expect(needsLoad(initialState({ name: "inventory", tab: "stock" }))).toBeNull();
   });
 });
+
+describe("과제 단위 흐름 불러오기", () => {
+  it("과제 고르기는 세션 다음에 목록을 부른다", () => {
+    const route: Route = { name: "next", sessionId: "sess_1", version: 2 };
+    const state = at(route, { session: makeSession({ session_id: "sess_1", has_result: true }) });
+    expect(needsLoad(state)).toEqual({ kind: "nextTasks", sessionId: "sess_1", version: 2 });
+    expect(loadKey({ kind: "nextTasks", sessionId: "sess_1", version: 2 })).toBe("nextTasks:sess_1:2");
+    expect(needsLoad({ ...state, nextTasks: { sessionId: "sess_1", version: 2, items: [] } })).toBeNull();
+    expect(needsLoad({ ...state, nextTasks: { sessionId: "sess_1", version: 1, items: [] } })).toEqual({ kind: "nextTasks", sessionId: "sess_1", version: 2 });
+  });
+
+  it("보완 메뉴는 결과까지 부른다", () => {
+    const route: Route = { name: "refine", sessionId: "sess_1" };
+    const state = at(route, { session: makeSession({ session_id: "sess_1", has_result: true }) });
+    expect(needsLoad(state)).toEqual({ kind: "result", sessionId: "sess_1" });
+  });
+});
