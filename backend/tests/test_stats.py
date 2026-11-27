@@ -47,6 +47,7 @@ def test_session_metrics_counts_per_task():
         version(1, VersionReason.FIRST, facts=["a"], issues=["assumptions_marked"]),
         version(2, VersionReason.EDIT, facts=["a"], saved=True),
         version(3, VersionReason.REGENERATE, facts=["a", "b"]),
+        version(4, VersionReason.REFINE, facts=["a", "b"]),
     ]
     dropped = SessionState(session_id="s2", task_type="branding")
     dropped.asked_questions = [asked(AnswerType.FREE_TEXT)]
@@ -60,9 +61,9 @@ def test_session_metrics_counts_per_task():
     assert branding.dropout_rate == pytest.approx(0.5)
     assert branding.required_fill == pytest.approx(0.5)  # 첫 결과 때 a만 사실
     assert branding.questions_answered == pytest.approx(1.5)  # (2 + 1) / 2, 걸린 질문은 세지 않는다
-    assert branding.assumption_marked_rate == pytest.approx(2 / 3)
+    assert branding.assumption_marked_rate == pytest.approx(3 / 4)
     assert branding.edits == pytest.approx(1.0)
-    assert branding.regenerations == pytest.approx(1.0)
+    assert branding.regenerations == pytest.approx(2.0)  # 다시 만들기 + 고쳐 달라고 말하기
     assert branding.adoption_rate == pytest.approx(1.0)
     assert branding.conversion_rate == pytest.approx(1.0)
     assert planning.sessions == 1 and planning.reached_result == 0

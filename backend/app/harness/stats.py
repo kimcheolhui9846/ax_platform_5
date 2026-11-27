@@ -51,7 +51,8 @@ def _task_metrics(task: str, states: Sequence[SessionState], must: frozenset[str
         ),
         edits=_ratio(sum(1 for v in versions if v.reason is VersionReason.EDIT), len(done)),
         regenerations=_ratio(
-            sum(1 for v in versions if v.reason in (VersionReason.REGENERATE, VersionReason.SUPPLEMENT)), len(done)
+            sum(1 for v in versions if v.reason in (VersionReason.REGENERATE, VersionReason.SUPPLEMENT, VersionReason.REFINE)),
+            len(done),
         ),
         adoption_rate=_ratio(sum(1 for s in done if any(v.saved for v in s.versions)), len(done)),
         conversion_rate=_ratio(sum(1 for s in done if s.session_id in continued), len(done)),
