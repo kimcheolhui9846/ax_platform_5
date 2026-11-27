@@ -1,5 +1,6 @@
 import pytest
 
+from app.core.state import SessionStatus
 from app.harness.errors import HarnessError
 from app.harness.finish import is_finished
 
@@ -42,6 +43,23 @@ def test_finish_refuses_stale_result(harness):
         harness.finish(state)
     assert state.finished_version is None
     assert state.versions[-1].saved is False
+
+
+def test_finish_drops_pending_question(harness):
+    state = _generated(harness)
+    harness.resume(state)
+    assert state.pending_question is not None
+    harness.finish(state)
+    assert state.pending_question is None
+    assert state.status is SessionStatus.COMPLETED
+    assert state.finished_version == 1
+
+
+def test_finish_keeps_failed_status(harness):
+    state = _generated(harness)
+    state.status = SessionStatus.FAILED
+    harness.finish(state)
+    assert state.status is SessionStatus.FAILED
 
 
 def test_unfinish_clears_mark(harness):

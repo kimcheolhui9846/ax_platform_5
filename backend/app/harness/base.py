@@ -687,10 +687,16 @@ class BaseHarness:
     def finish(self, state: SessionState) -> None:
         """[코드] 이 과제를 마무리한다: 마지막 버전에 저장 표시를 하고 그 번호를 남긴다. 결과가 없으면 호출하지 않는다(라우터가 404).
 
-        결과가 낡았으면 HarnessError(낡은 결과는 저장할 수 없다). 상태·result_stale은 건드리지 않는다.
+        결과가 낡았으면 HarnessError(낡은 결과는 저장할 수 없다). 마무리는 "다 됐다"는 뜻이라 걸린 질문이 있으면
+        `generate`처럼 내리고(상태는 질문 단계 CLARIFYING이었을 때만 COMPLETED로, FAILED 등 다른 상태는 그대로),
+        result_stale은 건드리지 않는다.
         """
         if state.result_stale:
             raise HarnessError("결과가 최신이 아니에요. 바뀐 내용으로 다시 만든 뒤 마무리해 주세요.")
+        if state.pending_question is not None:
+            self._drop_unanswered(state)
+            if state.status is SessionStatus.CLARIFYING:
+                state.status = SessionStatus.COMPLETED
         latest = state.versions[-1]
         latest.saved = True
         state.finished_version = latest.version

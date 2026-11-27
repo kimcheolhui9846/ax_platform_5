@@ -41,10 +41,35 @@ def test_finish_stale_result_is_422():
     client = _client()
     sid = finished(client, "product_planning")  # 끝까지 답하고 생성까지 마친 세션
     question = client.get(f"{BASE}/sessions/{sid}").json()["flow"][0]["question"]
-    client.patch(
+    patched = client.patch(
         f"{BASE}/sessions/{sid}/answers/{question['question_id']}",
         json={"answer_type": "free_text", "value": "바뀐 답"},
     )
+    assert patched.status_code == 200
+    assert client.get(f"{BASE}/sessions/{sid}").json()["result_stale"] is True
     response = client.post(f"{BASE}/sessions/{sid}/finish")
     assert response.status_code == 422
     assert "최신" in response.json()["detail"]
+
+
+def test_delete_finish_turns_finished_session_unfinished():
+    client = _client()
+    sid = start(client, "product_planning")["session_id"]
+    generate(client, sid)
+    assert client.post(f"{BASE}/sessions/{sid}/finish").json()["finished"] is True
+    response = client.delete(f"{BASE}/sessions/{sid}/finish")
+    assert response.status_code == 200
+    assert response.json()["finished"] is False
+    assert client.get(f"{BASE}/sessions/{sid}").json()["finished"] is False
+
+
+def test_finish_drops_pending_question_from_continue():
+    client = _client()
+    sid = start(client, "product_planning")["session_id"]
+    generate(client, sid)
+    resumed = client.post(f"{BASE}/sessions/{sid}/continue")
+    assert resumed.status_code == 200
+    assert resumed.json()["next_question"] is not None
+    view = client.post(f"{BASE}/sessions/{sid}/finish").json()
+    assert view["finished"] is True
+    assert view["next_question"] is None
