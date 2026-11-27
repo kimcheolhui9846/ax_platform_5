@@ -180,7 +180,9 @@ def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
         next_question=state.pending_question,
         progress=Progress(
             asked=harness.asked_count(state),
-            cap=harness.question_cap(state),
+            # '질문 더 받기' 뒤 생성이 성공하면 더 받기가 꺼져 모드 상한으로 돌아가므로 이미 물은 수가 더 클 수 있다.
+            # 화면에 asked가 cap을 넘어 보이지 않게 한다(멈춤 판단 should_stop은 모드 상한 그대로).
+            cap=max(harness.question_cap(state), harness.asked_count(state)),
             readiness=state.readiness,
         ),
         summary=build_summary(harness.policy.fields, state.facts, state.assumptions, private),

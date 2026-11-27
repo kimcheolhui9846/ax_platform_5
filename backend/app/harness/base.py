@@ -424,12 +424,13 @@ class BaseHarness:
         걸린 질문이 있으면 더 받기만 켜고 그 질문으로 돌아간다. 고를 질문이 없으면 세션을 그대로 둔다(켜지도 않는다).
         결과는 stale로 만들지 않는다(새 답이 _set_fact로 표시한다).
         """
+        was_deep = state.deep_questions
         with _atomic(state):
             state.deep_questions = True
             if state.pending_question is None:
                 question = self.select_question(state)
                 if question is None:
-                    state.deep_questions = False
+                    state.deep_questions = was_deep  # 세션을 그대로 둔다
                     return
                 self._pose(state, question)
             _settle_status(state)
