@@ -15,7 +15,8 @@ def test_tc10_1_마무리하면_저장되고_보완하면_마무리가_풀린다
     assert client.post(f"{BASE}/sessions/{sid}/finish").json()["finished"] is True
     summary = next(s for s in client.get(f"{BASE}/sessions").json() if s["session_id"] == sid)
     assert summary["finished"] is True and summary["saved_versions"][0]["version"] == 1
-    client.post(f"{BASE}/sessions/{sid}/refine", json={"request": "더 짧게", "section_order": None})
+    refined = client.post(f"{BASE}/sessions/{sid}/refine", json={"request": "더 짧게", "section_order": None})
+    assert refined.status_code == 200
     assert client.get(f"{BASE}/sessions/{sid}").json()["finished"] is False
 
 
@@ -26,6 +27,9 @@ def test_tc10_2_고쳐_달라고_말하면_새_버전이_쌓이고_지난_버전
     response = client.post(f"{BASE}/sessions/{sid}/refine", json={"request": "가격 부분을 더 구체적으로", "section_order": 1})
     assert response.status_code == 200
     assert response.json()["version"]["reason"] == "refine"
+    second = client.get(f"{BASE}/sessions/{sid}/versions/2")
+    assert second.status_code == 200
+    assert second.json()["version"]["reason"] == "refine"
     old = client.get(f"{BASE}/sessions/{sid}/versions/1").json()
     assert old["result"]["full_text"] == first["result"]["full_text"]
 
