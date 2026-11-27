@@ -13,7 +13,7 @@ import type {
 import { sectionText } from "../lib/document";
 import type { Images } from "../lib/document";
 import { answerDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
-import { carryKey, nextTask } from "../lib/carry";
+import { carryKey } from "../lib/carry";
 import { isEditable } from "../lib/flowView";
 import type { EditableFlowItem } from "../lib/flowView";
 import type { AppState } from "./state";
@@ -96,7 +96,7 @@ function resolve(state: AppState): ScreenModel {
         if (!loaded) return LOADING;
         // 저장하지 않은 번호로 저장 완료 주소를 열었으면(직접 입력·북마크) 버전 보기로 보여 준다
         const saved = route.name === "saved" && version.version.saved;
-        return saved ? { kind: "saved", task, session, version, images: state.assets, next: nextTask(state.tasks ?? [], task.task_type) }
+        return saved ? { kind: "saved", task, session, version, images: state.assets, next: null }
           : { kind: "version", task, session, version, images: state.assets };
       }
       if (route.name === "result" || route.name === "edit" || route.name === "evidence") {

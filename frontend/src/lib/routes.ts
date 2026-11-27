@@ -23,6 +23,8 @@ export type Route =
   | { name: "evidence"; sessionId: string }
   | { name: "edit"; sessionId: string; order: number }
   | { name: "saved"; sessionId: string; version: number }
+  | { name: "refine"; sessionId: string }
+  | { name: "next"; sessionId: string; version: number }
   | { name: "version"; sessionId: string; version: number };
 
 export const HOME: Route = { name: "home" };
@@ -73,6 +75,8 @@ function sessionView(sessionId: string, view: string): Route | null {
       return { name: "result", sessionId };
     case "evidence":
       return { name: "evidence", sessionId };
+    case "refine":
+      return { name: "refine", sessionId };
     default:
       return null;
   }
@@ -101,6 +105,7 @@ export function parseRoute(hash: string): Route {
   }
   if (first === "s" && parts.length === 4 && VERSION_NUMBER.test(fourth)) {
     if (third === "v") return { name: "version", sessionId: second, version: Number(fourth) };
+    if (third === "next") return { name: "next", sessionId: second, version: Number(fourth) };
     if (third === "saved") return { name: "saved", sessionId: second, version: Number(fourth) };
   }
   if (first === "s" && parts.length === 4 && third === "edit" && SECTION_ORDER.test(fourth)) {
@@ -137,6 +142,8 @@ export function toHash(route: Route): string {
       return `#/s/${e(route.sessionId)}/saved/${route.version}`;
     case "edit":
       return `#/s/${e(route.sessionId)}/edit/${route.order}`;
+    case "next":
+      return `#/s/${e(route.sessionId)}/next/${route.version}`;
     default:
       return `#/s/${e(route.sessionId)}/${route.name}`;
   }

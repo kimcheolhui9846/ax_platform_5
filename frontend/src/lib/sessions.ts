@@ -7,6 +7,7 @@ const REASON_LABEL: Record<VersionReason, string> = {
   edit: "문구 수정",
   supplement: "보완 정보 반영",
   evidence: "근거 검토 반영",
+  refine: "고쳐 달라고 한 초안",
 };
 
 /** "V2 · 다시 만든 초안" */

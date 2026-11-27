@@ -10,7 +10,6 @@ import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { SupplementForm } from "../components/SupplementForm";
-import { nextTask } from "../lib/carry";
 import { sectionText } from "../lib/document";
 import { HOME } from "../lib/routes";
 import type { InventoryTab, Route } from "../lib/routes";
@@ -229,7 +228,7 @@ export const FRAMES: Frame[] = [
     "saved",
     "저장 완료 · 버튼 4개(이어가기 포함)",
     { name: "saved", sessionId: SESSION_ID, version: SAVED_VERSION.version.version },
-    { kind: "saved", task: PRODUCT, session: SESSION_DONE, version: SAVED_VERSION, images: {}, next: nextTask(TASKS, PRODUCT.task_type) },
+    { kind: "saved", task: PRODUCT, session: SESSION_DONE, version: SAVED_VERSION, images: {}, next: null },
   ),
   frame(
     "version",

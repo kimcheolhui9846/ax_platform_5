@@ -208,16 +208,6 @@ describe("이미지를 받아 둔 상태", () => {
   });
 });
 
-describe("screenModel — 저장 완료의 다음 과제", () => {
-  it("과제 순서의 다음 과제를 싣는다", () => {
-    const session = makeSession({ session_id: "sess_1", next_question: null, has_result: true });
-    const saved = makeVersionView({ version: { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true } });
-    const branding = makeTask({ task_type: "branding", title: "브랜딩" });
-    const route: Route = { name: "saved", sessionId: "sess_1", version: 1 };
-    expect(screenModel(at(route, { session, version: saved, tasks: [task, branding] }))).toMatchObject({ kind: "saved", next: branding });
-  });
-});
-
 describe("screenModel — 이어가기", () => {
   const from = { sessionId: "s1", version: 2 };
   const form = makeForm();

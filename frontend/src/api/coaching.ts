@@ -6,6 +6,7 @@ import type {
   AnswerBody,
   CoachingMode,
   EvidenceItem,
+  NextTaskItem,
   ResultView,
   ReviseBody,
   SessionContext,
@@ -198,4 +199,29 @@ export async function getAsset(assetId: string): Promise<ApiResult<string>> {
     parseAs: "blob",
   });
   return { data: data instanceof Blob ? await blobToDataUrl(data) : undefined, error, response };
+}
+
+/** 이 과제를 마무리한다(지금 버전 저장 표시 포함). */
+export function finishSession(sessionId: string): Promise<ApiResult<SessionView>> {
+  return api.POST(`${BASE}/sessions/{session_id}/finish`, { params: { path: { session_id: sessionId } } });
+}
+
+/** '질문 더 받기'. 남은 질문이 없으면 세션은 그대로다. */
+export function deepenSession(sessionId: string): Promise<ApiResult<SessionView>> {
+  return api.POST(`${BASE}/sessions/{session_id}/deepen`, { params: { path: { session_id: sessionId } } });
+}
+
+/** 고쳐 달라고 말하기. sectionOrder가 있으면 그 섹션만 고친다. */
+export function refineResult(sessionId: string, request: string, sectionOrder: number | null): Promise<ApiResult<ResultView>> {
+  return api.POST(`${BASE}/sessions/{session_id}/refine`, {
+    params: { path: { session_id: sessionId } },
+    body: { request, section_order: sectionOrder },
+  });
+}
+
+/** 과제 고르기 목록(이 결과의 그 버전에서 이어 갈 다른 과제). */
+export function listNextTasks(sessionId: string, version: number): Promise<ApiResult<NextTaskItem[]>> {
+  return api.GET(`${BASE}/sessions/{session_id}/next-tasks`, {
+    params: { path: { session_id: sessionId }, query: { version } },
+  });
 }
