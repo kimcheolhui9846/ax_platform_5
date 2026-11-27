@@ -212,6 +212,24 @@ def unsave_version(
     return to_session_summary(state, harness.policy.title)
 
 
+@router.post("/sessions/{session_id}/finish", response_model=SessionView, responses=error_responses(404, 422))
+def finish_session(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
+    """이 과제를 마무리한다(마지막 버전 저장 표시 포함). 결과가 없으면 404, 낡았으면 422."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        if state.result is None:
+            raise HTTPException(status_code=404, detail=RESULT_NOT_READY_MESSAGE)
+        harness.finish(state)
+    return to_session_view(state, harness)
+
+
+@router.delete("/sessions/{session_id}/finish", response_model=SessionView, responses=error_responses(404, 422))
+def unfinish_session(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
+    """마무리 표시를 지운다(멱등)."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        harness.unfinish(state)
+    return to_session_view(state, harness)
+
+
 @router.delete("/sessions/{session_id}/context", response_model=SessionView, responses=error_responses(404, 422, 502, 503))
 def clear_context(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
     """이전 과제에서 가져온 내용을 뺀다. 가져온 내용이 없으면 그대로다. 뺀 필드는 다시 물을 수 있다."""

@@ -684,6 +684,21 @@ class BaseHarness:
             version.saved = False
         return version
 
+    def finish(self, state: SessionState) -> None:
+        """[코드] 이 과제를 마무리한다: 마지막 버전에 저장 표시를 하고 그 번호를 남긴다. 결과가 없으면 호출하지 않는다(라우터가 404).
+
+        결과가 낡았으면 HarnessError(낡은 결과는 저장할 수 없다). 상태·result_stale은 건드리지 않는다.
+        """
+        if state.result_stale:
+            raise HarnessError("결과가 최신이 아니에요. 바뀐 내용으로 다시 만든 뒤 마무리해 주세요.")
+        latest = state.versions[-1]
+        latest.saved = True
+        state.finished_version = latest.version
+
+    def unfinish(self, state: SessionState) -> None:
+        """[코드] 마무리 표시를 지운다(멱등)."""
+        state.finished_version = None
+
     def edit_section(self, state: SessionState, order: int, text: str) -> bool:
         """[코드] 결과 섹션 하나의 글을 바꾼 새 버전(edit)을 만든다. LLM을 부르지 않는다.
 

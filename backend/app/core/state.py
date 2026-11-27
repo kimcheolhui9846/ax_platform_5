@@ -245,6 +245,7 @@ class SessionState(BaseModel):
     result_stale: bool = False
     validation: ValidationReport | None = None
     versions: list[ResultVersion] = Field(default_factory=list)  # 만든 결과의 기록(1부터, 마지막이 지금 결과)
+    finished_version: int | None = None  # 마무리한 버전 번호. '마무리됨'은 app/harness/finish.is_finished가 계산한다
     trace: list[TraceEntry] = Field(default_factory=list)
     generation_parts: dict[str, PartCache] = Field(default_factory=dict)  # 병렬 생성의 끝난 조각(실패해도 남고, 성공하면 비운다)
     created_at: datetime = Field(default_factory=utcnow)

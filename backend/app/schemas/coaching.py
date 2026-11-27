@@ -184,6 +184,7 @@ class SessionView(ContractModel):
     can_generate: bool
     has_result: bool  # 이전에 만든 결과가 있어 GET /result로 다시 볼 수 있다
     result_stale: bool
+    finished: bool  # 이 과제를 마무리했고 그 뒤 바뀐 것이 없다
     error: str | None
 
 
@@ -250,6 +251,7 @@ class SessionSummary(ContractModel):
     has_question: bool  # 걸린 질문이 있다(이어서 답할 수 있다)
     has_result: bool
     result_stale: bool
+    finished: bool  # 이 과제를 마무리했고 그 뒤 바뀐 것이 없다
     latest_version: int | None  # 결과가 없으면 None
     saved_versions: list[VersionSummary]  # 저장 표시한 버전(결과물 목록에 모인다)
     updated_at: datetime

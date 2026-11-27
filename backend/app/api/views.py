@@ -17,6 +17,7 @@ from app.core.state import (
 )
 from app.harness.base import BaseHarness, supplements_changed
 from app.harness.evidence import EvidenceSource
+from app.harness.finish import is_finished
 from app.harness.flow import plan_flow
 from app.harness.policy import FieldPolicy, SupplementField, TaskPolicy
 from app.schemas.coaching import (
@@ -156,6 +157,16 @@ def to_session_context(context: CarriedContext, labels: Mapping[str, str]) -> Se
     )
 
 
+def session_finished(state: SessionState) -> bool:
+    """[순수] 세션에서 마무리됨을 읽는다."""
+    return is_finished(
+        state.finished_version,
+        state.versions[-1].version if state.versions else None,
+        state.result_stale,
+        state.pending_question is not None,
+    )
+
+
 def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
     """can_generate는 비동기 생성을 도입할 때를 위해 남겨 둔 값이다(지금 생성은 동기라 항상 true)."""
     private = harness.private(state)
@@ -182,6 +193,7 @@ def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
         can_generate=state.status is not SessionStatus.GENERATING,
         has_result=state.result is not None,
         result_stale=state.result_stale,
+        finished=session_finished(state),
         error=session_error(state.status),
     )
 
@@ -274,6 +286,7 @@ def to_session_summary(state: SessionState, title: str) -> SessionSummary:
         has_question=state.pending_question is not None,
         has_result=state.result is not None,
         result_stale=state.result_stale,
+        finished=session_finished(state),
         latest_version=state.versions[-1].version if state.versions else None,
         saved_versions=[version_summary(v) for v in state.versions if v.saved],
         updated_at=state.updated_at,
