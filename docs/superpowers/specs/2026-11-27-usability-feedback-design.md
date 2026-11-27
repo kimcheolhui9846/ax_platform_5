@@ -29,18 +29,18 @@
 
 | 선택 | 동작 |
 |---|---|
-| 이 과제 마무리 | 지금 버전이 저장 전이면 저장하고 마무리 표시(`finished_at`)를 남긴 뒤 결과물로 간다. 다음 과제를 권하지 않는다 |
+| 이 과제 마무리 | 지금 버전이 저장 전이면 저장하고 마무리한 버전 번호(`finished_version`)를 남긴 뒤 결과물로 간다. 다음 과제를 권하지 않는다 |
 | 이 과제 더 보완하기 | 보완 메뉴(2.3) |
 | 다른 과제로 이어가기 | 과제 고르기 목록. 지금 과제를 뺀 모든 과제와 과제마다 '가져올 수 있는 내용 n개'(이어가기 미리보기와 같은 `build_context` 결과의 개수), 같은 출처에서 이미 만든 과제는 '이미 한 과제' 표시. 자동 순환은 없앤다(`nextTask` 삭제) |
 
-마무리한 과제도 '내 작업'에서 다시 열 수 있고, 보완 동작(답·수정·보완 정보·고쳐 달라고 말하기·질문 더 받기·생성)이 성공하면 `finished_at`이 풀린다.
+마무리한 과제도 '내 작업'에서 다시 열 수 있다. '마무리됨'은 저장값이 아니라 계산이다: `finished_version`이 마지막 버전과 같고, 결과가 최신이고(`result_stale` 아님), 걸린 질문이 없을 때만 참이다. 그래서 보완(답·보완 정보·고쳐 달라고 말하기·질문 더 받기·생성·문구 수정·근거 반영)으로 새 버전이나 질문·낡은 결과가 생기면 따로 풀지 않아도 마무리가 풀린다.
 
 ### 2.3 보완 메뉴
 
 | 보완 방법 | 상태 |
 |---|---|
-| 고쳐 달라고 말하기: 한 줄 요청("가격 부분을 더 구체적으로", "더 짧게"), 섹션 하나를 고를 수도 있다 | 새로. 새 버전 종류 `revise` |
-| 질문 더 받기: 준비도 기준을 넘어 모드 상한까지 아직 묻지 않은 필드를 묻는다 | 새로 |
+| 고쳐 달라고 말하기: 한 줄 요청("가격 부분을 더 구체적으로", "더 짧게"), 섹션 하나를 고를 수도 있다 | 새로. 새 버전 종류 `refine`(이미 '답 고치기'가 `revise`라 이름을 나눈다) |
+| 질문 더 받기: 준비도 기준을 넘어 가장 큰 상한(정밀 모드 상한)까지 아직 묻지 않은 필드를 묻는다. 한 번 누르면 다음 생성이 성공할 때까지 이어서 묻는다 | 새로 |
 | 답 고치기·보완 정보 채우기·문구 직접 고치기·근거 자료 검토 | 있음. 메뉴에 모은다 |
 
 모든 보완은 버전으로 쌓인다(지금 `ResultVersion` 그대로).
@@ -53,15 +53,15 @@
 
 | 변경 | 내용 |
 |---|---|
-| `SessionState.finished_at` | `POST /sessions/{id}/finish`(저장 안 된 지금 버전은 저장 표시까지), `DELETE /sessions/{id}/finish`. 보완 동작이 성공하면 코드가 비운다. `SessionView`·`SessionSummary`에 싣는다 |
-| `POST /sessions/{id}/revise` | `{request: str(상한 있음), section_order: int | null}`. 생성과 같은 잠금·원자성·`FAILED`·503 규칙. 요청 글은 바깥 값이라 템플릿에 `| block`으로만 넣고 `forged_state`에 더한다. 새 단계 템플릿 `revise`(공통, 과제 폴더에서 덮을 수 있음)와 `STAGE_CONTEXT` 선언. 결과는 기존 버전의 기준(사실·가정·미정·보완 정보)을 쓰는 새 생성이다 |
-| `POST /sessions/{id}/deepen` | 준비도 기준을 무시하고 모드 상한까지 다음 질문을 건다. 남은 필드가 없으면 세션 그대로(`continue`와 같은 응답). `continue`에 플래그를 더하지 않고 질문 선택 규칙을 순수 함수로 나눠 두 경로가 함께 쓴다 |
+| `SessionState.finished_version` | `POST /sessions/{id}/finish`(지금 버전에 저장 표시까지, 결과가 없으면 404, 낡았으면 422), `DELETE /sessions/{id}/finish`(멱등). '마무리됨'은 순수 함수 `is_finished`가 계산해 `SessionView.finished`·`SessionSummary.finished`로 싣는다 |
+| `POST /sessions/{id}/refine` | `{request: str(1~500자), section_order: int | null}`. 생성과 같은 잠금·원자성·`FAILED`·503 규칙. 요청 글과 지금 결과 글은 바깥 값이라 템플릿에 `| block`으로만 넣는다(위조 렌더 테스트에 더한다). 새 단계 템플릿 `refine`(공통, `generate.md`를 물려받음)과 `STAGE_CONTEXT` 선언, 라우팅 단계에도 더한다. 지금 세션의 기준(사실·가정·미정·보완 정보)으로 만드는 새 생성이다 |
+| `POST /sessions/{id}/deepen` | 세션에 `deep_questions`를 켜고 다음 질문을 건다. 켜져 있는 동안 멈춤 판단은 준비도 기준을 보지 않고 상한은 가장 큰 상한이다. 다음 생성이 성공하면 꺼진다. 남은 필드가 없으면 세션 그대로(`continue`와 같은 응답) |
 | `SessionView.context_outdated: bool` | 출처 세션의 마지막 버전 > 가져온 버전이면 true. 출처가 지워졌거나 남의 것이면 false |
-| `GET /tasks/{task}/context` 개수 | 과제 고르기 목록은 과제마다 이 미리보기를 부른다(요청 수가 문제면 묶음 API를 계획 단계에서 정한다) |
+| `GET /sessions/{id}/next-tasks?version=` | 과제 고르기 목록을 한 번에: 지금 과제를 뺀 과제마다 `{task_type, title, description, carried_count, started_session_id}`. 개수는 이어가기 미리보기와 같은 `build_context`, 시작한 세션은 이 세션(출처)에서 이어 온 내 세션 중 가장 최근 것 |
 
 ### 2.6 프론트
 
-`lib/nextSteps.ts`(순수): 결과·마무리 여부·과제 목록 → 세 갈래 버튼과 과제 고르기 목록. 보완 메뉴 항목과 막힘(결과가 낡았거나 생성 중이면 막는 규칙)도 여기서 정한다. 주소에 과제 고르기(`#/s/{id}/next`)와 보완 메뉴(`#/s/{id}/refine`)를 더한다(`parseRoute`·`toHash`).
+`lib/nextSteps.ts`(순수): 세션·버전 → 세 갈래 버튼(막힘·안내 포함). 주소에 과제 고르기(`#/s/{id}/next/{버전}`)와 보완 메뉴(`#/s/{id}/refine`)를 더한다(`parseRoute`·`toHash`). 자동 순환 `nextTask`는 없앤다.
 
 ## 3. 묶음 B — 설명창·쉬운 문구
 
@@ -93,9 +93,9 @@
 
 | 무엇 | 방법 |
 |---|---|
-| 기록 | 오래 걸리는 작업(`generate`·`revise`·`image`·`video`)이 성공할 때마다 `timings` 저장소에 작업 종류·과제·제공자·모델·걸린 ms·시각을 남긴다. 메모리·SQLite·Postgres 구현과 계약 테스트, `build_storage`가 함께 만든다 |
+| 기록 | 오래 걸리는 작업(`generate`·`refine`·`image`·`video`)이 성공할 때마다 `timings` 저장소에 작업 종류·과제·제공자·모델·걸린 ms·시각을 남긴다. 메모리·SQLite·Postgres 구현과 계약 테스트, `build_storage`가 함께 만든다 |
 | 계산 | 순수 함수 `estimate_seconds(recent, default)`: 같은 종류·과제·제공자의 최근 20건의 75번째 백분위. 5건 미만이면 설정 기본값(예: 생성 60초, 이미지 30초, 영상 180초, Mock은 몇 초) |
-| 전달 | `GET /api/v1/estimates?task=…` → `{generate, revise, image, video}`(초) |
+| 전달 | `GET /api/v1/estimates?task=…` → `{generate, refine, image, video}`(초) |
 | 질문 단계 | 지금처럼 진행 표시만 |
 
 ### 4.2 화면 규칙
