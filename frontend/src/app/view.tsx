@@ -79,7 +79,6 @@ export type Handlers = {
   reviewEvidence: () => void;
   applyEvidence: (sourceId: string) => void;
   openBeforeEvidence: () => void;
-  startNext: (task: string, from: CarrySource) => void;
   dropCarry: (task: string) => void;
   clearContext: () => void;
   finish: () => void;

@@ -293,6 +293,11 @@ describe("과제 단위 흐름 화면", () => {
     expect(screenModel(state)).toMatchObject({ kind: "refine", result, draft: "더 짧게", draftKey: refineDraftKey("sess_1", 1) });
   });
 
+  it("생성이 실패한 세션(FAILED)도 보완 메뉴를 결과와 함께 그린다", () => {
+    const failed = makeSession({ session_id: "sess_1", has_result: true, status: "failed" });
+    expect(screenModel(at({ name: "refine", sessionId: "sess_1" }, { session: failed, result })).kind).toBe("refine");
+  });
+
   it("보완 메뉴는 결과가 없으면 결과 화면(빈 결과)으로 보인다", () => {
     const empty = makeSession({ session_id: "sess_1", has_result: false });
     expect(screenModel(at({ name: "refine", sessionId: "sess_1" }, { session: empty })).kind).toBe("result");

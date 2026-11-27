@@ -138,7 +138,6 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, exp
     // 안내 확인 여부는 그대로 보낸다. 확인하지 않았으면 서버가 거절한다(판정은 서버 한 곳)
     pickMode: (task, mode) => moveOn(() => createSession(task, state.drafts[task] ?? "", mode, from, state.notices[task] === true), task),
     acknowledgeNotice: (task, acknowledged) => dispatch({ type: "noticeChanged", task, acknowledged }),
-    startNext: (task, source) => go({ name: "request", task, from: source }),
     dropCarry: (task) => {
       if (carryScreen !== null && carryScreen.task === task) go({ name: carryScreen.screen, task, from: null });
     },
@@ -216,7 +215,7 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, exp
         }),
         ...PLAIN,
         generating: true,
-        failedRoute: { name: "failed", sessionId },
+        failedRoute: { name: "refine", sessionId },
         outdatesSessionOnFail: true,
       });
     },

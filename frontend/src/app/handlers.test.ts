@@ -457,12 +457,6 @@ describe("makeHandlers — 근거 검토", () => {
 describe("makeHandlers — 이어가기", () => {
   const from = { sessionId: "s1", version: 2 };
 
-  it("startNext는 출처를 실은 요청 화면으로 간다", () => {
-    const { on, actions } = setup();
-    on.startNext("branding", from);
-    expect(actions).toEqual([{ type: "navigated", route: { name: "request", task: "branding", from } }]);
-  });
-
   it("dropCarry는 지금 주소를 출처 없이 연다", () => {
     const mode = setup({ route: { name: "mode", task: "branding", from } });
     mode.on.dropCarry("branding");
@@ -529,7 +523,7 @@ describe("makeHandlers — 과제 단위 흐름", () => {
     on.refineRequest("더 짧게", 2);
     await calls[0].request();
     expect(refineResult).toHaveBeenCalledWith("sess_1", "더 짧게", 2);
-    expect(calls[0]).toMatchObject({ generating: true, failedRoute: { name: "failed", sessionId: "sess_1" }, outdatesSessionOnFail: true });
+    expect(calls[0]).toMatchObject({ generating: true, failedRoute: { name: "refine", sessionId: "sess_1" }, outdatesSessionOnFail: true });
     expect(calls[0].done(result, 3)).toEqual({
       type: "resultLoaded", seq: 3, result, next: { name: "result", sessionId: "sess_1" }, outdatesSession: true, notice: null,
       clearedDraft: refineDraftKey("sess_1", 1),
