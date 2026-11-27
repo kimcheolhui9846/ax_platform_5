@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { STALE_NOTICE, STALE_SAVE_HINT } from "../lib/actions";
 import { HOME } from "../lib/routes";
@@ -432,5 +432,59 @@ describe("이어가기 화면", () => {
     expect(draw({ kind: "work", sessions: [makeSessionSummary()] }).main).not.toContain("마무리</span>");
     expect(draw({ kind: "documents", sessions: [finished] }).main).toContain("마무리</span>");
     expect(draw({ kind: "documents", sessions: [makeSessionSummary({ saved_versions: [saved] })] }).main).not.toContain("마무리</span>");
+  });
+
+  describe("세 갈래·과제 고르기·보완 메뉴 연결", () => {
+    type Props = Record<string, (...args: unknown[]) => void> & { from: unknown };
+    const spyOn = () => {
+      const names = Object.keys(NOOP_HANDLERS) as (keyof typeof NOOP_HANDLERS)[];
+      return Object.fromEntries(names.map((name) => [name, vi.fn()])) as unknown as Record<keyof typeof NOOP_HANDLERS, ReturnType<typeof vi.fn>> & typeof NOOP_HANDLERS;
+    };
+    const propsOf = (element: unknown) => (element as ReactElement<Props>).props;
+
+    it("결과 화면의 세 갈래는 보고 있는 버전에서 이어 간다", () => {
+      const on = spyOn();
+      const result = makeResult({ version: { version: 3, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: false } });
+      const { side } = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result, images: {} }, false, on);
+      const steps = propsOf(propsOf(side).next);
+      steps.onAct("other");
+      expect(on.openNext).toHaveBeenCalledWith(3);
+      steps.onAct("refine");
+      expect(on.openRefine).toHaveBeenCalled();
+      steps.onAct("finish");
+      expect(on.finish).toHaveBeenCalled();
+    });
+
+    it("저장 완료 화면의 다른 과제는 최신이 아니라 저장한 그 버전에서 이어 간다", () => {
+      const on = spyOn();
+      const version = makeVersionView({ version: { version: 2, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true }, latest: false });
+      const { main } = renderScreen({ kind: "saved", task, session: makeSession({ has_result: true }), version, images: {} }, false, on);
+      propsOf(propsOf(main).steps).onAct("other");
+      expect(on.openNext).toHaveBeenCalledWith(2);
+    });
+
+    it("과제 고르기는 지금 세션·버전을 출처로 두고 고른 행을 알린다", () => {
+      const on = spyOn();
+      const items = [{ task_type: "branding", title: "브랜딩", description: "이름", carried_count: 4, started_session_id: null }];
+      const { main } = renderScreen({ kind: "next", task, session: makeSession({ session_id: "sess_9" }), version: 2, items }, false, on);
+      const props = propsOf(main);
+      expect(props.from).toEqual({ sessionId: "sess_9", version: 2 });
+      expect(props.rows).toHaveLength(1);
+      const row = (props.rows as unknown as unknown[])[0];
+      props.onPick(row, props.from);
+      expect(on.pickNext).toHaveBeenCalledWith(expect.objectContaining({ taskType: "branding" }), { sessionId: "sess_9", version: 2 });
+    });
+
+    it("보완 메뉴는 입력을 draftKey 초안에 묶고 요청·다른 방법을 알린다", () => {
+      const on = spyOn();
+      const model: ScreenModel = { kind: "refine", task, session: makeSession({ has_result: true, can_generate: true }), result: makeResult(), draft: "", draftKey: "refine:sess_1" };
+      const props = propsOf(renderScreen(model, false, on).main);
+      props.onTextChange("x");
+      expect(on.changeInput).toHaveBeenCalledWith("refine:sess_1", "x");
+      props.onRefine("고쳐 줘", null);
+      expect(on.refineRequest).toHaveBeenCalledWith("고쳐 줘", null);
+      props.onItem("deepen");
+      expect(on.deepen).toHaveBeenCalled();
+    });
   });
 });

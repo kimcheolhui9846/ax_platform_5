@@ -31,7 +31,7 @@ export function RefineMain({ sections, items, text, busy, canGenerate, onTextCha
           <label htmlFor={selectId} className="small muted">
             고칠 곳
           </label>
-          <select id={selectId} className="refine-section" value={order ?? ""} onChange={(event) => setOrder(event.target.value === "" ? null : Number(event.target.value))}>
+          <select id={selectId} className="refine-section" disabled={busy} value={order ?? ""} onChange={(event) => setOrder(event.target.value === "" ? null : Number(event.target.value))}>
             <option value="">결과 전체</option>
             {sections.map((section) => (
               <option key={section.order} value={section.order}>

@@ -52,6 +52,15 @@ describe("묶음 2 주소의 단계와 메뉴", () => {
     expect(routePhase({ name: "documents" })).toBeNull();
   });
 
+  it("보완 메뉴·과제 고르기는 3단계이고 결과물 메뉴다", () => {
+    const refine = { name: "refine", sessionId: "s" } as const;
+    const next = { name: "next", sessionId: "s", version: 1 } as const;
+    expect(routePhase(refine)).toBe(2);
+    expect(routePhase(next)).toBe(2);
+    expect(railActive(refine)).toBe("documents");
+    expect(railActive(next)).toBe("documents");
+  });
+
   it("내 작업은 내 작업, 결과·저장 완료·버전·결과물은 결과물 메뉴다", () => {
     expect(railActive({ name: "work" })).toBe("work");
     for (const route of [

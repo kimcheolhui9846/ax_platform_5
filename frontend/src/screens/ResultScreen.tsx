@@ -152,12 +152,12 @@ export function ResultSide({
         </button>
         <DownloadMenu full disabled={busy || stale} describedBy={hinted} onDownload={onDownload} />
       </div>
-      {next}
       {stale && (
         <p id={hintId} className="small muted">
           {STALE_SAVE_HINT}
         </p>
       )}
+      {next}
       <p className="small muted">AI 제안과 외부 사실은 따로 검토가 필요해요.</p>
     </section>
   );
