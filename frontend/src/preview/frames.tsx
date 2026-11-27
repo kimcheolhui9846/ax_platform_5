@@ -183,6 +183,13 @@ export const FRAMES: Frame[] = [
   }),
   frame("result", "결과 문서", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {} }),
   frame("result-finished", "결과 · 마무리함", result, { kind: "result", task: PRODUCT, session: SESSION_FINISHED, result: RESULT, images: {} }),
+  frame("result-context-outdated", "결과 · 가져온 작업에 새 버전", result, {
+    kind: "result",
+    task: PRODUCT,
+    session: { ...SESSION_DONE, context: CONTEXT, context_outdated: true },
+    result: RESULT,
+    images: {},
+  }),
   frame("result-stale", "결과 · 최신 아님", result, { kind: "result", task: PRODUCT, session: SESSION_STALE, result: { ...RESULT, stale: true }, images: {} }),
   frame("result-supplement", "결과 · 미확인 정보 입력(미반영)", result, {
     kind: "result",

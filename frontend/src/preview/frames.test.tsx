@@ -37,6 +37,7 @@ describe("미리보기 프레임", () => {
       "failed-with-result",
       "result",
       "result-finished",
+      "result-context-outdated",
       "result-stale",
       "result-supplement",
       "result-supplemented",

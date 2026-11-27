@@ -7,9 +7,10 @@ type Props = { steps: NextStep[]; onAct: (action: NextStep["action"]) => void };
 /** '다음에 할 일' 세 갈래(마무리·더 보완하기·다른 과제). 결과 화면과 저장 완료 화면이 같이 쓴다. */
 export function NextSteps({ steps, onAct }: Props) {
   const hintId = useId();
+  const labelId = `${hintId}-label`;
   return (
-    <section className="stack8" aria-label="다음에 할 일">
-      <p className="label">다음에 할 일</p>
+    <section className="stack8" aria-labelledby={labelId}>
+      <p id={labelId} className="label">다음에 할 일</p>
       {steps.map((step) => (
         <div key={step.action} className="stack8">
           <button

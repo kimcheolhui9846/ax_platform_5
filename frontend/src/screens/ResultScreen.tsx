@@ -1,6 +1,7 @@
 import { useId } from "react";
 import type { JSX } from "react";
 import type { ResultView, SessionView, TaskSummary, VersionSummary } from "../api/types";
+import { ContextOutdatedNote } from "../components/ContextOutdatedNote";
 import { FlowSummary } from "../components/FlowSummary";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { ResultDocument } from "../components/ResultDocument";
@@ -110,6 +111,7 @@ export function ResultSide({
           {session.error}
         </p>
       )}
+      {session.context_outdated && <ContextOutdatedNote />}
       <FlowSummary flow={session.flow} />
       <SupplementPanel {...supplements} busy={busy} />
       <div className="stack8">

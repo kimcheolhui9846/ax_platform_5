@@ -4,19 +4,23 @@ import type { NextTaskItem, SessionView } from "../api/types";
 export type NextStep = { action: "finish" | "refine" | "other"; label: string; primary: boolean; disabled: boolean; hint: string | null };
 
 export const FINISH_STALE_HINT = "바뀐 기준으로 결과를 먼저 다시 만들어야 마무리할 수 있어요.";
+export const FINISH_OLD_VERSION_HINT = "최신 버전에서 마무리할 수 있어요.";
 export const FINISHED_NOTICE = "이 과제를 마무리했어요. 결과물에서 다시 볼 수 있어요.";
 export const REFINE_REQUEST_MAX = 500; // 백엔드 RefineRequest와 같다
 
-/** [순수] 세 갈래 버튼. 마무리는 결과가 최신일 때만(낡은 결과는 저장할 수 없다). 마무리한 뒤에는 다른 과제가 주 버튼이다. */
-export function nextSteps(session: Pick<SessionView, "finished" | "result_stale">, busy: boolean): NextStep[] {
+/**
+ * [순수] 세 갈래 버튼. 마무리는 결과가 최신일 때만(낡은 결과는 저장할 수 없다). 마무리한 뒤에는 다른 과제가 주 버튼이다.
+ * shownIsLatest는 지금 보는 버전이 마지막 버전인지다. 마무리는 늘 마지막 버전에 걸리므로 지난 버전을 보는 중에는 막는다.
+ */
+export function nextSteps(session: Pick<SessionView, "finished" | "result_stale">, busy: boolean, shownIsLatest: boolean): NextStep[] {
   const finish: NextStep = session.finished
     ? { action: "finish", label: "마무리했어요", primary: false, disabled: true, hint: null }
     : {
         action: "finish",
         label: "이 과제 마무리",
         primary: true,
-        disabled: busy || session.result_stale,
-        hint: session.result_stale ? FINISH_STALE_HINT : null,
+        disabled: busy || session.result_stale || !shownIsLatest,
+        hint: !shownIsLatest ? FINISH_OLD_VERSION_HINT : session.result_stale ? FINISH_STALE_HINT : null,
       };
   return [
     finish,

@@ -217,6 +217,15 @@ describe("renderScreen", () => {
     expect(side).toContain("질문 흐름");
   });
 
+  it("지난 버전의 저장 완료 화면은 마무리를 막고 최신 버전에서 하라고 알린다", () => {
+    const session = makeSession({ next_question: null, has_result: true });
+    const saved = { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first" as const, saved: true };
+    const old = draw({ kind: "saved", task, session, version: makeVersionView({ latest: false, version: saved }), images: {} });
+    expect(old.main).toContain("최신 버전에서 마무리할 수 있어요.");
+    const latest = draw({ kind: "saved", task, session, version: makeVersionView({ version: saved }), images: {} });
+    expect(latest.main).not.toContain("최신 버전에서 마무리할 수 있어요.");
+  });
+
   it("버전 보기는 보기 전용 안내와 그 버전 문서", () => {
     const session = makeSession({ next_question: null, has_result: true });
     const old = makeVersionView({ latest: false });
@@ -411,6 +420,14 @@ describe("이어가기 화면", () => {
     expect(confirm.props.onClearContext).toBe(spy.clearContext);
     confirm.props.onClearContext();
     expect(calls).toEqual(["drop:product_planning", "drop:product_planning", "clear"]);
+  });
+
+  it("가져온 작업에 새 버전이 있으면(context_outdated) 결과 화면 옆 패널도 안내한다", () => {
+    const note = "가져온 작업에 새 버전이 있어요";
+    const done = { kind: "result" as const, task, result: makeResult(), images: {} };
+    const outdated = makeSession({ has_result: true, next_question: null, context, context_outdated: true });
+    expect(draw({ ...done, session: outdated }).side).toContain(note);
+    expect(draw({ ...done, session: makeSession({ has_result: true, next_question: null, context }) }).side).not.toContain(note);
   });
 
   it("답변 확인은 session.context가 있을 때만 기준 상자 위에 상자", () => {

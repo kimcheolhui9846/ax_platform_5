@@ -1,4 +1,5 @@
 import type { SessionContext } from "../api/types";
+import { ContextOutdatedNote } from "./ContextOutdatedNote";
 import { PRIVATE_LABEL } from "../lib/privacy";
 
 type Props = { context: SessionContext; busy: boolean; outdated: boolean; onExclude: () => void };
@@ -16,11 +17,7 @@ export function ContextBox({ context, busy, outdated, onExclude }: Props) {
           가져온 내용 제외
         </button>
       </div>
-      {outdated && (
-        <p className="small" role="note">
-          가져온 작업에 새 버전이 있어요. 이 작업은 가져올 때의 내용을 그대로 써요.
-        </p>
-      )}
+      {outdated && <ContextOutdatedNote />}
       <p>{context.title}</p>
       {context.summary && <p className="small muted">{context.summary}</p>}
       {items && <p className="small muted">{items}</p>}
