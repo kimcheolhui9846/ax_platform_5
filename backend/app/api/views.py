@@ -17,6 +17,7 @@ from app.core.state import (
 )
 from app.harness.base import BaseHarness, supplements_changed
 from app.harness.evidence import EvidenceSource
+from app.harness.finish import is_finished
 from app.harness.flow import plan_flow
 from app.harness.policy import FieldPolicy, SupplementField, TaskPolicy
 from app.schemas.coaching import (
@@ -156,7 +157,17 @@ def to_session_context(context: CarriedContext, labels: Mapping[str, str]) -> Se
     )
 
 
-def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
+def session_finished(state: SessionState) -> bool:
+    """[순수] 세션에서 마무리됨을 읽는다."""
+    return is_finished(
+        state.finished_version,
+        state.versions[-1].version if state.versions else None,
+        state.result_stale,
+        state.pending_question is not None,
+    )
+
+
+def to_session_view(state: SessionState, harness: BaseHarness, context_outdated: bool) -> SessionView:
     """can_generate는 비동기 생성을 도입할 때를 위해 남겨 둔 값이다(지금 생성은 동기라 항상 true)."""
     private = harness.private(state)
     return SessionView(
@@ -169,7 +180,9 @@ def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
         next_question=state.pending_question,
         progress=Progress(
             asked=harness.asked_count(state),
-            cap=harness.question_cap(state),
+            # '질문 더 받기' 뒤 생성이 성공하면 더 받기가 꺼져 모드 상한으로 돌아가므로 이미 물은 수가 더 클 수 있다.
+            # 화면에 asked가 cap을 넘어 보이지 않게 한다(멈춤 판단 should_stop은 모드 상한 그대로).
+            cap=max(harness.question_cap(state), harness.asked_count(state)),
             readiness=state.readiness,
         ),
         summary=build_summary(harness.policy.fields, state.facts, state.assumptions, private),
@@ -179,9 +192,11 @@ def to_session_view(state: SessionState, harness: BaseHarness) -> SessionView:
         private_names=sorted(private),
         supplements_changed=supplements_changed(state.supplements, state.versions[-1] if state.versions else None),
         context=to_session_context(state.context, harness.policy.labels) if state.context else None,
+        context_outdated=context_outdated,
         can_generate=state.status is not SessionStatus.GENERATING,
         has_result=state.result is not None,
         result_stale=state.result_stale,
+        finished=session_finished(state),
         error=session_error(state.status),
     )
 
@@ -274,6 +289,7 @@ def to_session_summary(state: SessionState, title: str) -> SessionSummary:
         has_question=state.pending_question is not None,
         has_result=state.result is not None,
         result_stale=state.result_stale,
+        finished=session_finished(state),
         latest_version=state.versions[-1].version if state.versions else None,
         saved_versions=[version_summary(v) for v in state.versions if v.saved],
         updated_at=state.updated_at,

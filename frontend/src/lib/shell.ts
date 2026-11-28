@@ -45,6 +45,8 @@ export function routePhase(route: Route): Phase | null {
     case "failed":
       return 1;
     case "edit":
+    case "refine":
+    case "next":
     case "evidence":
     case "result":
     case "saved":
@@ -65,6 +67,8 @@ export function railActive(route: Route): NavKey {
       return "inventory";
     case "documents":
     case "edit":
+    case "refine":
+    case "next":
     case "evidence":
     case "result":
     case "saved":

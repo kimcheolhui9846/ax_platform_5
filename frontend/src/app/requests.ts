@@ -1,6 +1,6 @@
 import { BACKEND_UNREACHABLE, toOutcome } from "../api/client";
 import type { ApiResult } from "../api/client";
-import { getAsset, getEvidence, getResult, getSession, getTaskForm, getVersion, listSessions, listTasks, previewContext } from "../api/coaching";
+import { getAsset, getEvidence, getResult, getSession, getTaskForm, getVersion, listNextTasks, listSessions, listTasks, previewContext } from "../api/coaching";
 import { carryKey } from "../lib/carry";
 import { loadKey } from "./load";
 import type { Load } from "./load";
@@ -92,6 +92,13 @@ export function startLoad(run: Runner, load: Load): Promise<void> {
       return run({
         request: () => getEvidence(load.sessionId),
         done: (items, seq) => ({ type: "evidenceLoaded", seq, sessionId: load.sessionId, items }),
+        ...PLAIN,
+        load: key,
+      });
+    case "nextTasks":
+      return run({
+        request: () => listNextTasks(load.sessionId, load.version),
+        done: (items, seq) => ({ type: "nextTasksLoaded", seq, sessionId: load.sessionId, version: load.version, items }),
         ...PLAIN,
         load: key,
       });

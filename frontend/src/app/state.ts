@@ -1,4 +1,4 @@
-import type { EvidenceItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { EvidenceItem, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
 import { carryIsFrom } from "../lib/carry";
 import type { Images } from "../lib/document";
 import { contextOf, isListRoute, sessionIdOf, taskOf, toHash } from "../lib/routes";
@@ -18,6 +18,7 @@ export type AppState = {
   version: VersionView | null; // 버전 보기·저장 완료 화면의 버전
   carry: { task: string; key: string; context: SessionContext } | null; // 이어 갈 이전 작업에서 가져올 내용 미리보기(요청·모드 화면)
   evidence: { sessionId: string; items: EvidenceItem[] } | null; // 근거 검토 화면의 자료
+  nextTasks: { sessionId: string; version: number; items: NextTaskItem[] } | null; // 과제 고르기 목록(그 결과 버전에서 이어 갈 과제)
   assets: Images; // 결과 이미지(asset_id → data URL). 화면 불러오기와 따로 받는다
   drafts: Record<string, string>; // 쓰다 만 글: 과제별 요청 글(키=과제)과 입력 초안(키=lib/drafts의 answerDraftKey 등)
   notices: Record<string, boolean>; // 과제별 외부 전송 고지 확인(세션을 만들 때 서버에 알린다)
@@ -40,6 +41,8 @@ export type Action =
   | { type: "versionSaved"; seq: number; version: VersionView; next: Route | null }
   | { type: "sessionDeleted"; seq: number; sessionId: string; notice: string }
   | { type: "summaryChanged"; seq: number; summary: SessionSummary; notice: string }
+  | { type: "nextTasksLoaded"; seq: number; sessionId: string; version: number; items: NextTaskItem[] }
+  | { type: "sessionFinished"; seq: number; session: SessionView; notice: string }
   | { type: "carryLoaded"; seq: number; task: string; key: string; context: SessionContext }
   | { type: "evidenceLoaded"; seq: number; sessionId: string; items: EvidenceItem[] }
   | { type: "assetRequested"; assetId: string }
@@ -66,6 +69,7 @@ export function initialState(route: Route): AppState {
     version: null,
     evidence: null,
     carry: null,
+    nextTasks: null,
     assets: {},
     drafts: {},
     notices: {},
@@ -136,6 +140,7 @@ function navigate(state: AppState, route: Route): AppState {
     version: sameVersion(state.version, route) ? state.version : null,
     evidence: state.evidence !== null && state.evidence.sessionId === sessionId ? state.evidence : null,
     carry: keepCarry(state.carry, route),
+    nextTasks: keepNextTasks(state.nextTasks, route),
     assets: sameSession ? state.assets : {},
   };
 }
@@ -144,6 +149,12 @@ function navigate(state: AppState, route: Route): AppState {
 function keepCarry(carry: AppState["carry"], route: Route): AppState["carry"] {
   const task = taskOf(route);
   return carry !== null && carry.task === task ? carry : null;
+}
+
+/** 과제 고르기 목록은 같은 세션 안에서는 두고, 다른 버전의 과제 고르기로 가면 버린다. */
+function keepNextTasks(nextTasks: AppState["nextTasks"], route: Route): AppState["nextTasks"] {
+  if (nextTasks === null || sessionIdOf(route) !== nextTasks.sessionId) return null;
+  return route.name === "next" && route.version !== nextTasks.version ? null : nextTasks;
 }
 
 /** 이동한 주소가 지금 들고 있는 버전을 보는 주소인지. */
@@ -209,6 +220,7 @@ function settle(done: AppState, inflight: Inflight, action: Settled): AppState {
         result: current ? null : done.result,
         version: current ? null : done.version,
         evidence: current ? null : done.evidence,
+        nextTasks: current ? null : done.nextTasks,
         carry: done.carry !== null && carryIsFrom(done.carry.key, action.sessionId) ? null : done.carry,
         toast: action.notice,
       };
@@ -223,9 +235,16 @@ function settle(done: AppState, inflight: Inflight, action: Settled): AppState {
         result: current ? null : done.result,
         version: current ? null : done.version,
         evidence: current ? null : done.evidence,
+        nextTasks: current ? null : done.nextTasks,
         toast: action.notice,
       };
     }
+    case "nextTasksLoaded":
+      return { ...done, nextTasks: { sessionId: action.sessionId, version: action.version, items: action.items } };
+    case "sessionFinished":
+      // 저장 표시가 바뀌었으니 결과는 다시 받고, 결과물 목록은 새로 받는다
+      // 이동은 navigate를 거쳐 stalled·목록·이미지 같은 남은 값도 정리한다. 받은 세션은 그대로 둔다(다시 열 때 마무리 표시가 맞다)
+      return { ...navigate(done, { name: "documents" }), session: action.session, sessionOutdated: false, result: null, version: null, sessions: null, toast: action.notice };
     case "carryLoaded":
       return { ...done, carry: { task: action.task, key: action.key, context: action.context } };
     case "evidenceLoaded":

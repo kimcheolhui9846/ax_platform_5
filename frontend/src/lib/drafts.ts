@@ -32,6 +32,9 @@ export const reviseDraftKey = (sessionId: string, questionId: string): string =>
 export const sectionDraftKey = (sessionId: string, version: number, order: number): string =>
   `${INPUT_KEY_PREFIX}section:${sessionId}:v${version}:${order}`;
 
+/** 고쳐 달라는 요청 글 초안. 결과 버전별이다(새 버전에는 새로 쓴다). */
+export const refineDraftKey = (sessionId: string, version: number): string => `${INPUT_KEY_PREFIX}refine:${sessionId}:v${version}`;
+
 /** 요청 글 초안의 키는 과제 이름이고, 입력 초안의 키는 위 함수들이 만든다(접두사로 구분). */
 export const isInputDraftKey = (key: string): boolean => key.startsWith(INPUT_KEY_PREFIX);
 

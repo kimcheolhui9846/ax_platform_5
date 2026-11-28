@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { STALE_NOTICE, STALE_SAVE_HINT } from "../lib/actions";
 import { HOME } from "../lib/routes";
@@ -169,9 +169,9 @@ describe("renderScreen", () => {
     expect(side).toMatch(/<button[^>]*disabled=""[^>]*>문서 내려받기</);
     // 다시 만들기는 본문 배너 하나뿐이다(오른쪽 패널에는 없다)
     expect(side).not.toContain("다시 만들기");
-    expect(side).not.toContain("btn primary");
+    expect(side).not.toMatch(/btn primary[^>]*>(?!이 과제 마무리)/); // 주 버튼은 세 갈래의 마무리뿐(막혀 있다)
     // 막은 두 버튼은 이유 문단을 가리킨다
-    const hintId = /<p id="([^"]+)"[^>]*>바뀐 기준으로/.exec(side ?? "")?.[1];
+    const hintId = new RegExp(`<p id="([^"]+)"[^>]*>${STALE_SAVE_HINT}`).exec(side ?? "")?.[1];
     expect(hintId).toBeTruthy();
     expect(side).toMatch(new RegExp(`<button[^>]*aria-describedby="${hintId}"[^>]*>현재 버전 저장<`));
     expect(side).toMatch(new RegExp(`<button[^>]*aria-describedby="${hintId}"[^>]*>문서 내려받기<`));
@@ -208,13 +208,22 @@ describe("renderScreen", () => {
 
   it("저장 완료는 결과물·다시 보기·내려받기", () => {
     const session = makeSession({ next_question: null, has_result: true });
-    const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {}, next: null });
+    const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} });
     expect(main).toContain("✓ 저장 완료");
     expect(main).toContain("상품기획 초안을 저장했어요.");
     expect(main).toContain("결과물 목록 보기");
     expect(main).toContain("저장한 결과 다시 보기");
     expect(main).toContain("문서 내려받기");
     expect(side).toContain("질문 흐름");
+  });
+
+  it("지난 버전의 저장 완료 화면은 마무리를 막고 최신 버전에서 하라고 알린다", () => {
+    const session = makeSession({ next_question: null, has_result: true });
+    const saved = { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first" as const, saved: true };
+    const old = draw({ kind: "saved", task, session, version: makeVersionView({ latest: false, version: saved }), images: {} });
+    expect(old.main).toContain("최신 버전에서 마무리할 수 있어요.");
+    const latest = draw({ kind: "saved", task, session, version: makeVersionView({ version: saved }), images: {} });
+    expect(latest.main).not.toContain("최신 버전에서 마무리할 수 있어요.");
   });
 
   it("버전 보기는 보기 전용 안내와 그 버전 문서", () => {
@@ -413,34 +422,86 @@ describe("이어가기 화면", () => {
     expect(calls).toEqual(["drop:product_planning", "drop:product_planning", "clear"]);
   });
 
+  it("가져온 작업에 새 버전이 있으면(context_outdated) 결과 화면 옆 패널도 안내한다", () => {
+    const note = "가져온 작업에 새 버전이 있어요";
+    const done = { kind: "result" as const, task, result: makeResult(), images: {} };
+    const outdated = makeSession({ has_result: true, next_question: null, context, context_outdated: true });
+    expect(draw({ ...done, session: outdated }).side).toContain(note);
+    expect(draw({ ...done, session: makeSession({ has_result: true, next_question: null, context }) }).side).not.toContain(note);
+  });
+
   it("답변 확인은 session.context가 있을 때만 기준 상자 위에 상자", () => {
     const main = draw({ kind: "confirm", task, session: makeSession({ context }) }).main;
     expect(main).toContain("이전 작업에서 가져온 기준");
     expect(draw({ kind: "confirm", task, session: makeSession() }).main).not.toContain("가져온 기준");
   });
 
-  it("저장 완료는 다음 과제가 있으면 시작 버튼이 주 버튼이고 startNext로 이어진다", () => {
-    const session = makeSession({ session_id: "sess_1", next_question: null, has_result: true });
-    const version = makeVersionView();
-    const branding = makeTask({ task_type: "branding", title: "브랜딩" });
-    const model: ScreenModel = { kind: "saved", task, session, version, images: {}, next: branding };
-    const main = draw(model).main;
-    expect(main).toContain("이 결과로 브랜딩 시작");
-    expect(main).toContain("다음 작업에는 현재 결과의 핵심 내용과 보완 정보를 전달해요. 가져온 내용은 제외할 수 있습니다.");
-    expect(main).toMatch(/btn primary[^>]*>이 결과로 브랜딩 시작/);
-    expect(main).not.toMatch(/btn primary[^>]*>결과물 목록 보기/);
-    const calls: unknown[][] = [];
-    const spy = { ...NOOP_HANDLERS, startNext: (...args: unknown[]) => calls.push(args) };
-    const element = renderScreen(model, false, spy).main as ReactElement<{ next: { onStart: () => void } }>;
-    element.props.next.onStart();
-    expect(calls).toEqual([["branding", { sessionId: "sess_1", version: version.version.version }]]);
+  it("가져온 작업에 새 버전이 있으면(context_outdated) 답변 확인이 안내한다", () => {
+    const note = "가져온 작업에 새 버전이 있어요";
+    expect(draw({ kind: "confirm", task, session: makeSession({ context, context_outdated: true }) }).main).toContain(note);
+    expect(draw({ kind: "confirm", task, session: makeSession({ context }) }).main).not.toContain(note);
   });
 
-  it("다음 과제가 없으면 지금 모습", () => {
-    const session = makeSession({ next_question: null, has_result: true });
-    const main = draw({ kind: "saved", task, session, version: makeVersionView(), images: {}, next: null }).main;
-    expect(main).not.toContain("시작</button>");
-    expect(main).toMatch(/btn primary[^>]*>결과물 목록 보기/);
-    expect(main).not.toContain("다음 작업에는");
+  it("마무리한 작업은 내 작업과 결과물 제목 줄에 '마무리'가 붙는다", () => {
+    const saved = { version: 1, created_at: "2026-10-16T10:00:00Z", reason: "first" as const, saved: true };
+    const finished = makeSessionSummary({ finished: true, saved_versions: [saved] });
+    expect(draw({ kind: "work", sessions: [finished] }).main).toContain("마무리</span>");
+    expect(draw({ kind: "work", sessions: [makeSessionSummary()] }).main).not.toContain("마무리</span>");
+    expect(draw({ kind: "documents", sessions: [finished] }).main).toContain("마무리</span>");
+    expect(draw({ kind: "documents", sessions: [makeSessionSummary({ saved_versions: [saved] })] }).main).not.toContain("마무리</span>");
+  });
+
+  describe("세 갈래·과제 고르기·보완 메뉴 연결", () => {
+    type Props = Record<string, (...args: unknown[]) => void> & { from: unknown };
+    const spyOn = () => {
+      const names = Object.keys(NOOP_HANDLERS) as (keyof typeof NOOP_HANDLERS)[];
+      return Object.fromEntries(names.map((name) => [name, vi.fn()])) as unknown as Record<keyof typeof NOOP_HANDLERS, ReturnType<typeof vi.fn>> & typeof NOOP_HANDLERS;
+    };
+    const propsOf = (element: unknown) => (element as ReactElement<Props>).props;
+
+    it("결과 화면의 세 갈래는 보고 있는 버전에서 이어 간다", () => {
+      const on = spyOn();
+      const result = makeResult({ version: { version: 3, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: false } });
+      const { side } = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result, images: {} }, false, on);
+      const steps = propsOf(propsOf(side).next);
+      steps.onAct("other");
+      expect(on.openNext).toHaveBeenCalledWith(3);
+      steps.onAct("refine");
+      expect(on.openRefine).toHaveBeenCalled();
+      steps.onAct("finish");
+      expect(on.finish).toHaveBeenCalled();
+    });
+
+    it("저장 완료 화면의 다른 과제는 최신이 아니라 저장한 그 버전에서 이어 간다", () => {
+      const on = spyOn();
+      const version = makeVersionView({ version: { version: 2, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true }, latest: false });
+      const { main } = renderScreen({ kind: "saved", task, session: makeSession({ has_result: true }), version, images: {} }, false, on);
+      propsOf(propsOf(main).steps).onAct("other");
+      expect(on.openNext).toHaveBeenCalledWith(2);
+    });
+
+    it("과제 고르기는 지금 세션·버전을 출처로 두고 고른 행을 알린다", () => {
+      const on = spyOn();
+      const items = [{ task_type: "branding", title: "브랜딩", description: "이름", carried_count: 4, started_session_id: null }];
+      const { main } = renderScreen({ kind: "next", task, session: makeSession({ session_id: "sess_9" }), version: 2, items }, false, on);
+      const props = propsOf(main);
+      expect(props.from).toEqual({ sessionId: "sess_9", version: 2 });
+      expect(props.rows).toHaveLength(1);
+      const row = (props.rows as unknown as unknown[])[0];
+      props.onPick(row, props.from);
+      expect(on.pickNext).toHaveBeenCalledWith(expect.objectContaining({ taskType: "branding" }), { sessionId: "sess_9", version: 2 });
+    });
+
+    it("보완 메뉴는 입력을 draftKey 초안에 묶고 요청·다른 방법을 알린다", () => {
+      const on = spyOn();
+      const model: ScreenModel = { kind: "refine", task, session: makeSession({ has_result: true, can_generate: true }), result: makeResult(), draft: "", draftKey: "refine:sess_1" };
+      const props = propsOf(renderScreen(model, false, on).main);
+      props.onTextChange("x");
+      expect(on.changeInput).toHaveBeenCalledWith("refine:sess_1", "x");
+      props.onRefine("고쳐 줘", null);
+      expect(on.refineRequest).toHaveBeenCalledWith("고쳐 줘", null);
+      props.onItem("deepen");
+      expect(on.deepen).toHaveBeenCalled();
+    });
   });
 });

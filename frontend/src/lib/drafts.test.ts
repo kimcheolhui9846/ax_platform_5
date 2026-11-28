@@ -5,6 +5,7 @@ import {
   draftToRestore,
   inputDraftWrites,
   isInputDraftKey,
+  refineDraftKey,
   readDraft,
   readInputDraft,
   reviseDraftKey,
@@ -66,6 +67,7 @@ describe("입력 초안", () => {
     expect(sectionDraftKey("s1", 3, 2)).toBe("input:section:s1:v3:2");
     expect(answerDraftKey("s1", "q1")).not.toBe(reviseDraftKey("s1", "q1"));
     expect(isInputDraftKey(answerDraftKey("s1", "q1"))).toBe(true);
+    expect(isInputDraftKey(refineDraftKey("s", 1))).toBe(true);
     expect(isInputDraftKey("branding")).toBe(false);
   });
 

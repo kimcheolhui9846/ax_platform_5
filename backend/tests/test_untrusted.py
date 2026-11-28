@@ -65,7 +65,7 @@ def test_forged_values_stay_inside_tags(registry, task_type, stage):
     values = {
         "state": state, "policy": harness.policy, "profile": state.profile,
         "field": harness.policy.fields[0], "level": 3,
-        "previous": [FORGED, FORGED], "result_text": FORGED, "heading": FORGED, "text": FORGED, "part": SAMPLE_PART,
+        "previous": [FORGED, FORGED], "result_text": FORGED, "request": FORGED, "target": FORGED, "heading": FORGED, "text": FORGED, "part": SAMPLE_PART,
     }
     prompt = harness.prompts.render(stage, **{key: values[key] for key in context_keys(stage)})
     assert "<x>" not in prompt.user
@@ -85,7 +85,7 @@ def test_every_system_prompt_says_how_to_treat_user_input(registry, task_type, s
     state = harness.start("입력")
     values = {
         "state": state, "policy": harness.policy, "profile": state.profile,
-        "field": harness.policy.fields[0], "level": 1, "previous": [], "result_text": "결과",
+        "field": harness.policy.fields[0], "level": 1, "previous": [], "result_text": "결과", "request": "요청", "target": None,
         "heading": "제목", "text": "본문", "part": SAMPLE_PART,
     }
     prompt = harness.prompts.render(stage, **{key: values[key] for key in context_keys(stage)})

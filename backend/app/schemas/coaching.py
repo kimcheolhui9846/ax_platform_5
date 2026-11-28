@@ -116,6 +116,24 @@ class EditSectionRequest(RequestModel):
     text: str = Field(min_length=1, max_length=2500)  # 디자인의 문구 입력 상한
 
 
+REFINE_REQUEST_MAX = 500
+
+
+class RefineRequest(RequestModel):
+    """고쳐 달라고 말하기. section_order가 있으면 그 섹션만 고친다."""
+
+    request: str
+    section_order: int | None
+
+    @field_validator("request")
+    @classmethod
+    def _trimmed(cls, value: str) -> str:
+        value = value.strip()
+        if not 1 <= len(value) <= REFINE_REQUEST_MAX:
+            raise ValueError(f"고쳐 달라는 내용은 1~{REFINE_REQUEST_MAX}자로 적어 주세요.")
+        return value
+
+
 class RenameSessionRequest(RequestModel):
     name: str  # 공백(줄바꿈·탭 포함)을 하나로 접고 앞뒤를 뺀 1~40자
 
@@ -181,9 +199,11 @@ class SessionView(ContractModel):
     private_names: list[str]  # 지금 비공개인 필드·보완 항목 이름(정렬)
     supplements_changed: bool  # 보완 정보가 마지막 결과에 반영되지 않았다
     context: SessionContext | None  # 이전 과제에서 가져온 기준
+    context_outdated: bool  # 가져온 작업(출처)에 가져온 뒤 새 버전이 생겼다
     can_generate: bool
     has_result: bool  # 이전에 만든 결과가 있어 GET /result로 다시 볼 수 있다
     result_stale: bool
+    finished: bool  # 이 과제를 마무리했고 그 뒤 바뀐 것이 없다
     error: str | None
 
 
@@ -250,6 +270,7 @@ class SessionSummary(ContractModel):
     has_question: bool  # 걸린 질문이 있다(이어서 답할 수 있다)
     has_result: bool
     result_stale: bool
+    finished: bool  # 이 과제를 마무리했고 그 뒤 바뀐 것이 없다
     latest_version: int | None  # 결과가 없으면 None
     saved_versions: list[VersionSummary]  # 저장 표시한 버전(결과물 목록에 모인다)
     updated_at: datetime
@@ -274,3 +295,13 @@ class EvidenceItem(ContractModel):
     url: str
     applies_to: CardType
     record: EvidenceProposalView | None  # 결과에 붙일 점검 문구(배경 자료면 None)
+
+
+class NextTaskItem(ContractModel):
+    """과제 고르기 목록의 과제 하나. carried_count는 이 결과에서 가져올 수 있는 내용 수, started_session_id는 이미 이어 온 내 작업."""
+
+    task_type: str
+    title: str
+    description: str
+    carried_count: int
+    started_session_id: str | None

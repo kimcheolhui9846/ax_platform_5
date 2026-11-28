@@ -2,6 +2,7 @@ import type { components } from "./schema";
 
 type Schemas = components["schemas"];
 
+export type NextTaskItem = Schemas["NextTaskItem"];
 export type TaskSummary = Schemas["TaskSummary"];
 export type SessionView = Schemas["SessionView"];
 export type SupplementItem = Schemas["SupplementItem"];

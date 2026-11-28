@@ -10,7 +10,6 @@ import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { SupplementForm } from "../components/SupplementForm";
-import { nextTask } from "../lib/carry";
 import { sectionText } from "../lib/document";
 import { HOME } from "../lib/routes";
 import type { InventoryTab, Route } from "../lib/routes";
@@ -47,6 +46,8 @@ import {
   SESSIONS,
   SESSION_DONE,
   SESSION_FAILED,
+  SESSION_FINISHED,
+  NEXT_TASK_ITEMS,
   SESSION_LADDER,
   SESSION_PROPOSAL,
   SESSION_QUESTION,
@@ -167,6 +168,11 @@ export const FRAMES: Frame[] = [
     task: PRODUCT,
     session: { ...SESSION_READY, context: CONTEXT },
   }),
+  frame("confirm-context-outdated", "답변 확인 · 가져온 작업에 새 버전", confirm, {
+    kind: "confirm",
+    task: PRODUCT,
+    session: { ...SESSION_READY, context: CONTEXT, context_outdated: true },
+  }),
   frame("confirm-private", "03 답변 의미 확인 · AI에 보내지 않음 표시", confirm, { kind: "confirm", task: PRODUCT, session: SESSION_READY_PRIVATE }),
   frame("generating", "초안 생성 중", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY }, true),
   frame("failed", "초안 생성 실패", failed, { kind: "failed", task: PRODUCT, session: SESSION_FAILED }),
@@ -176,6 +182,14 @@ export const FRAMES: Frame[] = [
     session: { ...SESSION_FAILED, has_result: true },
   }),
   frame("result", "결과 문서", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {} }),
+  frame("result-finished", "결과 · 마무리함", result, { kind: "result", task: PRODUCT, session: SESSION_FINISHED, result: RESULT, images: {} }),
+  frame("result-context-outdated", "결과 · 가져온 작업에 새 버전", result, {
+    kind: "result",
+    task: PRODUCT,
+    session: { ...SESSION_DONE, context: CONTEXT, context_outdated: true },
+    result: RESULT,
+    images: {},
+  }),
   frame("result-stale", "결과 · 최신 아님", result, { kind: "result", task: PRODUCT, session: SESSION_STALE, result: { ...RESULT, stale: true }, images: {} }),
   frame("result-supplement", "결과 · 미확인 정보 입력(미반영)", result, {
     kind: "result",
@@ -227,10 +241,33 @@ export const FRAMES: Frame[] = [
   ),
   frame(
     "saved",
-    "저장 완료 · 버튼 4개(이어가기 포함)",
+    "저장 완료 · 다음에 할 일",
     { name: "saved", sessionId: SESSION_ID, version: SAVED_VERSION.version.version },
-    { kind: "saved", task: PRODUCT, session: SESSION_DONE, version: SAVED_VERSION, images: {}, next: nextTask(TASKS, PRODUCT.task_type) },
+    { kind: "saved", task: PRODUCT, session: SESSION_DONE, version: SAVED_VERSION, images: {} },
   ),
+  frame("refine", "보완 메뉴", { name: "refine", sessionId: SESSION_ID }, {
+    kind: "refine",
+    task: PRODUCT,
+    session: SESSION_DONE,
+    result: RESULT,
+    draft: "",
+    draftKey: PREVIEW_KEY,
+  }),
+  frame("refine-typed", "보완 메뉴 · 요청 입력", { name: "refine", sessionId: SESSION_ID }, {
+    kind: "refine",
+    task: PRODUCT,
+    session: SESSION_DONE,
+    result: RESULT,
+    draft: "가격 부분을 더 구체적으로",
+    draftKey: PREVIEW_KEY,
+  }),
+  frame("next", "과제 고르기", { name: "next", sessionId: SESSION_ID, version: 1 }, {
+    kind: "next",
+    task: PRODUCT,
+    session: SESSION_DONE,
+    version: 1,
+    items: NEXT_TASK_ITEMS,
+  }),
   frame(
     "version",
     "버전 보기 · 지난 버전",
@@ -238,6 +275,10 @@ export const FRAMES: Frame[] = [
     { kind: "version", task: PRODUCT, session: SESSION_DONE, version: OLD_VERSION, images: {} },
   ),
   frame("work", "내 작업", { name: "work" }, { kind: "work", sessions: SESSIONS }),
+  frame("work-finished", "내 작업 · 마무리 표시", { name: "work" }, {
+    kind: "work",
+    sessions: SESSIONS.map((summary, index) => (index === 0 ? { ...summary, finished: true } : summary)),
+  }),
   dialogFrame("work-rename", "내 작업 · 이름 바꾸기", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <RenameForm titleId={titleId} name={SESSIONS[0].name} busy={false} onSave={() => {}} onCancel={() => {}} />
   )),

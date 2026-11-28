@@ -1,5 +1,5 @@
 // 미리보기 갤러리의 샘플 값. 생성된 API 타입을 쓰므로 계약이 바뀌면 빌드가 깨져 바로 알 수 있다.
-import type { AutoOrderSetting, CloseView, EvidenceItem, Order, InventoryView, InventoryItem as Item, ItemView, ReorderPolicy, FlowItem, Question, ResultView, SessionContext, SessionSummary, SessionView, SummaryItem, SupplementItem, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { NextTaskItem, AutoOrderSetting, CloseView, EvidenceItem, Order, InventoryView, InventoryItem as Item, ItemView, ReorderPolicy, FlowItem, Question, ResultView, SessionContext, SessionSummary, SessionView, SummaryItem, SupplementItem, TaskForm, TaskSummary, VersionView } from "../api/types";
 import type { EditableFlowItem } from "../lib/flowView";
 import { initialInventoryState } from "../inventory/state";
 import type { InventoryState } from "../inventory/state";
@@ -185,6 +185,8 @@ const SESSION_BASE: SessionView = {
   can_generate: true,
   has_result: false,
   result_stale: false,
+  finished: false,
+  context_outdated: false,
   context: null,
   error: null,
   private_names: [],
@@ -230,6 +232,14 @@ export const SESSION_FAILED: SessionView = {
   error: "결과를 만들지 못했습니다. 입력은 그대로 남아 있으니 다시 시도해 주세요.",
 };
 export const SESSION_DONE: SessionView = { ...READY, status: "completed", has_result: true };
+export const SESSION_FINISHED: SessionView = { ...SESSION_DONE, finished: true };
+
+const taskCopy = (type: string) => TASKS.find((task) => task.task_type === type)!;
+export const NEXT_TASK_ITEMS: NextTaskItem[] = [
+  { task_type: "branding", title: taskCopy("branding").title, description: taskCopy("branding").description, carried_count: 4, started_session_id: null },
+  { task_type: "marketing_content", title: taskCopy("marketing_content").title, description: taskCopy("marketing_content").description, carried_count: 3, started_session_id: "sess_preview_mk" },
+  { task_type: "ir_pitch", title: taskCopy("ir_pitch").title, description: taskCopy("ir_pitch").description, carried_count: 0, started_session_id: null },
+];
 export const SESSION_STALE: SessionView = { ...READY, status: "revising", has_result: true, result_stale: true };
 
 export const RESULT: ResultView = {
@@ -325,6 +335,7 @@ export const SESSIONS: SessionSummary[] = [
     has_question: false,
     has_result: true,
     result_stale: false,
+    finished: false,
     latest_version: 2,
     saved_versions: [
       { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true },
@@ -342,6 +353,7 @@ export const SESSIONS: SessionSummary[] = [
     has_question: true,
     has_result: false,
     result_stale: false,
+    finished: false,
     latest_version: null,
     saved_versions: [],
     updated_at: "2026-10-16T08:10:00Z",

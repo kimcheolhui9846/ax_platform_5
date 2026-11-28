@@ -2,6 +2,7 @@ import type { JSX } from "react";
 
 import type { AnswerBody, CoachingMode, ResultView, ReviseBody, SessionSummary, SessionView, TaskSummary } from "../api/types";
 import { FlowPanel } from "../components/FlowPanel";
+import { NextSteps } from "../components/NextSteps";
 import { QuestionCard } from "../components/QuestionCard";
 import { ReviseCard } from "../components/ReviseCard";
 import { AppShell } from "../layout/AppShell";
@@ -16,6 +17,8 @@ import { questionKicker } from "../lib/question";
 import { appliedSourceIds, evidenceButton, resultHeading, versionBeforeEvidence } from "../lib/evidence";
 import type { ExampleAction } from "../lib/question";
 import type { CarrySource } from "../lib/carry";
+import { nextSteps, nextTaskRows, refineItems } from "../lib/nextSteps";
+import type { NextStep, NextTaskRow, RefineItem } from "../lib/nextSteps";
 import type { Route } from "../lib/routes";
 import { versionIsStale } from "../lib/sessions";
 import { enabledNav, railActive, railItems, routePhase } from "../lib/shell";
@@ -28,6 +31,8 @@ import { EvidenceMain, EvidenceSide } from "../screens/EvidenceScreen";
 import { GuideScreen } from "../screens/GuideScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { ModeScreen } from "../screens/ModeScreen";
+import { NextTasksMain } from "../screens/NextTasksScreen";
+import { RefineMain, RefineSide } from "../screens/RefineScreen";
 import { RequestScreen } from "../screens/RequestScreen";
 import { ResultMain, ResultSide } from "../screens/ResultScreen";
 import { SavedMain, SavedSide } from "../screens/SavedScreen";
@@ -74,9 +79,14 @@ export type Handlers = {
   reviewEvidence: () => void;
   applyEvidence: (sourceId: string) => void;
   openBeforeEvidence: () => void;
-  startNext: (task: string, from: CarrySource) => void;
   dropCarry: (task: string) => void;
   clearContext: () => void;
+  finish: () => void;
+  openRefine: () => void;
+  openNext: (version: number) => void;
+  refineRequest: (text: string, sectionOrder: number | null) => void;
+  deepen: () => void;
+  pickNext: (row: NextTaskRow, from: CarrySource) => void;
 };
 
 export type ScreenParts = { main: JSX.Element; side: JSX.Element | null };
@@ -106,6 +116,43 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
       };
     case "loading":
       return { main: <LoadingScreen />, side: null };
+    case "refine":
+      return {
+        main: (
+          <RefineMain
+            key={model.draftKey}
+            sections={model.result.result.sections}
+            items={refineItems({
+              busy,
+              canGenerate: model.session.can_generate,
+              hasEditableAnswer: firstEditable(model.session.flow) !== null,
+              supplementCount: model.session.supplements.length,
+              evidenceSources: model.task.evidence_sources,
+            })}
+            text={model.draft}
+            busy={busy}
+            canGenerate={model.session.can_generate}
+            onTextChange={(text) => on.changeInput(model.draftKey, text)}
+            onRefine={on.refineRequest}
+            onItem={(action) => refineItemHandler(action, model, on)}
+            onBack={on.showResult}
+          />
+        ),
+        side: <RefineSide flow={model.session.flow} />,
+      };
+    case "next":
+      return {
+        main: (
+          <NextTasksMain
+            rows={nextTaskRows(model.items)}
+            from={{ sessionId: model.session.session_id, version: model.version }}
+            busy={busy}
+            onPick={on.pickNext}
+            onBack={on.showResult}
+          />
+        ),
+        side: null,
+      };
     case "evidence":
       return {
         main: <EvidenceMain items={model.items} />,
@@ -256,6 +303,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
               onChangeAnswers={editable ? () => on.edit(editable) : null}
               onContinue={on.continueQuestions}
               onDownload={download}
+              next={<NextSteps steps={nextSteps(model.session, busy, true)} onAct={stepHandler(model.result.version.version, on)} />}
             />
           ),
       };
@@ -283,7 +331,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
           <SavedMain
             task={model.task}
             version={model.version}
-            next={savedNext(model, on)}
+            steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest)} onAct={stepHandler(model.version.version.version, on)} />}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
             onDownload={download}
@@ -307,6 +355,26 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
   }
 }
 
+/** 세 갈래 버튼 → 동작. 다른 과제는 지금 보고 있는 그 버전에서 이어 간다. */
+function stepHandler(version: number, on: Handlers) {
+  return (action: NextStep["action"]) => {
+    if (action === "finish") on.finish();
+    else if (action === "refine") on.openRefine();
+    else on.openNext(version);
+  };
+}
+
+/** 보완 메뉴의 다른 방법 → 기존 화면. 보완 정보는 결과 화면 오른쪽 패널에서 채운다. */
+function refineItemHandler(action: RefineItem["action"], model: Extract<ScreenModel, { kind: "refine" }>, on: Handlers) {
+  const editable = firstEditable(model.session.flow);
+  const firstSection = model.result.result.sections[0];
+  if (action === "deepen") on.deepen();
+  else if (action === "change_answers" && editable) on.edit(editable);
+  else if (action === "supplements") on.showResult();
+  else if (action === "edit_text" && firstSection) on.editSection(firstSection.order);
+  else if (action === "evidence") on.reviewEvidence();
+}
+
 function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: Handlers): JSX.Element {
   const previous = previousEditable(session.flow);
   return (
@@ -321,14 +389,6 @@ function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: H
       onPrevious={previous ? () => on.edit(previous) : null}
     />
   );
-}
-
-/** 저장 완료의 '이 결과로 ○○ 시작': 다음 과제가 없으면 없다. */
-function savedNext(model: Extract<ScreenModel, { kind: "saved" }>, on: Handlers) {
-  const next = model.next;
-  if (next === null) return null;
-  const from = { sessionId: model.session.session_id, version: model.version.version.version };
-  return { title: next.title, onStart: () => on.startNext(next.task_type, from) };
 }
 
 /** 보완 패널에 넘길 값: 지금 입력과 미반영 여부는 세션, 반영한 값은 지금 결과의 것이다. */

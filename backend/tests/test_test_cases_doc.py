@@ -13,7 +13,9 @@ CASES = script.load_cases(ROOT / "docs" / "test-cases.yaml")
 
 
 def test_every_requirement_group_is_present():
-    assert {c.group for c in CASES} == {f"TC{n}" for n in range(1, 10)}
+    numbers = sorted({int(c.group.removeprefix("TC")) for c in CASES})
+    assert numbers == list(range(1, numbers[-1] + 1)), "TC 묶음 번호가 1부터 빠짐없이 이어져야 한다"
+    assert {c.group for c in CASES} == {f"TC{n}" for n in numbers}
 
 
 def test_backend_references_point_to_defined_tests():

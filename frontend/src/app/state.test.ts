@@ -404,3 +404,48 @@ describe("이어가기 미리보기", () => {
     expect(reducer(state, { type: "navigated", route: HOME }).carry).toBeNull();
   });
 });
+
+describe("과제 단위 흐름", () => {
+  const route: Route = { name: "next", sessionId: "sess_1", version: 1 };
+  const items = [{ task_type: "branding", title: "브랜딩", description: "d", carried_count: 2, started_session_id: null }];
+
+  it("과제 고르기 목록을 받는다", () => {
+    let state = reducer(initialState(route), { type: "requested", seq: 1, load: "nextTasks:sess_1:1", generating: false });
+    state = reducer(state, { type: "nextTasksLoaded", seq: 1, sessionId: "sess_1", version: 1, items });
+    expect(state.nextTasks).toEqual({ sessionId: "sess_1", version: 1, items });
+  });
+
+  it("다른 세션·버전으로 옮기면 목록을 버린다", () => {
+    const state = { ...initialState(route), nextTasks: { sessionId: "sess_1", version: 1, items } };
+    expect(reducer(state, { type: "navigated", route: { name: "next", sessionId: "sess_1", version: 2 } }).nextTasks).toBeNull();
+    expect(reducer(state, { type: "navigated", route: { name: "result", sessionId: "sess_1" } }).nextTasks).toEqual(state.nextTasks);
+    expect(reducer(state, { type: "navigated", route: { name: "result", sessionId: "sess_2" } }).nextTasks).toBeNull();
+  });
+
+  it("마무리하면 결과물로 가고 목록·결과를 다시 받는다", () => {
+    const session = makeSession({ session_id: "sess_1", finished: true });
+    let state: AppState = { ...initialState({ name: "result", sessionId: "sess_1" }), result: makeResult(), sessions: [] };
+    state = reducer(state, { type: "requested", seq: 1, load: null, generating: false });
+    state = reducer(state, { type: "sessionFinished", seq: 1, session, notice: "n" });
+    expect(state.route).toEqual({ name: "documents" });
+    expect(state.session).toEqual(session);
+    expect(state.result).toBeNull();
+    expect(state.sessions).toBeNull();
+    expect(state.toast).toBe("n");
+  });
+
+  it("마무리 이동은 화면 이동처럼 남은 값을 정리한다", () => {
+    const session = makeSession({ session_id: "sess_1", finished: true });
+    const base: AppState = { ...initialState(route), session: makeSession({ session_id: "sess_1" }), stalled: "nextTasks:sess_1:1", nextTasks: { sessionId: "sess_1", version: 1, items } };
+    const state = reducer(waiting(base, 1), { type: "sessionFinished", seq: 1, session, notice: "n" });
+    expect(state.stalled).toBeNull();
+    expect(state.nextTasks).toBeNull();
+    expect(state.route).toEqual({ name: "documents" });
+  });
+
+  it("지운 작업이 지금 세션이면 목록도 버린다", () => {
+    const base: AppState = { ...initialState(route), session: makeSession({ session_id: "sess_1" }), nextTasks: { sessionId: "sess_1", version: 1, items } };
+    const state = reducer(waiting(base, 1), { type: "sessionDeleted", seq: 1, sessionId: "sess_1", notice: "x" });
+    expect(state.nextTasks).toBeNull();
+  });
+});

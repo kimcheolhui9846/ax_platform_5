@@ -237,6 +237,7 @@ class SessionState(BaseModel):
     notice_acknowledged_at: datetime | None = None
     private_overrides: dict[str, bool] = Field(default_factory=dict)  # 사용자가 바꾼 비공개 설정(정책 기본값보다 우선)
     easier_levels: dict[str, int] = Field(default_factory=dict)  # 다른 예시 보기 사다리 현재 단계
+    deep_questions: bool = False  # '질문 더 받기' 중: 준비도 기준을 보지 않고 가장 큰 상한까지 묻는다. 생성이 성공하면 꺼진다
     conflicts: list[Conflict] = Field(default_factory=list)
     asked_questions: list[AskedQuestion] = Field(default_factory=list)
     pending_question: Question | None = None
@@ -245,6 +246,7 @@ class SessionState(BaseModel):
     result_stale: bool = False
     validation: ValidationReport | None = None
     versions: list[ResultVersion] = Field(default_factory=list)  # 만든 결과의 기록(1부터, 마지막이 지금 결과)
+    finished_version: int | None = None  # 마무리한 버전 번호. '마무리됨'은 app/harness/finish.is_finished가 계산한다
     trace: list[TraceEntry] = Field(default_factory=list)
     generation_parts: dict[str, PartCache] = Field(default_factory=dict)  # 병렬 생성의 끝난 조각(실패해도 남고, 성공하면 비운다)
     created_at: datetime = Field(default_factory=utcnow)

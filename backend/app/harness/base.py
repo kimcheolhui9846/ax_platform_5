@@ -6,7 +6,7 @@
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
@@ -26,6 +26,7 @@ from app.core.results import (
     ValidationReport,
     VersionReason,
     carry_evidence,
+    compose_full_text,
     image_target,
     section_text,
     sections_from_cards,
@@ -56,7 +57,7 @@ from app.harness.errors import GenerationFailed, HarnessError, PromptLeakError
 from app.harness.evidence import EvidenceSource, evidence_record, load_evidence
 from app.harness.parallel import PartResult, check_parts, merge_parts, part_models, prompt_key
 from app.harness.policy import FieldKind, FieldPolicy, load_policy
-from app.harness.privacy import NOTICE_VERSION, masked_state, outbound_prompt, private_names, redact
+from app.harness.privacy import NOTICE_VERSION, mask_values, masked_state, outbound_prompt, private_names, private_values, redact
 from app.harness.prompting import PromptRenderer
 from app.harness.stage_models import Diagnosis, GeneratedQuestion, LLMReview, ProposedValues
 from app.harness.untrusted import leaked_lines, output_texts
@@ -206,12 +207,16 @@ def generate_reason(state: SessionState) -> VersionReason:
 
 
 def new_version(
-    state: SessionState, result: GenerationResult, report: ValidationReport, private: frozenset[str]
+    state: SessionState,
+    result: GenerationResult,
+    report: ValidationReport,
+    private: frozenset[str],
+    reason: VersionReason,
 ) -> ResultVersion:
     """[코드·순수] 방금 만든 결과의 버전 기록. 그때의 사실·가정·미정·보완 정보를 복사해 함께 남긴다."""
     return ResultVersion.snapshot(
         len(state.versions) + 1,
-        generate_reason(state),
+        reason,
         result,
         report,
         state.facts,
@@ -418,6 +423,23 @@ class BaseHarness:
                 self._pose(state, question)
                 _settle_status(state)
 
+    def deepen(self, state: SessionState) -> None:
+        """'질문 더 받기'. 준비도 기준을 넘어 가장 큰 상한까지 아직 묻지 않은 필드를 묻는다.
+
+        걸린 질문이 있으면 더 받기만 켜고 그 질문으로 돌아간다. 고를 질문이 없으면 세션을 그대로 둔다(켜지도 않는다).
+        결과는 stale로 만들지 않는다(새 답이 _set_fact로 표시한다).
+        """
+        was_deep = state.deep_questions
+        with _atomic(state):
+            state.deep_questions = True
+            if state.pending_question is None:
+                question = self.select_question(state)
+                if question is None:
+                    state.deep_questions = was_deep  # 세션을 그대로 둔다
+                    return
+                self._pose(state, question)
+            _settle_status(state)
+
     @staticmethod
     def _pose(state: SessionState, question: Question) -> None:
         """질문을 화면에 건다(질문을 거는 곳은 여기 한 곳). 상태는 호출한 쪽이 _settle_status로 정한다."""
@@ -596,7 +618,9 @@ class BaseHarness:
         return round(score / total, 3) if total else 0.0
 
     def question_cap(self, state: SessionState) -> int:
-        return self.policy.question_caps[state.mode]
+        """모드 상한. '질문 더 받기' 중이면 가장 큰 상한이다."""
+        caps = self.policy.question_caps
+        return max(caps.values()) if state.deep_questions else caps[state.mode]
 
     def asked_count(self, state: SessionState) -> int:
         """질문 상한에 세는 수(counted_fields 참고)."""
@@ -605,6 +629,8 @@ class BaseHarness:
     def should_stop(self, state: SessionState) -> bool:
         if self.asked_count(state) >= self.question_cap(state):
             return True
+        if state.deep_questions:  # 더 받기 중에는 준비도로 멈추지 않는다
+            return False
         musts = [f.name for f in self.policy.fields if f.kind is FieldKind.MUST_CONFIRM]
         return (
             all(name in state.facts for name in musts)
@@ -620,22 +646,66 @@ class BaseHarness:
     # ── 생성·검증 ─────────────────────────────────────────────
 
     def generate(self, state: SessionState) -> None:
-        """[LLM] 현재 정보로 결과를 만든다. 언제든 부를 수 있다(설계서 원칙 8).
+        """[LLM] 현재 정보로 결과를 만든다. 언제든 부를 수 있다(설계서 원칙 8)."""
+        self._produce(state, generate_reason(state), lambda: self._draft(state))
+
+    def _draft(self, state: SessionState) -> GenerationResult:
+        """[LLM] 생성 단계의 초안. 정책에 parallel_generation이 있으면 조각으로 나눠 동시에 부른다."""
+        if self.policy.parallel_generation is not None:
+            return self._generate_parts(state)
+        return to_generation_result(self._call_retrying_bad_output(state, "generate", self.result_model))
+
+    def refine(self, state: SessionState, request: str, section_order: int | None) -> bool:
+        """[LLM] 고쳐 달라고 말하기: 지금 결과 글과 요청 글로 결과를 다시 쓴 새 버전(refine).
+
+        지금 세션의 기준(사실·가정·미정·보완 정보)으로 만드는 새 생성이라 원자성·실패·이미지·검증 규칙이 generate와 같다.
+        섹션을 고르면 그 섹션만 고치라고 지시한다. 병렬 생성 정책과 상관없이 한 번 부른다.
+        결과가 없으면 HarnessError(세션 그대로). 고른 섹션이 없으면 False(세션 그대로). 빈 요청이면 HarnessError.
+
+        AI에 보내는 '지금 결과'는 사용자가 보는 섹션들을 이어 붙인 글(compose_full_text)이다. 문구 직접 고치기도
+        반영되고, 모델이 따로 쓴 복사본(full_text)과 다를 수 있어 그것은 쓰지 않는다. 사용자가 섹션에 직접 도로 쓴
+        비공개 값이 새지 않게, 보내기 전에 그 글에서 지금 비공개인 값을 가린다(private_values·mask_values). 프롬프트는
+        그 위에 outbound_prompt의 개인정보 가림을 거친다. (validate·image 단계는 방금 AI가 만든 글만 보므로 해당 없다.)
+        """
+        current = state.result
+        if current is None:
+            raise HarnessError("아직 생성된 결과가 없습니다.")
+        cleaned = request.strip()
+        if not cleaned:
+            raise HarnessError("고쳐 달라는 내용을 적어 주세요.")
+        target = None
+        if section_order is not None:
+            section = next((s for s in current.sections if s.order == section_order), None)
+            if section is None:
+                return False
+            target = section.heading
+        private = self.private(state)
+        result_text = mask_values(
+            compose_full_text(current.sections), private_values(state, private, self.policy.raw_input_field)
+        )
+        self._produce(
+            state,
+            VersionReason.REFINE,
+            lambda: to_generation_result(
+                self._call_retrying_bad_output(
+                    state, "refine", self.result_model, request=cleaned, target=target, result_text=result_text
+                )
+            ),
+        )
+        return True
+
+    def _produce(self, state: SessionState, reason: VersionReason, draft: Callable[[], GenerationResult]) -> None:
+        """[LLM] 초안(draft)을 만들고 가정 합치기·근거 옮기기·이미지·검증을 거쳐 새 버전으로 반영한다(generate·refine 공통).
 
         먼저 계산하고 마지막에 반영한다. 실패하면 질문·입력은 그대로 두고 FAILED로만 표시한다.
         사용자에게 보일 문구는 하네스가 정하지 않는다. 뷰가 FAILED 상태에서 만든다.
         HarnessError(사용자 입력·규칙 문제)는 세션을 되돌린 채 그대로 올린다(API 422).
         ProviderBusy(호출 자리가 없음)도 생성 실패가 아니므로 되돌린 채 올린다(API 503).
-        정책에 parallel_generation이 있으면 결과 항목을 조각으로 나눠 동시에 부른다(_generate_parts).
         """
         try:
             with _atomic(state):
                 state.status = SessionStatus.GENERATING
-                result = (
-                    self._generate_parts(state)
-                    if self.policy.parallel_generation is not None
-                    else to_generation_result(self._call_retrying_bad_output(state, "generate", self.result_model))
-                )
+                result = draft()
                 result.assumptions = merge_assumptions(
                     result.assumptions, state.assumptions, self.policy.labels
                 )
@@ -652,15 +722,18 @@ class BaseHarness:
         self._drop_unanswered(state)
         state.trace.append(_validation_trace(report))
         state.generation_parts = {}
+        state.deep_questions = False
         state.result = result
         state.result_stale = False
         state.validation = report
-        state.versions.append(new_version(state, result, report, self.private(state)))
+        state.versions.append(new_version(state, result, report, self.private(state), reason))
         state.status = SessionStatus.COMPLETED
 
     @staticmethod
     def _fail_generation(state: SessionState, exc: Exception) -> None:
-        """[코드] 실패를 trace에 기록하고 FAILED로 표시한다. 내부 사정은 trace에만 남는다.
+        """[코드] 생성 단계(generate·refine)의 실패를 trace에 기록하고 FAILED로 표시한다. 내부 사정은 trace에만 남는다.
+
+        단계 이름은 항상 generate로 남긴다(ProviderError는 _send가 실제 단계 이름으로 이미 남긴다).
 
         이전 결과는 그대로 남기고 result_stale도 건드리지 않는다. 입력이 그대로면 이전 결과는 여전히
         지금 입력에 맞는 결과이고, 입력이 바뀌었다면 _set_fact가 이미 true로 해 두었다.
@@ -683,6 +756,28 @@ class BaseHarness:
         if version is not None:
             version.saved = False
         return version
+
+    def finish(self, state: SessionState) -> None:
+        """[코드] 이 과제를 마무리한다: 마지막 버전에 저장 표시를 하고 그 번호를 남긴다. 결과가 없으면 호출하지 않는다(라우터가 404).
+
+        결과가 낡았으면 HarnessError(낡은 결과는 저장할 수 없다). 마무리는 "다 됐다"는 뜻이라 걸린 질문이 있으면
+        `generate`처럼 내리고(상태는 질문 단계 CLARIFYING이었을 때만 COMPLETED로, FAILED 등 다른 상태는 그대로),
+        result_stale은 건드리지 않는다.
+        """
+        if state.result_stale:
+            raise HarnessError("결과가 최신이 아니에요. 바뀐 내용으로 다시 만든 뒤 마무리해 주세요.")
+        if state.pending_question is not None:
+            self._drop_unanswered(state)
+            if state.status is SessionStatus.CLARIFYING:
+                state.status = SessionStatus.COMPLETED
+        state.deep_questions = False  # 마무리도 질문을 끝낸다
+        latest = state.versions[-1]
+        latest.saved = True
+        state.finished_version = latest.version
+
+    def unfinish(self, state: SessionState) -> None:
+        """[코드] 마무리 표시를 지운다(멱등)."""
+        state.finished_version = None
 
     def edit_section(self, state: SessionState, order: int, text: str) -> bool:
         """[코드] 결과 섹션 하나의 글을 바꾼 새 버전(edit)을 만든다. LLM을 부르지 않는다.
@@ -906,16 +1001,16 @@ class BaseHarness:
         return private_names(self.policy.private_fields, state.private_overrides)
 
     def _call_retrying_bad_output(
-        self, state: SessionState, stage: str, response_model: type[M]
+        self, state: SessionState, stage: str, response_model: type[M], **context: Any
     ) -> M:
         """스키마를 지키지 않은 응답(ProviderOutputError)이면 한 번만 다시 부른다.
 
         출력 구조는 제공자가 response_model로 강제한다. 프롬프트에 스키마를 싣지 않는다.
         """
         try:
-            return self._call(state, stage, response_model)
+            return self._call(state, stage, response_model, **context)
         except ProviderOutputError:
-            return self._call(state, stage, response_model)
+            return self._call(state, stage, response_model, **context)
 
     def _generate_parts(self, state: SessionState) -> GenerationResult:
         """[LLM] 조각마다 generate_part를 동시에 부르고 코드로 합친다(harness/parallel.py).

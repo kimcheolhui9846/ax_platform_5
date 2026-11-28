@@ -12,6 +12,7 @@ export type Load =
   | { kind: "session"; sessionId: string }
   | { kind: "result"; sessionId: string }
   | { kind: "evidence"; sessionId: string }
+  | { kind: "nextTasks"; sessionId: string; version: number }
   | { kind: "version"; sessionId: string; version: number };
 
 export function loadKey(load: Load): string {
@@ -23,6 +24,8 @@ export function loadKey(load: Load): string {
       return `form:${load.task}`;
     case "carry":
       return `carry:${carryKey(load.task, load.from)}`;
+    case "nextTasks":
+      return `nextTasks:${load.sessionId}:${load.version}`;
     case "version":
       return `version:${load.sessionId}:${load.version}`;
     default:
@@ -60,8 +63,12 @@ function missing(state: AppState): Load | null {
     return loaded ? null : { kind: "version", sessionId, version: route.version };
   }
   // 결과 화면·문구 수정·근거 검토는 결과까지 있어야 그린다
-  const wantsResult = (route.name === "result" || route.name === "edit" || route.name === "evidence") && session.has_result;
+  const wantsResult = (route.name === "result" || route.name === "edit" || route.name === "evidence" || route.name === "refine") && session.has_result;
   if (wantsResult && state.result?.session_id !== sessionId) return { kind: "result", sessionId };
+  if (route.name === "next") {
+    const loaded = state.nextTasks !== null && state.nextTasks.sessionId === sessionId && state.nextTasks.version === route.version;
+    return loaded ? null : { kind: "nextTasks", sessionId, version: route.version };
+  }
   if (route.name === "evidence" && session.has_result && state.evidence?.sessionId !== sessionId) return { kind: "evidence", sessionId };
   return null;
 }

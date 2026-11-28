@@ -159,3 +159,22 @@ describe("재고 주소", () => {
     expect(isListRoute({ name: "inventory", tab: "stock" })).toBe(false);
   });
 });
+
+describe("보완 메뉴·과제 고르기 주소", () => {
+  it("읽고 만든다", () => {
+    expect(parseRoute("#/s/sess_1/refine")).toEqual({ name: "refine", sessionId: "sess_1" });
+    expect(parseRoute("#/s/sess_1/next/2")).toEqual({ name: "next", sessionId: "sess_1", version: 2 });
+    expect(toHash({ name: "refine", sessionId: "sess_1" })).toBe("#/s/sess_1/refine");
+    expect(toHash({ name: "next", sessionId: "sess_1", version: 2 })).toBe("#/s/sess_1/next/2");
+  });
+
+  it("버전 번호가 아니면 홈", () => {
+    expect(parseRoute("#/s/sess_1/next/0")).toEqual(HOME);
+    expect(parseRoute("#/s/sess_1/next/x")).toEqual(HOME);
+  });
+
+  it("세션 묶음에 든다", () => {
+    expect(contextOf({ name: "next", sessionId: "s", version: 1 })).toBe("session:s");
+    expect(contextOf({ name: "refine", sessionId: "s" })).toBe("session:s");
+  });
+});

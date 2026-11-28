@@ -34,6 +34,7 @@ from app.core.store import SessionStore
 from app.harness.base import BaseHarness, find_version
 from app.harness.carry import build_context
 from app.harness.errors import GenerationFailed, HarnessError, UnknownTaskError
+from app.harness.finish import context_outdated, started_from
 from app.harness.policy import TaskPolicy
 from app.providers.base import ProviderError
 from app.schemas.coaching import (
@@ -41,6 +42,8 @@ from app.schemas.coaching import (
     CreateSessionRequest,
     EditSectionRequest,
     EvidenceItem,
+    NextTaskItem,
+    RefineRequest,
     RenameSessionRequest,
     ResultView,
     ReviseAnswerRequest,
@@ -89,6 +92,21 @@ def _carried(
         raise HTTPException(status_code=404, detail=VERSION_NOT_FOUND_MESSAGE)
     source_harness = registry.get(source.task_type)
     return build_context(source, found, source_harness.policy.title, target, source_harness.private(source))
+
+
+def _context_outdated(store: SessionStore, state: SessionState) -> bool:
+    """가져온 출처 세션의 마지막 버전과 비교한다. 출처가 없거나 남의 것이면 False."""
+    if state.context is None:
+        return False
+    source = store.get(state.context.session_id)
+    if source is None or source.owner_id != state.owner_id or not source.versions:
+        return context_outdated(state.context.version, None)
+    return context_outdated(state.context.version, source.versions[-1].version)
+
+
+def _view(store: SessionStore, state: SessionState, harness: BaseHarness) -> SessionView:
+    """세션 응답. 가져온 작업이 바뀌었는지는 출처를 읽어야 알므로 여기서 함께 정한다."""
+    return to_session_view(state, harness, _context_outdated(store, state))
 
 
 @contextmanager
@@ -160,7 +178,7 @@ def create_session(
         raise HTTPException(422, NOTICE_REQUIRED_MESSAGE)
     state = harness.start(body.raw_input, body.mode, owner_id=owner, context=context, notice_acknowledged_at=utcnow())
     store.save(state)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.get("/sessions", response_model=list[SessionSummary], responses=error_responses(422))
@@ -212,18 +230,36 @@ def unsave_version(
     return to_session_summary(state, harness.policy.title)
 
 
+@router.post("/sessions/{session_id}/finish", response_model=SessionView, responses=error_responses(404, 422))
+def finish_session(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
+    """이 과제를 마무리한다(마지막 버전 저장 표시 포함). 결과가 없으면 404, 낡았으면 422."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        if state.result is None:
+            raise HTTPException(status_code=404, detail=RESULT_NOT_READY_MESSAGE)
+        harness.finish(state)
+    return _view(store, state, harness)
+
+
+@router.delete("/sessions/{session_id}/finish", response_model=SessionView, responses=error_responses(404, 422))
+def unfinish_session(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
+    """마무리 표시를 지운다(멱등)."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        harness.unfinish(state)
+    return _view(store, state, harness)
+
+
 @router.delete("/sessions/{session_id}/context", response_model=SessionView, responses=error_responses(404, 422, 502, 503))
 def clear_context(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
     """이전 과제에서 가져온 내용을 뺀다. 가져온 내용이 없으면 그대로다. 뺀 필드는 다시 물을 수 있다."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.clear_context(state)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.get("/sessions/{session_id}", response_model=SessionView, responses=error_responses(404, 422))
 def get_session(session_id: str, registry: Registry, store: Store, owner: Owner) -> SessionView:
     state, harness = _load(registry, store, session_id, owner)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.post(
@@ -234,7 +270,7 @@ def submit_answer(
 ) -> SessionView:
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.apply_answer(state, Answer(**body.model_dump(exclude={"private"})), private=body.private)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.patch(
@@ -255,7 +291,7 @@ def revise_answer(
         harness.revise_answer(
             state, Answer(question_id=question_id, **body.model_dump(exclude={"private"})), private=body.private
         )
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.post(
@@ -276,7 +312,17 @@ def continue_session(
     """결과를 만든 뒤 질문을 이어 간다. 남은 질문이 없으면 세션은 그대로다."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.resume(state)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
+
+
+@router.post(
+    "/sessions/{session_id}/deepen", response_model=SessionView, responses=error_responses(404, 422, 502, 503)
+)
+def deepen_session(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> SessionView:
+    """'질문 더 받기'. 준비도 기준을 넘어 더 묻는다. 남은 질문이 없으면 세션은 그대로다."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        harness.deepen(state)
+    return _view(store, state, harness)
 
 
 @router.put("/sessions/{session_id}/supplements", response_model=SessionView, responses=error_responses(404, 422))
@@ -286,7 +332,7 @@ def save_supplements(
     """미확인 정보를 저장한다(사용자 입력·검증 전). 초안에 반영은 다시 생성(generate)이다."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.set_supplements(state, body.values, private=body.private)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.post(
@@ -300,7 +346,7 @@ def show_original_question(
     """'원래 예시 보기'. 사다리 질문을 기본 질문으로 되돌린다(LLM 호출 없음)."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.show_original(state)
-    return to_session_view(state, harness)
+    return _view(store, state, harness)
 
 
 @router.get("/sessions/{session_id}/result", response_model=ResultView, responses=error_responses(404, 422))
@@ -309,6 +355,33 @@ def get_result(session_id: str, registry: Registry, store: Store, owner: Owner) 
     if state.result is None:
         raise HTTPException(status_code=404, detail=RESULT_NOT_READY_MESSAGE)
     return to_result_view(state, harness.policy.fields, harness.policy.supplement_fields)
+
+
+@router.get(
+    "/sessions/{session_id}/next-tasks", response_model=list[NextTaskItem], responses=error_responses(404, 422)
+)
+def list_next_tasks(
+    session_id: str, version: Annotated[int, Query(ge=1)], registry: Registry, store: Store, owner: Owner
+) -> list[NextTaskItem]:
+    """과제 고르기 목록: 이 결과(그 버전)로 이어 갈 수 있는 다른 과제마다 가져올 내용 수와 이미 이어 온 내 작업."""
+    state, _ = _load(registry, store, session_id, owner)
+    mine = store.list_by_owner(owner)
+    items: list[NextTaskItem] = []
+    for harness in registry.all():
+        policy = harness.policy
+        if policy.task_type == state.task_type:
+            continue
+        context = _carried(registry, store, owner, policy, session_id, version)
+        items.append(
+            NextTaskItem(
+                task_type=policy.task_type,
+                title=policy.title,
+                description=policy.description,
+                carried_count=len(context.items),
+                started_session_id=started_from(mine, session_id, policy.task_type),
+            )
+        )
+    return items
 
 
 @router.get(
@@ -338,6 +411,21 @@ def save_version(
         if saved is None:
             raise HTTPException(status_code=404, detail=VERSION_NOT_FOUND_MESSAGE)
     return to_version_view(state, saved, harness.policy.fields, harness.policy.supplement_fields)
+
+
+@router.post(
+    "/sessions/{session_id}/refine", response_model=ResultView, responses=error_responses(404, 422, 502, 503)
+)
+def refine_result(
+    session_id: str, body: RefineRequest, registry: Registry, store: Store, locks: Locks, owner: Owner
+) -> ResultView:
+    """고쳐 달라고 말하기. 요청 글로 결과를 다시 쓴 새 버전(refine)."""
+    with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        if state.result is None:
+            raise HTTPException(status_code=404, detail=RESULT_NOT_READY_MESSAGE)
+        if not harness.refine(state, body.request, body.section_order):
+            raise HTTPException(status_code=404, detail=SECTION_NOT_FOUND_MESSAGE)
+    return to_result_view(state, harness.policy.fields, harness.policy.supplement_fields)
 
 
 @router.patch(

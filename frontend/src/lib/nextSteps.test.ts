@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+
+import { makeSession } from "../testing/factories";
+import { FINISH_OLD_VERSION_HINT, FINISH_STALE_HINT, nextSteps, nextTaskRows, refineItems } from "./nextSteps";
+
+describe("nextSteps", () => {
+  it("마무리 전: 마무리가 주 버튼이고 세 갈래가 모두 열린다", () => {
+    const steps = nextSteps(makeSession({ has_result: true }), false, true);
+    expect(steps.map((s) => s.action)).toEqual(["finish", "refine", "other"]);
+    expect(steps[0]).toMatchObject({ label: "이 과제 마무리", primary: true, disabled: false, hint: null });
+  });
+
+  it("결과가 낡았으면 마무리를 막고 이유를 보인다", () => {
+    const [finish] = nextSteps(makeSession({ has_result: true, result_stale: true }), false, true);
+    expect(finish).toMatchObject({ disabled: true, hint: FINISH_STALE_HINT });
+  });
+
+  it("지난 버전을 보는 중이면 마무리를 막고 최신 버전에서 하라고 알린다", () => {
+    const [finish] = nextSteps(makeSession({ has_result: true }), false, false);
+    expect(finish).toMatchObject({ disabled: true, hint: FINISH_OLD_VERSION_HINT });
+    const [done] = nextSteps(makeSession({ has_result: true, finished: true }), false, false);
+    expect(done).toMatchObject({ label: "마무리했어요", disabled: true });
+  });
+
+  it("마무리했으면 마무리 버튼은 표시만 하고 다른 과제가 주 버튼이다", () => {
+    const steps = nextSteps(makeSession({ has_result: true, finished: true }), false, true);
+    expect(steps[0]).toMatchObject({ label: "마무리했어요", disabled: true, primary: false });
+    expect(steps[2].primary).toBe(true);
+  });
+
+  it("요청을 기다리는 동안은 모두 막는다", () => {
+    expect(nextSteps(makeSession({ has_result: true }), true, true).every((s) => s.disabled)).toBe(true);
+  });
+});
+
+describe("refineItems", () => {
+  const base = { busy: false, canGenerate: true, hasEditableAnswer: true, supplementCount: 2, evidenceSources: 1 };
+
+  it("보완 방법을 순서대로 모은다", () => {
+    expect(refineItems(base).map((i) => i.action)).toEqual(["deepen", "change_answers", "supplements", "edit_text", "evidence"]);
+  });
+
+  it("없는 방법은 빼고, 고칠 답이 없으면 답 고치기를 막는다", () => {
+    const items = refineItems({ ...base, hasEditableAnswer: false, supplementCount: 0, evidenceSources: 0 });
+    expect(items.map((i) => i.action)).toEqual(["deepen", "change_answers", "edit_text"]);
+    expect(items[1].disabled).toBe(true);
+  });
+
+  it("질문 더 받기는 AI를 부를 수 있을 때만", () => {
+    expect(refineItems({ ...base, canGenerate: false })[0].disabled).toBe(true);
+    expect(refineItems({ ...base, busy: true }).every((i) => i.disabled)).toBe(true);
+  });
+});
+
+describe("nextTaskRows", () => {
+  it("가져올 내용 개수와 이미 한 과제를 보인다", () => {
+    const rows = nextTaskRows([
+      { task_type: "branding", title: "브랜딩", description: "d", carried_count: 3, started_session_id: null },
+      { task_type: "ir_pitch", title: "IR", description: "d", carried_count: 0, started_session_id: "sess_9" },
+    ]);
+    expect(rows[0]).toMatchObject({ carried: "가져올 수 있는 내용 3개", started: false, actionLabel: "이 결과로 시작" });
+    expect(rows[1]).toMatchObject({ carried: "가져올 내용이 없어요", started: true, actionLabel: "이어서 하기" });
+  });
+});

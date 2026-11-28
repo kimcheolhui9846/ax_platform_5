@@ -49,7 +49,7 @@ export function ModeScreen({ form, draft, context, carryFailed, acknowledged, on
         </div>
       )}
       {carryFailed && <CarryFailedNotice busy={busy} onContinue={onExcludeContext} />}
-      {context && <ContextBox context={context} busy={busy} onExclude={onExcludeContext} />}
+      {context && <ContextBox context={context} busy={busy} outdated={false} onExclude={onExcludeContext} />}
       <div className="mode-grid">
         {form.modes.map(({ mode }) => {
           const copy = MODE_COPY[mode];

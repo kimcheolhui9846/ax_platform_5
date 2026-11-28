@@ -4,9 +4,12 @@ import {
   continueSession,
   clearContext as clearContextRequest,
   createSession,
+  deepenSession,
   deleteSession as deleteSessionRequest,
   editResultSection,
+  finishSession,
   generateResult,
+  refineResult,
   renameSession as renameSessionRequest,
   reviseAnswer,
   saveSupplements as saveSupplementsRequest,
@@ -20,7 +23,10 @@ import type { DocumentFile } from "../lib/document";
 import { EXPORTED_NOTICE, EXPORT_BUSY_NOTICE, EXPORT_FAILED_NOTICE } from "../lib/documentFormats";
 import type { DocumentFormat } from "../lib/documentFormats";
 import { EVIDENCE_APPLIED_NOTICE, versionBeforeEvidence } from "../lib/evidence";
-import { answerDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
+import { answerDraftKey, refineDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
+import type { CarrySource } from "../lib/carry";
+import { FINISHED_NOTICE } from "../lib/nextSteps";
+import type { NextTaskRow } from "../lib/nextSteps";
 import { HOME } from "../lib/routes";
 import type { CarryScreen, Route } from "../lib/routes";
 import { resumeRoute } from "../lib/sessions";
@@ -45,6 +51,16 @@ export function routeAfterSession(session: SessionView): Route {
     ? { name: "question", sessionId: session.session_id }
     : { name: "confirm", sessionId: session.session_id };
 }
+
+/** 질문을 더 받는 요청(이어 가기·질문 더 받기)의 응답: 질문이 생기면 질문으로, 없으면 알린다. */
+const questionsResumed = (next: SessionView, seq: number): Action => ({
+  type: "sessionLoaded",
+  seq,
+  session: next,
+  next: next.next_question ? routeAfterSession(next) : null,
+  noticeConsumed: null,
+  notice: next.next_question ? null : NOTHING_LEFT_NOTICE,
+});
 
 const NAV_ROUTES: Record<NavKey, Route> = {
   home: HOME,
@@ -122,7 +138,6 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, exp
     // 안내 확인 여부는 그대로 보낸다. 확인하지 않았으면 서버가 거절한다(판정은 서버 한 곳)
     pickMode: (task, mode) => moveOn(() => createSession(task, state.drafts[task] ?? "", mode, from, state.notices[task] === true), task),
     acknowledgeNotice: (task, acknowledged) => dispatch({ type: "noticeChanged", task, acknowledged }),
-    startNext: (task, source) => go({ name: "request", task, from: source }),
     dropCarry: (task) => {
       if (carryScreen !== null && carryScreen.task === task) go({ name: carryScreen.screen, task, from: null });
     },
@@ -170,17 +185,46 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, exp
       if (!session) return;
       void run({
         request: () => continueSession(session.session_id),
-        done: (next, seq) => ({
-          type: "sessionLoaded",
-          seq,
-          session: next,
-          next: next.next_question ? routeAfterSession(next) : null,
-          noticeConsumed: null,
-          notice: next.next_question ? null : NOTHING_LEFT_NOTICE,
-        }),
+        done: questionsResumed,
         ...PLAIN,
       });
     },
+    finish: () => {
+      if (!session) return;
+      void run({
+        request: () => finishSession(session.session_id),
+        done: (next, seq) => ({ type: "sessionFinished", seq, session: next, notice: FINISHED_NOTICE }),
+        ...PLAIN,
+      });
+    },
+    openRefine: () => {
+      if (session) go({ name: "refine", sessionId: session.session_id });
+    },
+    openNext: (version) => {
+      if (session) go({ name: "next", sessionId: session.session_id, version });
+    },
+    refineRequest: (text, sectionOrder) => {
+      const result = state.result;
+      if (!session || !result) return;
+      const sessionId = session.session_id;
+      void run({
+        request: () => refineResult(sessionId, text, sectionOrder),
+        done: (next, seq) => ({
+          type: "resultLoaded", seq, result: next, next: { name: "result", sessionId }, outdatesSession: true, notice: null,
+          clearedDraft: refineDraftKey(sessionId, result.version.version),
+        }),
+        ...PLAIN,
+        generating: true,
+        failedRoute: { name: "refine", sessionId },
+        outdatesSessionOnFail: true,
+      });
+    },
+    deepen: () => {
+      if (!session) return;
+      void run({ request: () => deepenSession(session.session_id), done: questionsResumed, ...PLAIN });
+    },
+    pickNext: (row: NextTaskRow, source: CarrySource) =>
+      go(row.startedSessionId !== null ? { name: "question", sessionId: row.startedSessionId } : { name: "request", task: row.taskType, from: source }),
     resume: (summary) => go(resumeRoute(summary)),
     openVersion: (sessionId, version) => go({ name: "version", sessionId, version }),
     saveVersion: () => {

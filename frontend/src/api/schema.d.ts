@@ -144,6 +144,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coaching/sessions/{session_id}/finish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Finish Session
+         * @description 이 과제를 마무리한다(마지막 버전 저장 표시 포함). 결과가 없으면 404, 낡았으면 422.
+         */
+        post: operations["finish_session_api_v1_coaching_sessions__session_id__finish_post"];
+        /**
+         * Unfinish Session
+         * @description 마무리 표시를 지운다(멱등).
+         */
+        delete: operations["unfinish_session_api_v1_coaching_sessions__session_id__finish_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coaching/sessions/{session_id}/context": {
         parameters: {
             query?: never;
@@ -235,6 +259,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coaching/sessions/{session_id}/deepen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deepen Session
+         * @description '질문 더 받기'. 준비도 기준을 넘어 더 묻는다. 남은 질문이 없으면 세션은 그대로다.
+         */
+        post: operations["deepen_session_api_v1_coaching_sessions__session_id__deepen_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coaching/sessions/{session_id}/supplements": {
         parameters: {
             query?: never;
@@ -292,6 +336,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coaching/sessions/{session_id}/next-tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Next Tasks
+         * @description 과제 고르기 목록: 이 결과(그 버전)로 이어 갈 수 있는 다른 과제마다 가져올 내용 수와 이미 이어 온 내 작업.
+         */
+        get: operations["list_next_tasks_api_v1_coaching_sessions__session_id__next_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coaching/sessions/{session_id}/versions/{version}": {
         parameters: {
             query?: never;
@@ -303,6 +367,26 @@ export interface paths {
         get: operations["get_version_api_v1_coaching_sessions__session_id__versions__version__get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coaching/sessions/{session_id}/refine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refine Result
+         * @description 고쳐 달라고 말하기. 요청 글로 결과를 다시 쓴 새 버전(refine).
+         */
+        post: operations["refine_result_api_v1_coaching_sessions__session_id__refine_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1236,6 +1320,22 @@ export interface components {
             /** Question Cap */
             question_cap: number;
         };
+        /**
+         * NextTaskItem
+         * @description 과제 고르기 목록의 과제 하나. carried_count는 이 결과에서 가져올 수 있는 내용 수, started_session_id는 이미 이어 온 내 작업.
+         */
+        NextTaskItem: {
+            /** Task Type */
+            task_type: string;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string;
+            /** Carried Count */
+            carried_count: number;
+            /** Started Session Id */
+            started_session_id: string | null;
+        };
         /** Order */
         Order: {
             /** Order Id */
@@ -1405,6 +1505,16 @@ export interface components {
             lines: components["schemas"]["ReceiptLine"][];
         };
         /**
+         * RefineRequest
+         * @description 고쳐 달라고 말하기. section_order가 있으면 그 섹션만 고친다.
+         */
+        RefineRequest: {
+            /** Request */
+            request: string;
+            /** Section Order */
+            section_order: number | null;
+        };
+        /**
          * RejectReason
          * @enum {string}
          */
@@ -1554,6 +1664,8 @@ export interface components {
             has_result: boolean;
             /** Result Stale */
             result_stale: boolean;
+            /** Finished */
+            finished: boolean;
             /** Latest Version */
             latest_version: number | null;
             /** Saved Versions */
@@ -1591,12 +1703,16 @@ export interface components {
             /** Supplements Changed */
             supplements_changed: boolean;
             context: components["schemas"]["SessionContext"] | null;
+            /** Context Outdated */
+            context_outdated: boolean;
             /** Can Generate */
             can_generate: boolean;
             /** Has Result */
             has_result: boolean;
             /** Result Stale */
             result_stale: boolean;
+            /** Finished */
+            finished: boolean;
             /** Error */
             error: string | null;
         };
@@ -1793,7 +1909,7 @@ export interface components {
          * @description 결과 버전이 생긴 까닭.
          * @enum {string}
          */
-        VersionReason: "first" | "regenerate" | "edit" | "supplement" | "evidence";
+        VersionReason: "first" | "regenerate" | "edit" | "supplement" | "evidence" | "refine";
         /** VersionSummary */
         VersionSummary: {
             /** Version */
@@ -2314,6 +2430,104 @@ export interface operations {
             };
         };
     };
+    finish_session_api_v1_coaching_sessions__session_id__finish_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    unfinish_session_api_v1_coaching_sessions__session_id__finish_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     clear_context_api_v1_coaching_sessions__session_id__context_delete: {
         parameters: {
             query?: never;
@@ -2658,6 +2872,73 @@ export interface operations {
             };
         };
     };
+    deepen_session_api_v1_coaching_sessions__session_id__deepen_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description AI 호출 또는 결과 생성 실패 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     save_supplements_api_v1_coaching_sessions__session_id__supplements_put: {
         parameters: {
             query?: never;
@@ -2809,6 +3090,57 @@ export interface operations {
             };
         };
     };
+    list_next_tasks_api_v1_coaching_sessions__session_id__next_tasks_get: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NextTaskItem"][];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     get_version_api_v1_coaching_sessions__session_id__versions__version__get: {
         parameters: {
             query?: never;
@@ -2850,6 +3182,77 @@ export interface operations {
             };
             /** @description 예상하지 못한 서버 오류 */
             500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    refine_result_api_v1_coaching_sessions__session_id__refine_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefineRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description AI 호출 또는 결과 생성 실패 */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -1,5 +1,7 @@
 import { useId } from "react";
+import type { JSX } from "react";
 import type { ResultView, SessionView, TaskSummary, VersionSummary } from "../api/types";
+import { ContextOutdatedNote } from "../components/ContextOutdatedNote";
 import { FlowSummary } from "../components/FlowSummary";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { ResultDocument } from "../components/ResultDocument";
@@ -75,6 +77,7 @@ type SideProps = {
   onChangeAnswers: (() => void) | null;
   onContinue: () => void;
   onDownload: (format: DocumentFormat) => void;
+  next: JSX.Element | null;
 };
 
 /** 결과 화면 오른쪽: 흐름 요약과 다음 할 일(다시 만들기·저장·답변 바꾸기·이어 가기·내려받기). */
@@ -93,6 +96,7 @@ export function ResultSide({
   onChangeAnswers,
   onContinue,
   onDownload,
+  next,
 }: SideProps) {
   const hintId = useId();
   const stale = session.result_stale;
@@ -107,6 +111,7 @@ export function ResultSide({
           {session.error}
         </p>
       )}
+      {session.context_outdated && <ContextOutdatedNote />}
       <FlowSummary flow={session.flow} />
       <SupplementPanel {...supplements} busy={busy} />
       <div className="stack8">
@@ -154,6 +159,7 @@ export function ResultSide({
           {STALE_SAVE_HINT}
         </p>
       )}
+      {next}
       <p className="small muted">AI 제안과 외부 사실은 따로 검토가 필요해요.</p>
     </section>
   );

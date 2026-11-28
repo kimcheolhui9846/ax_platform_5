@@ -21,7 +21,7 @@ export function ConfirmScreen({ task, session, busy, onAct, onChangeAnswers, onB
     <section className="card confirm stack">
       <p className="small">03 / 답변 의미 확인</p>
       <h1>이렇게 이해했어요. 맞나요?</h1>
-      {session.context && <ContextBox context={session.context} busy={busy} onExclude={onClearContext} />}
+      {session.context && <ContextBox context={session.context} busy={busy} outdated={session.context_outdated} onExclude={onClearContext} />}
       <CriteriaBox rows={criteriaRows(session.summary, session.unknowns)} />
       {session.error && (
         <p className="error" role="alert">

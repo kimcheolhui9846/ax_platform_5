@@ -40,9 +40,14 @@ export const NOOP_HANDLERS: Handlers = {
   reviewEvidence: noop,
   applyEvidence: noop,
   openBeforeEvidence: noop,
-  startNext: noop,
   dropCarry: noop,
   clearContext: noop,
+  finish: noop,
+  openRefine: noop,
+  openNext: noop,
+  refineRequest: noop,
+  deepen: noop,
+  pickNext: noop,
 };
 
 /** 미리보기용 재고 핸들러. */

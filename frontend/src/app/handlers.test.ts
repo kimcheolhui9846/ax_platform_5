@@ -15,10 +15,16 @@ vi.mock("../api/coaching", () => ({
   saveSupplements: vi.fn(),
   editResultSection: vi.fn(),
   applyEvidence: vi.fn(),
+  finishSession: vi.fn(),
+  deepenSession: vi.fn(),
+  refineResult: vi.fn(),
+  listNextTasks: vi.fn(),
 }));
 
-import { applyEvidence, clearContext, continueSession, createSession, deleteSession, editResultSection, generateResult, reviseAnswer, saveSupplements, saveVersion, showOriginalQuestion, submitAnswer, unsaveVersion, renameSession } from "../api/coaching";
+import { applyEvidence, deepenSession, finishSession, refineResult, clearContext, continueSession, createSession, deleteSession, editResultSection, generateResult, reviseAnswer, saveSupplements, saveVersion, showOriginalQuestion, submitAnswer, unsaveVersion, renameSession } from "../api/coaching";
 import { EVIDENCE_APPLIED_NOTICE } from "../lib/evidence";
+import { refineDraftKey } from "../lib/drafts";
+import { FINISHED_NOTICE } from "../lib/nextSteps";
 import { HOME, carryScreenOf } from "../lib/routes";
 import { documentContent } from "../lib/document";
 import type { DocumentFile } from "../lib/document";
@@ -451,12 +457,6 @@ describe("makeHandlers — 근거 검토", () => {
 describe("makeHandlers — 이어가기", () => {
   const from = { sessionId: "s1", version: 2 };
 
-  it("startNext는 출처를 실은 요청 화면으로 간다", () => {
-    const { on, actions } = setup();
-    on.startNext("branding", from);
-    expect(actions).toEqual([{ type: "navigated", route: { name: "request", task: "branding", from } }]);
-  });
-
   it("dropCarry는 지금 주소를 출처 없이 연다", () => {
     const mode = setup({ route: { name: "mode", task: "branding", from } });
     mode.on.dropCarry("branding");
@@ -493,5 +493,60 @@ describe("makeHandlers — 이어가기", () => {
     on.clearContext();
     const done = makeSession({ session_id: "sess_1", next_question: null });
     expect(calls[0].done(done, 5)).toEqual({ type: "sessionLoaded", seq: 5, session: done, next: null, noticeConsumed: null, notice: CONTEXT_CLEARED_NOTICE });
+  });
+});
+
+describe("makeHandlers — 과제 단위 흐름", () => {
+  const done = makeSession({ session_id: "sess_1", next_question: null, has_result: true });
+  const result = makeResult({ session_id: "sess_1" }); // version.version = 1
+
+  it("마무리하면 결과물로 간다", async () => {
+    const { on, calls } = setup({ session: done, result });
+    on.finish();
+    await calls[0].request();
+    expect(finishSession).toHaveBeenCalledWith("sess_1");
+    expect(calls[0].done(done, 1)).toEqual({ type: "sessionFinished", seq: 1, session: done, notice: FINISHED_NOTICE });
+  });
+
+  it("보완 메뉴·과제 고르기 주소로 간다", () => {
+    const { on, actions } = setup({ session: done, result });
+    on.openRefine();
+    on.openNext(1);
+    expect(actions).toEqual([
+      { type: "navigated", route: { name: "refine", sessionId: "sess_1" } },
+      { type: "navigated", route: { name: "next", sessionId: "sess_1", version: 1 } },
+    ]);
+  });
+
+  it("고쳐 달라고 말하기는 생성처럼 돌고 그 초안을 지운다", async () => {
+    const { on, calls } = setup({ session: done, result });
+    on.refineRequest("더 짧게", 2);
+    await calls[0].request();
+    expect(refineResult).toHaveBeenCalledWith("sess_1", "더 짧게", 2);
+    expect(calls[0]).toMatchObject({ generating: true, failedRoute: { name: "refine", sessionId: "sess_1" }, outdatesSessionOnFail: true });
+    expect(calls[0].done(result, 3)).toEqual({
+      type: "resultLoaded", seq: 3, result, next: { name: "result", sessionId: "sess_1" }, outdatesSession: true, notice: null,
+      clearedDraft: refineDraftKey("sess_1", 1),
+    });
+  });
+
+  it("질문 더 받기: 질문이 생기면 질문으로, 없으면 알린다", async () => {
+    const { on, calls } = setup({ session: done, result });
+    on.deepen();
+    await calls[0].request();
+    expect(deepenSession).toHaveBeenCalledWith("sess_1");
+    expect(calls[0].done(session, 1)).toMatchObject({ type: "sessionLoaded", next: { name: "question", sessionId: "sess_1" }, notice: null });
+    expect(calls[0].done(done, 2)).toMatchObject({ type: "sessionLoaded", next: null, notice: NOTHING_LEFT_NOTICE });
+  });
+
+  it("과제 고르기: 새 과제는 이어가기 요청 화면, 이미 한 과제는 그 작업", () => {
+    const { on, actions } = setup({ session: done, result });
+    const from = { sessionId: "sess_1", version: 1 };
+    on.pickNext({ taskType: "branding", title: "", description: "", carried: "", started: false, startedSessionId: null, actionLabel: "" }, from);
+    on.pickNext({ taskType: "ir_pitch", title: "", description: "", carried: "", started: true, startedSessionId: "sess_9", actionLabel: "" }, from);
+    expect(actions).toEqual([
+      { type: "navigated", route: { name: "request", task: "branding", from } },
+      { type: "navigated", route: { name: "question", sessionId: "sess_9" } },
+    ]);
   });
 });

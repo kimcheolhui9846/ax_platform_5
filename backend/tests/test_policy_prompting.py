@@ -98,6 +98,8 @@ def sample_values() -> dict:
         "level": 3,
         "previous": ["이전 질문"],
         "result_text": "결과 본문",
+        "request": "더 짧게",
+        "target": "섹션 제목",
         "heading": "섹션 제목",
         "text": "섹션 본문",
         "part": SAMPLE_PART,

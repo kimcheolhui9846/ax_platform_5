@@ -31,7 +31,10 @@ export function DocumentsScreen({ sessions, busy, onOpen, onUnsave, onHome }: Pr
         documents.map(({ session, version }) => (
           <article key={`${session.session_id}-${version.version}`} className="card listitem">
             <div className="grow stack8">
-              <h2>{session.name}</h2>
+              <div className="row">
+                <h2>{session.name}</h2>
+                {session.finished && <span className="small">마무리</span>}
+              </div>
               <p className="muted">{`${session.title} 초안 · V${version.version}`}</p>
               <p className="small muted">{`${versionLine(version)} · ${formatDate(version.created_at)}`}</p>
             </div>

@@ -3,7 +3,7 @@ import pytest
 
 from app.core.assets import InMemoryAssetStore
 from app.core.state import CarriedContext, CarriedItem, InfoItem, InfoSource
-from app.harness.privacy import PRIVATE_MARK, masked_state, outbound_prompt, private_names, redact
+from app.harness.privacy import PRIVATE_MARK, mask_values, masked_state, outbound_prompt, private_names, private_values, redact
 from app.providers.base import Prompt
 from app.providers.image import MockImageProvider
 from app.providers.mock import MockProvider
@@ -301,3 +301,49 @@ def test_supplements_privacy_rejects_field_names(harness):
     with pytest.raises(HarnessError, match=f"비공개로 정할 수 없는 항목입니다: {field}"):
         harness.set_supplements(state, {}, private={field: True})
     assert state.private_overrides == {}
+
+
+def test_mask_values_replaces_each_value_and_skips_empty_ones():
+    assert mask_values("가격은 9,900원 입니다", ["9,900원", "", "  "]) == f"가격은 {PRIVATE_MARK} 입니다"
+    assert mask_values("그대로", []) == "그대로"
+    assert mask_values("그대로", [""]) == "그대로"
+
+
+def test_mask_values_replaces_the_longer_value_first_when_they_overlap():
+    assert mask_values("원가 1000원 판매 1000", ["1000", "1000원"]) == f"원가 {PRIVATE_MARK} 판매 {PRIVATE_MARK}"
+
+
+def test_private_values_collects_private_facts_supplements_and_raw_input(harness):
+    state = harness.start("요청 글")
+    state.facts["customer"] = InfoItem(value="비밀 고객", source=InfoSource.USER_FREE_TEXT)
+    state.facts["problem"] = InfoItem(value="공개 문제", source=InfoSource.USER_FREE_TEXT)
+    state.supplements["material"] = InfoItem(value="비밀 소재", source=InfoSource.USER_SUPPLEMENT)
+    values = private_values(state, frozenset({"customer", "material", "idea"}), "idea")
+    assert set(values) == {"비밀 고객", "비밀 소재", "요청 글"}
+    assert private_values(state, frozenset({"customer"}), "idea") == ["비밀 고객"]
+    assert private_values(state, frozenset(), "idea") == []
+
+
+def test_refine_masks_private_values_typed_into_a_section_edit(harness):
+    harness.policy.private_fields = ["customer"]
+    state = harness.start("향초")
+    state.facts["customer"] = InfoItem(value="은밀한고객", source=InfoSource.USER_FREE_TEXT)
+    harness.generate(state)
+    harness.edit_section(state, state.result.sections[0].order, "이 향초는 은밀한고객 에게 팝니다")
+
+    harness.refine(state, "더 짧게", None)
+
+    entry = next(t for t in reversed(state.trace) if t.stage == "refine")
+    assert "은밀한고객" not in entry.input["user"]
+    assert PRIVATE_MARK in entry.input["user"]
+
+
+def test_refine_leaves_non_private_section_text_as_it_is(harness):
+    state = harness.start("향초")
+    harness.generate(state)
+    harness.edit_section(state, state.result.sections[0].order, "공개해도 되는 새 문구")
+
+    harness.refine(state, "더 짧게", None)
+
+    entry = next(t for t in reversed(state.trace) if t.stage == "refine")
+    assert "공개해도 되는 새 문구" in entry.input["user"]
