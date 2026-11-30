@@ -8,6 +8,7 @@ export const NOOP_HANDLERS: Handlers = {
   navigate: noop,
   guide: noop,
   goHome: noop,
+  guideClosed: noop,
   retry: noop,
   start: noop,
   changeDraft: noop,

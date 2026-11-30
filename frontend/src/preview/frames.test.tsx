@@ -17,7 +17,9 @@ describe("미리보기 프레임", () => {
 
   it("묶음 3b까지의 화면 상태를 모두 담는다", () => {
     expect(FRAMES.map((f) => f.id)).toEqual([
+      "guide-home",
       "home",
+      "guide-dialog",
       "home-new",
       "request",
       "request-context",

@@ -42,6 +42,7 @@ function setup(patch: Partial<AppState> = {}, fail = false) {
   const calls: Call<unknown>[] = [];
   const actions: Action[] = [];
   const saved: [string, string][] = [];
+  const seen: string[] = [];
   const exported: [DocumentFile, DocumentFormat][] = [];
   const run: Runner = async <T>(call: Call<T>) => {
     calls.push(call as unknown as Call<unknown>);
@@ -52,18 +53,26 @@ function setup(patch: Partial<AppState> = {}, fail = false) {
     run,
     dispatch: (action) => actions.push(action),
     saveDraft: (task, text) => saved.push([task, text]),
+    markGuideSeen: (task) => seen.push(task),
     exportDocument: async (file, format) => {
       if (fail) throw new Error("x");
       exported.push([file, format]);
     },
   });
-  return { on, calls, actions, saved, exported };
+  return { on, calls, actions, saved, exported, seen };
 }
 
 const session = makeSession({ session_id: "sess_1", next_question: makeQuestion({ question_id: "q_1" }) });
 
 it("문구 수정 알림 문구", () => {
   expect(SECTION_EDITED_NOTICE).toBe("문구를 반영했어요. 다른 기준과 검토 기록은 그대로예요.");
+});
+
+it("guideClosed는 본 기록을 남기고 guideClosed 액션을 보낸다", () => {
+  const { on, actions, seen } = setup();
+  on.guideClosed("ir_pitch");
+  expect(seen).toEqual(["ir_pitch"]);
+  expect(actions).toEqual([{ type: "guideClosed", task: "ir_pitch" }]);
 });
 
 describe("routeAfterSession", () => {

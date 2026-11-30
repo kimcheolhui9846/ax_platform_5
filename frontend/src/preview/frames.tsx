@@ -9,6 +9,7 @@ import type { InventoryState } from "../inventory/state";
 import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
 import { DownloadMenu } from "../components/DownloadMenu";
+import { GuideContent } from "../components/GuideDialog";
 import { SupplementForm } from "../components/SupplementForm";
 import { sectionText } from "../lib/document";
 import { HOME } from "../lib/routes";
@@ -139,14 +140,18 @@ function inventoryStateFrame(id: string, title: string, tab: InventoryTab, state
 
 /** 갤러리에 그릴 화면 상태. 묶음이 늘 때마다 여기에 상태를 더한다. */
 export const FRAMES: Frame[] = [
+  frame("guide-home", "과제 소개 · 홈(창 닫힘)", HOME, { kind: "home", tasks: TASKS, sessions: [] }),
   frame("home", "홈 · 이어하기", HOME, { kind: "home", tasks: TASKS, sessions: SESSIONS }),
+  dialogFrame("guide-dialog", "과제 소개 창 · IR", HOME, { kind: "home", tasks: TASKS, sessions: [] }, (titleId) => (
+    <GuideContent title={TASKS[4].title} guide={TASKS[4].guide} titleId={titleId} />
+  )),
   frame("home-new", "홈 · 처음 방문", HOME, { kind: "home", tasks: TASKS, sessions: [] }),
-  frame("request", "01 내 요청", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true }),
+  frame("request", "01 내 요청", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }),
   frame(
     "request-context",
     "01 내 요청 · 이전 작업에서 이어가기",
     { name: "request", task: PRODUCT.task_type, from: { sessionId: CONTEXT.session_id, version: CONTEXT.version } },
-    { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: CONTEXT, carryFailed: false, noticeAcknowledged: true },
+    { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: CONTEXT, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false },
   ),
   frame("request-notice", "01 내 요청 · 외부 전송 안내 확인 전", request, {
     kind: "request",
@@ -156,6 +161,7 @@ export const FRAMES: Frame[] = [
     context: null,
     carryFailed: false,
     noticeAcknowledged: false,
+    guideAutoOpen: false,
   }),
   frame("mode", "02 코칭 모드 선택", mode, { kind: "mode", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true }),
   frame("question", "질문 · 기본", question, { kind: "question", task: PRODUCT, session: SESSION_QUESTION, question: QUESTION, draft: "", draftKey: PREVIEW_KEY, helpOpen: false }),

@@ -27,7 +27,7 @@ export type ScreenModel =
   | { kind: "guide" }
   | { kind: "work"; sessions: SessionSummary[] }
   | { kind: "documents"; sessions: SessionSummary[] }
-  | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
+  | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean; guideAutoOpen: boolean }
   | { kind: "mode"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
   | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string; helpOpen: boolean }
   | { kind: "revise"; task: TaskSummary; session: SessionView; item: EditableFlowItem; draft: string; draftKey: string }
@@ -83,7 +83,7 @@ function resolve(state: AppState): ScreenModel {
       if (key !== null && !loaded && !carryFailed) return LOADING;
       const context = loaded ? (state.carry?.context ?? null) : null;
       const data = { task, form: state.form, draft: state.drafts[route.task] ?? "", context, carryFailed, noticeAcknowledged: state.notices[route.task] === true };
-      return route.name === "request" ? { kind: "request", ...data } : { kind: "mode", ...data };
+      return route.name === "request" ? { kind: "request", ...data, guideAutoOpen: state.guideSeen[route.task] === false } : { kind: "mode", ...data };
     }
     default: {
       const session = state.session;

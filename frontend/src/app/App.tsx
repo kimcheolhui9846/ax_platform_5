@@ -8,6 +8,7 @@ import { getGlossary } from "../api/coaching";
 import { exportDocument } from "../lib/download";
 import { draftToRestore, inputDraftWrites, readDraft, readInputDraft, writeDraft, writeInputDraft } from "../lib/drafts";
 import { carryScreenOf, isRouteHash, parseRoute, taskOf, toHash } from "../lib/routes";
+import { readGuideSeen, writeGuideSeen } from "../lib/guide";
 import { browserStorage } from "../lib/storage";
 import { TOAST_MS } from "../lib/toast";
 import { makeHandlers } from "./handlers";
@@ -79,6 +80,12 @@ export default function App() {
     }
   }, [task, state.drafts, storage]);
 
+  useEffect(() => {
+    if (task !== null && !(task in state.guideSeen)) {
+      dispatch({ type: "guideSeenLoaded", task, seen: readGuideSeen(storage, task) });
+    }
+  }, [task, state.guideSeen, storage]);
+
   // 알림은 잠시 뒤 닫는다
   useEffect(() => {
     if (state.toast === null) return;
@@ -127,6 +134,7 @@ export default function App() {
     run,
     dispatch,
     saveDraft: (key, text) => writeDraft(storage, key, text),
+    markGuideSeen: (guideTask) => writeGuideSeen(storage, guideTask),
     exportDocument,
   });
   const route = state.route;

@@ -17,6 +17,8 @@ import { CriteriaBox } from "./CriteriaBox";
 import { DownloadMenu } from "./DownloadMenu";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
+import { GuideContent } from "./GuideDialog";
+import { HomeScreen } from "../screens/HomeScreen";
 import { QuestionCard } from "./QuestionCard";
 import { TermPopover, TermText } from "./TermText";
 import { ResultDocument } from "./ResultDocument";
@@ -649,5 +651,23 @@ describe("SavedMain", () => {
 
   it("내려받기 버튼은 다른 버튼처럼 칸 폭을 채운다(full)", () => {
     expect(html()).toMatch(/class="btn full"[^>]*>문서 내려받기/);
+  });
+});
+
+describe("과제 소개", () => {
+  it("홈은 과제 카드마다 '이게 뭐예요?' 버튼을 그린다", () => {
+    const tasks = [makeTask(), makeTask({ task_type: "branding", title: "브랜딩" })];
+    const html = renderToString(<HomeScreen tasks={tasks} sessions={[]} onStart={() => {}} onResume={() => {}} onWork={() => {}} />);
+    expect(html.split("이게 뭐예요?").length - 1).toBe(2);
+  });
+
+  it("GuideContent는 제목·요약·소요·목록 세 개를 그린다", () => {
+    const task = makeTask();
+    const html = renderToString(<GuideContent title={task.title} guide={task.guide} titleId="t" />);
+    expect(html).toContain("이런 작업이에요 · 상품기획");
+    expect(html).toContain(task.guide.summary);
+    expect(html).toContain(task.guide.effort);
+    for (const text of [...task.guide.when, ...task.guide.receive, ...task.guide.prepare]) expect(html).toContain(text);
+    for (const heading of ["이럴 때 써요", "이런 걸 받아요", "준비하면 좋아요"]) expect(html).toContain(heading);
   });
 });

@@ -23,6 +23,7 @@ export type AppState = {
   assets: Images; // 결과 이미지(asset_id → data URL). 화면 불러오기와 따로 받는다
   drafts: Record<string, string>; // 쓰다 만 글: 과제별 요청 글(키=과제)과 입력 초안(키=lib/drafts의 answerDraftKey 등)
   notices: Record<string, boolean>; // 과제별 외부 전송 고지 확인(세션을 만들 때 서버에 알린다)
+  guideSeen: Record<string, boolean>; // 과제별 소개를 본 적이 있는지(키가 없으면 아직 읽지 않았다). false면 요청 화면이 소개 창을 자동으로 연다
   inflight: Inflight | null;
   stalled: string | null; // 실패한 불러오기(loadKey). 같은 화면에서는 다시 부르지 않는다
   exporting: boolean; // 내려받을 문서를 만드는 중(다시 누르면 경고만 한다)
@@ -30,6 +31,8 @@ export type AppState = {
 };
 
 export type Action =
+  | { type: "guideSeenLoaded"; task: string; seen: boolean }
+  | { type: "guideClosed"; task: string }
   | { type: "navigated"; route: Route }
   | { type: "requested"; seq: number; load: string | null; generating: boolean }
   | { type: "failed"; seq: number; message: string; outdatesSession: boolean; next: Route | null }
@@ -76,6 +79,7 @@ export function initialState(route: Route): AppState {
     assets: {},
     drafts: {},
     notices: {},
+    guideSeen: {},
     inflight: null,
     stalled: null,
     exporting: false,
@@ -97,6 +101,10 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, inflight: { seq: action.seq, load: action.load, generating: action.generating }, toast: action.load === null ? null : state.toast };
     case "draftChanged":
       return { ...state, drafts: { ...state.drafts, [action.key]: action.text } };
+    case "guideSeenLoaded":
+      return { ...state, guideSeen: { ...state.guideSeen, [action.task]: action.seen } };
+    case "guideClosed":
+      return { ...state, guideSeen: { ...state.guideSeen, [action.task]: true } };
     case "noticeChanged":
       return { ...state, notices: { ...state.notices, [action.task]: action.acknowledged } };
     case "noticed":

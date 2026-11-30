@@ -162,6 +162,7 @@
 .field-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--space-2) var(--space-4); }
 .field-actions { display: flex; gap: var(--space-2); }
 .dialog-footer { position: sticky; bottom: calc(-1 * var(--space-8)); background: var(--color-surface); padding-top: var(--space-3); }
+.guide-list { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
 .edit-card { padding: var(--space-8); }
 .edit-card .composer { box-shadow: none; }
 

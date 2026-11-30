@@ -47,6 +47,7 @@ export type Handlers = {
   navigate: (key: NavKey) => void;
   guide: () => void;
   goHome: () => void;
+  guideClosed: (task: string) => void; // 과제 소개 창을 닫았다(본 기록을 남긴다)
   retry: () => void;
   start: (task: string) => void;
   changeDraft: (task: string, text: string) => void;
@@ -199,7 +200,9 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             context={model.context}
             carryFailed={model.carryFailed}
             acknowledged={model.noticeAcknowledged}
+            guideAutoOpen={model.guideAutoOpen}
             busy={busy}
+            onGuideClosed={() => on.guideClosed(task)}
             onAcknowledge={(acknowledged) => on.acknowledgeNotice(task, acknowledged)}
             onExcludeContext={() => on.dropCarry(task)}
             onChange={(text) => on.changeDraft(task, text)}
