@@ -199,6 +199,11 @@ class SupplementsRequest(RequestModel):
     private: dict[str, bool] = Field(default_factory=dict)  # {보완 항목 이름: 비공개 여부}(다른 이름은 422)
 
 
+class QuestionHelpView(ContractModel):
+    why: str
+    example: str
+
+
 class SessionView(ContractModel):
     session_id: str
     task_type: str
@@ -207,6 +212,7 @@ class SessionView(ContractModel):
     raw_input: str
     name: str  # 작업 이름(없으면 처음 요청 글의 첫 줄)
     next_question: Question | None
+    question_help: QuestionHelpView | None  # 지금 질문의 '왜 묻나요?'
     progress: Progress
     summary: list[SummaryItem]
     unknowns: list[UnknownItem]

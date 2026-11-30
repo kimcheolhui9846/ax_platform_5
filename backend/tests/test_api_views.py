@@ -1,10 +1,12 @@
 import pytest
 
 from app.harness.guide import TaskGuide
-from app.api.views import build_summary, session_error, to_result_view, to_session_summary, to_task_form, to_task_summary
+from app.api.views import build_summary, question_help, session_error, to_result_view, to_session_summary, to_task_form, to_task_summary
 from app.core.messages import GENERATION_FAILED_MESSAGE
 from app.core.state import Assumption, InfoItem, InfoSource, SessionState, SessionStatus
 from app.harness.policy import FieldKind, FieldPolicy, TaskPolicy
+from app.harness.registry import HarnessRegistry
+from app.providers.mock import MockProvider
 
 
 def _fields() -> list[FieldPolicy]:
@@ -69,3 +71,23 @@ def test_task_views_take_only_the_policy():
 def test_session_summary_takes_only_the_task_title():
     summary = to_session_summary(SessionState(task_type="t", raw_input="향초"), "상품기획")
     assert (summary.title, summary.raw_input, summary.latest_version, summary.saved_versions) == ("상품기획", "향초", None, [])
+
+
+@pytest.fixture(scope="module")
+def registry():
+    return HarnessRegistry(MockProvider())
+
+
+def test_question_help_comes_from_policy(registry):
+    harness = registry.get("ir_pitch")
+    state = harness.start("반려동물 간식 구독")  # 첫 질문이 걸린다(Mock)
+    field = harness.policy.field(state.pending_question.field)
+    assert question_help(harness.policy.fields, field.name).why == field.help.why
+
+
+def test_question_help_none_without_question(registry):
+    assert question_help(registry.get("ir_pitch").policy.fields, None) is None
+
+
+def test_question_help_none_for_removed_field(registry):
+    assert question_help(registry.get("ir_pitch").policy.fields, "no_such_field") is None
