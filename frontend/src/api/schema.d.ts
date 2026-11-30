@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coaching/glossary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Glossary
+         * @description 용어 풀이. 화면이 글 속 용어를 찾아 풀이창을 띄운다(순서는 glossary.yaml 그대로).
+         */
+        get: operations["list_glossary_api_v1_coaching_glossary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coaching/tasks/{task_type}/form": {
         parameters: {
             query?: never;
@@ -1087,6 +1107,17 @@ export interface components {
          * @enum {string}
          */
         FlowStatus: "answered" | "current" | "upcoming" | "skipped" | "paused";
+        /** GlossaryTerm */
+        GlossaryTerm: {
+            /** Term */
+            term: string;
+            /** Aliases */
+            aliases: string[];
+            /** Meaning */
+            meaning: string;
+            /** Example */
+            example: string;
+        };
         /** Hold */
         Hold: {
             /** Hold Id */
@@ -1475,6 +1506,13 @@ export interface components {
              */
             is_ai_proposal: boolean;
         };
+        /** QuestionHelpView */
+        QuestionHelpView: {
+            /** Why */
+            why: string;
+            /** Example */
+            example: string;
+        };
         /** QuestionOption */
         QuestionOption: {
             /** Id */
@@ -1689,6 +1727,7 @@ export interface components {
             /** Name */
             name: string;
             next_question: components["schemas"]["Question"] | null;
+            question_help: components["schemas"]["QuestionHelpView"] | null;
             progress: components["schemas"]["Progress"];
             /** Summary */
             summary: components["schemas"]["SummaryItem"][];
@@ -1814,6 +1853,19 @@ export interface components {
             /** Fields */
             fields: components["schemas"]["FieldSummary"][];
         };
+        /** TaskGuideView */
+        TaskGuideView: {
+            /** Summary */
+            summary: string;
+            /** When */
+            when: string[];
+            /** Receive */
+            receive: string[];
+            /** Effort */
+            effort: string;
+            /** Prepare */
+            prepare: string[];
+        };
         /** TaskSummary */
         TaskSummary: {
             /** Task Type */
@@ -1828,6 +1880,7 @@ export interface components {
             deliverable: string;
             /** Evidence Sources */
             evidence_sources: number;
+            guide: components["schemas"]["TaskGuideView"];
         };
         /**
          * TextBlock
@@ -1967,6 +2020,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TaskSummary"][];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_glossary_api_v1_coaching_glossary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlossaryTerm"][];
                 };
             };
             /** @description 예상하지 못한 서버 오류 */

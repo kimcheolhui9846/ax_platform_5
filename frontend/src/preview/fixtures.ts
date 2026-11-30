@@ -1,8 +1,13 @@
 // 미리보기 갤러리의 샘플 값. 생성된 API 타입을 쓰므로 계약이 바뀌면 빌드가 깨져 바로 알 수 있다.
-import type { NextTaskItem, AutoOrderSetting, CloseView, EvidenceItem, Order, InventoryView, InventoryItem as Item, ItemView, ReorderPolicy, FlowItem, Question, ResultView, SessionContext, SessionSummary, SessionView, SummaryItem, SupplementItem, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { GlossaryTerm, NextTaskItem, AutoOrderSetting, CloseView, EvidenceItem, Order, InventoryView, InventoryItem as Item, ItemView, ReorderPolicy, FlowItem, Question, ResultView, SessionContext, SessionSummary, SessionView, SummaryItem, SupplementItem, TaskForm, TaskGuideView, TaskSummary, VersionView } from "../api/types";
 import type { EditableFlowItem } from "../lib/flowView";
 import { initialInventoryState } from "../inventory/state";
 import type { InventoryState } from "../inventory/state";
+
+/** 과제 소개 샘플(짧게). 소개 화면은 다음 작업에서 그린다. */
+function guideSample(summary: string): TaskGuideView {
+  return { summary, when: ["처음 생각을 정리하고 싶을 때"], receive: ["바로 쓸 수 있는 첫 초안"], effort: "질문 3~5개, 10분 안팎", prepare: ["떠오르는 생각 한두 줄"] };
+}
 
 export const TASKS: TaskSummary[] = [
   {
@@ -12,6 +17,7 @@ export const TASKS: TaskSummary[] = [
     heading: "아이디어를 사업으로 시작하고 싶어요",
     deliverable: "사업 가설 · 실행 계획서",
     evidence_sources: 0,
+    guide: guideSample("사업 아이디어를 실행 계획으로 정리해요."),
   },
   {
     task_type: "product_planning",
@@ -20,6 +26,7 @@ export const TASKS: TaskSummary[] = [
     heading: "만들고 싶은 상품을 구체화하고 싶어요",
     deliverable: "상품 콘셉트 · 첫 제작 기획서",
     evidence_sources: 2,
+    guide: guideSample("상품 콘셉트와 첫 제작 방향을 정리해요."),
   },
   {
     task_type: "branding",
@@ -28,6 +35,7 @@ export const TASKS: TaskSummary[] = [
     heading: "내 브랜드만의 인상을 만들고 싶어요",
     deliverable: "브랜드 콘셉트 · 표현 가이드",
     evidence_sources: 0,
+    guide: guideSample("브랜드의 성격과 표현 방향을 정리해요."),
   },
   {
     task_type: "marketing_content",
@@ -36,6 +44,7 @@ export const TASKS: TaskSummary[] = [
     heading: "사람들에게 보여줄 홍보 글이 필요해요",
     deliverable: "게시글 · 행동 유도 문구",
     evidence_sources: 0,
+    guide: guideSample("홍보 글 초안을 만들어요."),
   },
   {
     task_type: "ir_pitch",
@@ -44,6 +53,7 @@ export const TASKS: TaskSummary[] = [
     heading: "투자자 앞에서 발표할 자료가 필요해요",
     deliverable: "피치덱 슬라이드 · 발표 원고",
     evidence_sources: 0,
+    guide: guideSample("투자자 앞 발표 흐름과 원고를 정리해요."),
   },
 ];
 
@@ -87,6 +97,20 @@ export const QUESTION: Question = {
     { id: "o1", label: "가방 안의 작은 물건을 찾기 쉽게", ai_suggested: false },
     { id: "o2", label: "감사의 마음을 담은 작은 선물로", ai_suggested: false },
     { id: "o3", label: "여행 가방을 간단히 정리하도록", ai_suggested: false },
+  ],
+  multi_select: false,
+  level: 0,
+  is_ai_proposal: false,
+};
+
+/** IR 피치덱의 첫 질문과 '왜 묻나요?' 도움말(백엔드 정책 help와 같은 모양). */
+export const IR_QUESTION: Question = {
+  question_id: "q_company_idea",
+  field: "company_idea",
+  text: "투자자에게 이 사업을 한 문장으로 소개한다면 어떻게 말할까요?",
+  options: [
+    { id: "o1", label: "누구에게 무엇을 파는지 한 문장으로", ai_suggested: false },
+    { id: "o2", label: "해결하는 문제를 먼저 말하는 문장으로", ai_suggested: false },
   ],
   multi_select: false,
   level: 0,
@@ -190,6 +214,7 @@ const SESSION_BASE: SessionView = {
   context: null,
   error: null,
   private_names: [],
+  question_help: null,
 };
 
 export const SESSION_QUESTION: SessionView = SESSION_BASE;
@@ -268,6 +293,36 @@ export const RESULT: ResultView = {
     full_text: "상품 콘셉트\n가방 안의 작은 물건을 정리하는 한글 파우치.",
     content: {},
     generated_at: "2026-10-16T09:00:00Z",
+  },
+};
+
+export const SESSION_IR_QUESTION: SessionView = {
+  ...SESSION_BASE,
+  task_type: "ir_pitch",
+  next_question: IR_QUESTION,
+  flow: [ANSWERED_USER, current(IR_QUESTION), ...UPCOMING],
+  question_help: {
+    why: "투자자는 첫 30초 안에 무슨 사업인지 알아야 다음 이야기를 들어요. 이 문장이 IR 발표의 첫 슬라이드가 돼요.",
+    example: "바쁜 직장인에게 반려견 수제 간식을 매달 보내 주는 구독 서비스예요.",
+  },
+};
+
+/** 화면 속 용어를 눌렀을 때 뜨는 풀이(백엔드 glossary.yaml의 일부). */
+export const PREVIEW_GLOSSARY: GlossaryTerm[] = [
+  { term: "IR", aliases: [], meaning: "투자자에게 회사를 소개하고 투자를 부탁하는 활동이에요.", example: "다음 달 IR에서 5분 동안 회사를 소개해요." },
+  { term: "피치덱", aliases: ["피칭 자료"], meaning: "투자자 앞에서 발표할 때 쓰는 짧은 슬라이드 묶음이에요.", example: "피치덱은 보통 10장 안팎이에요." },
+  { term: "기업가치", aliases: ["밸류에이션"], meaning: "투자자가 보기에 회사 전체가 얼마짜리인지 매긴 값이에요.", example: "기업가치 30억 원에 3억 원을 투자받으면 지분 약 10%를 넘겨요." },
+];
+
+/** 용어가 들어 있는 IR 결과. */
+export const RESULT_IR: ResultView = {
+  ...RESULT,
+  result: {
+    ...RESULT.result,
+    sections: [
+      { order: 1, heading: "첫 슬라이드", kind: "diagnosis", blocks: [{ type: "text", text: "IR 첫 장에서 사업을 한 문장으로 소개한다. 피치덱은 열 장 안쪽으로 줄인다." }] },
+      { order: 2, heading: "투자 요청", kind: "suggestion", blocks: [{ type: "text", text: "기업가치는 비슷한 회사의 사례를 근거로 말한다. 피치덱 마지막 장에 투자 금액을 적는다." }] },
+    ],
   },
 };
 

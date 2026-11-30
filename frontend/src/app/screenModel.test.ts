@@ -47,7 +47,7 @@ describe("screenModel", () => {
   it("질문 주소는 걸린 질문이 있으면 질문, 없으면 답변 확인이다", () => {
     const route: Route = { name: "question", sessionId: "sess_1" };
     const session = makeSession();
-    expect(screenModel(at(route, { session }))).toEqual({ kind: "question", task, session, question: session.next_question, draft: "", draftKey: `input:answer:sess_1:${session.next_question!.question_id}` });
+    expect(screenModel(at(route, { session }))).toEqual({ kind: "question", task, session, question: session.next_question, draft: "", draftKey: `input:answer:sess_1:${session.next_question!.question_id}`, helpOpen: false });
     const done = makeSession({ next_question: null });
     expect(screenModel(at(route, { session: done }))).toEqual({ kind: "confirm", task, session: done });
   });

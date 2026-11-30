@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import type { EvidenceItem, SupplementItem } from "../api/types";
+import type { EvidenceItem, GlossaryTerm, QuestionHelpView, SupplementItem } from "../api/types";
 import { criteriaRows } from "../lib/criteria";
 import type { EditableFlowItem } from "../lib/flowView";
 import { documentContent } from "../lib/document";
@@ -18,6 +18,7 @@ import { DownloadMenu } from "./DownloadMenu";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
 import { QuestionCard } from "./QuestionCard";
+import { TermPopover, TermText } from "./TermText";
 import { ResultDocument } from "./ResultDocument";
 import { ReviseCard } from "./ReviseCard";
 import { SupplementForm } from "./SupplementForm";
@@ -49,9 +50,9 @@ describe("Composer", () => {
 });
 
 describe("QuestionCard", () => {
-  const card = (question = makeQuestion(), kicker = "핵심 질문", defaultPrivate = false) =>
+  const card = (question = makeQuestion(), kicker = "핵심 질문", defaultPrivate = false, help: QuestionHelpView | null = null, helpOpen = false) =>
     renderToString(
-      <QuestionCard question={question} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+      <QuestionCard question={question} help={help} helpOpen={helpOpen} glossary={[]} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
 
   it("요청·제목·선택지·도움 버튼을 그린다", () => {
@@ -91,7 +92,7 @@ describe("QuestionCard", () => {
 describe("입력 초안이 채워진 화면", () => {
   it("질문 카드는 받은 초안을 입력창에 채운다", () => {
     const html = renderToString(
-      <QuestionCard question={makeQuestion()} text="쓰던 답" onTextChange={noop} kicker="핵심 질문" request="수제 향초" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+      <QuestionCard question={makeQuestion()} help={null} helpOpen={false} glossary={[]} text="쓰던 답" onTextChange={noop} kicker="핵심 질문" request="수제 향초" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
     expect(html).toMatch(/<textarea[^>]*>쓰던 답<\/textarea>/);
   });
@@ -221,6 +222,7 @@ describe("ResultDocument", () => {
         supplements={[]}
         images={{}}
         trailing={[]}
+        glossary={[]}
       />,
     );
     expect(html).toContain("상품기획 초안");
@@ -229,6 +231,37 @@ describe("ResultDocument", () => {
     expect(html).toContain("진단");
     expect(html).toContain("가격 방향: 1~3만원 (확인 필요)");
     expect(html).toContain("근거 없는 숫자가 있어요.");
+  });
+});
+
+describe("용어 풀이·왜 묻나요?", () => {
+  const IR_TERM: GlossaryTerm = { term: "IR", aliases: [], meaning: "투자 설명", example: "투자자 앞 발표" };
+  const HELP: QuestionHelpView = { why: "IR에 쓰려고 물어요", example: "월 매출 300만원" };
+  const card = (help: QuestionHelpView | null, helpOpen: boolean) =>
+    renderToString(
+      <QuestionCard question={makeQuestion()} help={help} helpOpen={helpOpen} glossary={[IR_TERM]} text="" onTextChange={noop} kicker="핵심 질문" request="x" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+    );
+
+  it("help가 있으면 '왜 묻나요?' 버튼을 그리고 없으면 그리지 않는다", () => {
+    expect(card(HELP, false)).toMatch(/<button[^>]*aria-expanded="false"[^>]*>왜 묻나요\?<\/button>/);
+    expect(card(null, false)).not.toContain("왜 묻나요?");
+  });
+  it("helpOpen이면 이유·예시·모르겠어요 안내가 보인다", () => {
+    const html = card(HELP, true);
+    expect(html).toContain("에 쓰려고 물어요");
+    expect(html).toContain("예: 월 매출 300만원");
+    expect(html).toContain("잘 모르겠으면 &#x27;아직 모르겠어요&#x27;를 눌러도 돼요.");
+  });
+  it("TermText는 용어 조각을 버튼으로 그린다", () => {
+    const html = renderToString(<TermText pieces={[{ kind: "text", text: "다음 " }, { kind: "term", text: "IR", entry: IR_TERM }]} />);
+    expect(html).toContain("다음 ");
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>IR<\/button>/);
+  });
+  it("TermPopover는 용어·풀이·예시를 그린다", () => {
+    const html = renderToString(<TermPopover entry={IR_TERM} />);
+    expect(html).toContain("IR");
+    expect(html).toContain("투자 설명");
+    expect(html).toContain("예: 투자자 앞 발표");
   });
 });
 
@@ -344,7 +377,7 @@ describe("ResultDocument — 보완 정보", () => {
         { label: "판매 가격", value: "18,000원", private: true },
       ],
     };
-    const html = renderToString(<ResultDocument {...content} />);
+    const html = renderToString(<ResultDocument {...content} glossary={[]} />);
     expect(html).toContain("보완 정보 · 사용자 입력 / 확인 전");
     expect(html).toContain("<span>소재</span><span>면</span>");
     expect(html).toContain('<span>판매 가격</span><span>18,000원<span class="muted"> · AI에 보내지 않음</span></span>');
@@ -393,20 +426,20 @@ describe("ResultDocument 이미지·근거 기록", () => {
   };
 
   it("이미지 상자는 왼쪽 이미지, 오른쪽 제목(대체 글)과 설명이다", () => {
-    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, { a: "data:image/svg+xml;base64,AA" })} />);
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, { a: "data:image/svg+xml;base64,AA" })} glossary={[]} />);
     expect(html).toContain('<figure class="document-image">');
     expect(html).toContain('<div class="image-slot"><img src="data:image/svg+xml;base64,AA" alt="제작 방향 참고 이미지"/></div>');
     expect(html).toContain("<figcaption><h3>제작 방향 참고 이미지</h3><p>AI 참고 이미지</p></figcaption>");
   });
 
   it("아직 못 불러온 이미지는 자리 상자에 대체 글을 둔다", () => {
-    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} />);
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} glossary={[]} />);
     expect(html).not.toContain("<img");
     expect(html).toContain('<div class="image-slot" role="img" aria-label="제작 방향 참고 이미지"><span class="image-symbol" aria-hidden="true">▧</span>');
   });
 
   it("근거 기록은 섹션 뒤에 출처 링크(새 창)와 함께 둔다", () => {
-    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} />);
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} glossary={[]} />);
     expect(html).toContain("근거 검토 반영 · 제작 점검 항목");
     expect(html).toContain('href="https://ykkkorea.com/a" target="_blank" rel="noopener noreferrer"');
     expect(html.indexOf("방향")).toBeLessThan(html.indexOf("근거 검토 반영"));

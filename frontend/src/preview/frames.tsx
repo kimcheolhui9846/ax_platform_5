@@ -33,7 +33,11 @@ import {
   FORM,
   LADDER_QUESTION,
   OLD_VERSION,
+  PREVIEW_GLOSSARY,
   PREVIEW_IMAGES,
+  IR_QUESTION,
+  RESULT_IR,
+  SESSION_IR_QUESTION,
   PRODUCT,
   PROPOSAL_QUESTION,
   QUESTION,
@@ -58,6 +62,8 @@ import {
   TASKS,
 } from "./fixtures";
 import { DeleteConfirm, RenameForm } from "../components/WorkItemDialogs";
+import { TermPopover, TermText } from "../components/TermText";
+import { markTerms } from "../lib/terms";
 import { NOOP_HANDLERS, NOOP_INVENTORY_HANDLERS } from "./handlers";
 
 /** 미리보기는 저장소를 쓰지 않아 입력 초안 키는 자리값이다. */
@@ -70,7 +76,7 @@ export type Frame = { id: string; title: string; render: (mainId: string) => JSX
 export const FRAME_SIZES = ["desktop", "mobile"] as const;
 
 function frame(id: string, title: string, route: Route, model: ScreenModel, busy = false): Frame {
-  return { id, title, render: (mainId) => <AppView route={route} model={model} busy={busy} on={NOOP_HANDLERS} mainId={mainId} /> };
+  return { id, title, render: (mainId) => <AppView route={route} model={model} busy={busy} on={NOOP_HANDLERS} glossary={PREVIEW_GLOSSARY} mainId={mainId} /> };
 }
 
 /** 대화상자를 연 화면. 갤러리에서는 대화상자를 열 수 없어서 같은 양식을 대화상자 표면(.dialog)에 담아 겹쳐 그린다. */
@@ -81,7 +87,7 @@ function dialogFrame(id: string, title: string, route: Route, model: ScreenModel
     render: (mainId) => (
       <div className="gallery-dialog-frame">
         <div className="gallery-dialog-base">
-          <AppView route={route} model={model} busy={false} on={NOOP_HANDLERS} mainId={mainId} />
+          <AppView route={route} model={model} busy={false} on={NOOP_HANDLERS} glossary={PREVIEW_GLOSSARY} mainId={mainId} />
         </div>
         <div className="dialog gallery-dialog" role="dialog" aria-labelledby={`${mainId}-dialog`}>
           {dialog(`${mainId}-dialog`)}
@@ -89,6 +95,20 @@ function dialogFrame(id: string, title: string, route: Route, model: ScreenModel
       </div>
     ),
   };
+}
+
+/** 부품 하나만 프레임 안에 그린다(앱 화면 없이). */
+function partFrame(id: string, title: string, content: JSX.Element): Frame {
+  return { id, title, render: (mainId) => (
+      <div className="gallery-part-frame">
+        <a href={`#${mainId}`} className="skip">
+          본문으로 바로가기
+        </a>
+        <main id={mainId} tabIndex={-1}>
+          {content}
+        </main>
+      </div>
+    ) };
 }
 
 const SESSION_ID = SESSION_QUESTION.session_id;
@@ -138,8 +158,17 @@ export const FRAMES: Frame[] = [
     noticeAcknowledged: false,
   }),
   frame("mode", "02 코칭 모드 선택", mode, { kind: "mode", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true }),
-  frame("question", "질문 · 기본", question, { kind: "question", task: PRODUCT, session: SESSION_QUESTION, question: QUESTION, draft: "", draftKey: PREVIEW_KEY }),
-  frame("question-ladder", "질문 · 다른 예시", question, { kind: "question", task: PRODUCT, session: SESSION_LADDER, question: LADDER_QUESTION, draft: "", draftKey: PREVIEW_KEY }),
+  frame("question", "질문 · 기본", question, { kind: "question", task: PRODUCT, session: SESSION_QUESTION, question: QUESTION, draft: "", draftKey: PREVIEW_KEY, helpOpen: false }),
+  frame("question-help", "질문 · 왜 묻나요? 펼침", question, {
+    kind: "question",
+    task: TASKS[4],
+    session: SESSION_IR_QUESTION,
+    question: IR_QUESTION,
+    draft: "",
+    draftKey: PREVIEW_KEY,
+    helpOpen: true,
+  }),
+  frame("question-ladder", "질문 · 다른 예시", question, { kind: "question", task: PRODUCT, session: SESSION_LADDER, question: LADDER_QUESTION, draft: "", draftKey: PREVIEW_KEY, helpOpen: false }),
   frame("question-proposal", "질문 · AI 후보 제안", question, {
     kind: "question",
     task: PRODUCT,
@@ -147,6 +176,7 @@ export const FRAMES: Frame[] = [
     question: PROPOSAL_QUESTION,
     draft: "",
     draftKey: PREVIEW_KEY,
+    helpOpen: false,
   }),
   frame("question-private", "질문 · AI에 보내지 않기(체크됨)", question, {
     kind: "question",
@@ -155,6 +185,7 @@ export const FRAMES: Frame[] = [
     question: QUESTION,
     draft: "",
     draftKey: PREVIEW_KEY,
+    helpOpen: false,
   }),
   frame(
     "revise",
@@ -206,6 +237,15 @@ export const FRAMES: Frame[] = [
     images: {},
   }),
   frame("result-evidence", "결과 · 근거 반영", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT_EVIDENCE, images: {} }),
+  frame("result-terms", "결과 · 용어 표시", result, { kind: "result", task: TASKS[4], session: SESSION_DONE, result: RESULT_IR, images: {} }),
+  partFrame(
+    "term-popover",
+    "용어 풀이창",
+    <p>
+      <TermText pieces={markTerms("다음 IR 자리에서 쓸 문장이에요.", PREVIEW_GLOSSARY)} />
+      <TermPopover entry={PREVIEW_GLOSSARY[0]} />
+    </p>,
+  ),
   frame("result-image", "결과 · 이미지 블록", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT_IMAGE, images: PREVIEW_IMAGES }),
   dialogFrame(
     "result-download",

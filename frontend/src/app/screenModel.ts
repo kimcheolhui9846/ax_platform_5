@@ -29,7 +29,7 @@ export type ScreenModel =
   | { kind: "documents"; sessions: SessionSummary[] }
   | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
   | { kind: "mode"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
-  | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string }
+  | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string; helpOpen: boolean }
   | { kind: "revise"; task: TaskSummary; session: SessionView; item: EditableFlowItem; draft: string; draftKey: string }
   | { kind: "generating"; task: TaskSummary; session: SessionView }
   | { kind: "failed"; task: TaskSummary; session: SessionView }
@@ -136,7 +136,7 @@ function resolve(state: AppState): ScreenModel {
       if (route.name !== "confirm" && session.next_question !== null) {
         const question = session.next_question;
         const draftKey = answerDraftKey(session.session_id, question.question_id);
-        return { kind: "question", task, session, question, draft: state.drafts[draftKey] ?? "", draftKey };
+        return { kind: "question", task, session, question, draft: state.drafts[draftKey] ?? "", draftKey, helpOpen: false };
       }
       return { kind: "confirm", task, session };
     }

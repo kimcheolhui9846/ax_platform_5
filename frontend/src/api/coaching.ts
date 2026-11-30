@@ -6,6 +6,7 @@ import type {
   AnswerBody,
   CoachingMode,
   EvidenceItem,
+  GlossaryTerm,
   NextTaskItem,
   ResultView,
   ReviseBody,
@@ -20,6 +21,10 @@ import type {
 export type { ApiResult } from "./client";
 
 const BASE = "/api/v1/coaching";
+
+export function getGlossary(): Promise<ApiResult<GlossaryTerm[]>> {
+  return api.GET(`${BASE}/glossary`);
+}
 
 export function listTasks(): Promise<ApiResult<TaskSummary[]>> {
   return api.GET(`${BASE}/tasks`);

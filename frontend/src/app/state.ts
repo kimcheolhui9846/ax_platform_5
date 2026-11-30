@@ -1,4 +1,4 @@
-import type { EvidenceItem, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { EvidenceItem, GlossaryTerm, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
 import { carryIsFrom } from "../lib/carry";
 import type { Images } from "../lib/document";
 import { contextOf, isListRoute, sessionIdOf, taskOf, toHash } from "../lib/routes";
@@ -10,6 +10,7 @@ export type Inflight = { seq: number; load: string | null; generating: boolean }
 export type AppState = {
   route: Route;
   tasks: TaskSummary[] | null; // 아직 받지 않았으면 null
+  glossary: GlossaryTerm[]; // 용어 풀이. 화면 불러오기와 따로 받고, 못 받으면 비어 있다(표시만 빠진다)
   sessions: SessionSummary[] | null; // 내 세션 목록. 목록 화면(홈·내 작업·결과물)에 새로 들어올 때마다 다시 받는다
   form: TaskForm | null; // 지금 과제의 입력 양식(요청·모드 화면)
   session: SessionView | null;
@@ -53,6 +54,7 @@ export type Action =
   | { type: "toastClosed" }
   | { type: "exportStarted" }
   | { type: "exportFinished"; message: string }
+  | { type: "glossaryLoaded"; glossary: GlossaryTerm[] }
   | { type: "retried" };
 
 type Settled = Exclude<Extract<Action, { seq: number }>, { type: "requested" }>;
@@ -61,6 +63,7 @@ export function initialState(route: Route): AppState {
   return {
     route,
     tasks: null,
+    glossary: [],
     sessions: null,
     form: null,
     session: null,
@@ -103,6 +106,8 @@ export function reducer(state: AppState, action: Action): AppState {
     case "assetLoaded":
       // 이미지는 id로 가려서 늦게 와도 맞는 자리에 들어간다. 다른 세션으로 떠난 뒤 온 것은 버린다
       return action.assetId in state.assets ? { ...state, assets: { ...state.assets, [action.assetId]: action.url } } : state;
+    case "glossaryLoaded":
+      return { ...state, glossary: action.glossary };
     case "toastClosed":
       return { ...state, toast: null };
     case "exportStarted":

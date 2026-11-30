@@ -1,6 +1,6 @@
 import { useId } from "react";
 import type { JSX } from "react";
-import type { ResultView, SessionView, TaskSummary, VersionSummary } from "../api/types";
+import type { GlossaryTerm, ResultView, SessionView, TaskSummary, VersionSummary } from "../api/types";
 import { ContextOutdatedNote } from "../components/ContextOutdatedNote";
 import { FlowSummary } from "../components/FlowSummary";
 import { DownloadMenu } from "../components/DownloadMenu";
@@ -17,6 +17,7 @@ type MainProps = {
   session: SessionView;
   result: ResultView | null;
   images: Images;
+  glossary: GlossaryTerm[];
   busy: boolean;
   onConfirm: () => void;
   onRegenerate: () => void;
@@ -40,7 +41,7 @@ export function StaleBanner({ busy, canGenerate, onRegenerate }: BannerProps) {
 }
 
 /** 결과 문서. 아직 결과가 없으면 답변 확인으로 안내한다. */
-export function ResultMain({ task, session, result, images, busy, onConfirm, onRegenerate }: MainProps) {
+export function ResultMain({ task, session, result, images, glossary, busy, onConfirm, onRegenerate }: MainProps) {
   if (result === null) {
     return (
       <section className="card confirm stack">
@@ -52,7 +53,7 @@ export function ResultMain({ task, session, result, images, busy, onConfirm, onR
       </section>
     );
   }
-  const document = <ResultDocument {...documentContent(task, result, session.result_stale, images)} />;
+  const document = <ResultDocument {...documentContent(task, result, session.result_stale, images)} glossary={glossary} />;
   if (!session.result_stale) return document;
   return (
     <div className="stack">
