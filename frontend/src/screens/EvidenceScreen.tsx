@@ -24,7 +24,7 @@ export function EvidenceMain({ items }: { items: EvidenceItem[] }) {
           </article>
         );
       })}
-      <p className="small muted">결과에 수록하는 참고 자료예요. 제공 기관의 자료와 이 결과를 확인한 것은 아니에요.</p>
+      <p className="small muted">결과에 넣는 참고 자료예요. 제공 기관이 낸 자료일 뿐, 이 결과가 맞는지 확인해 준 것은 아니에요.</p>
     </section>
   );
 }
