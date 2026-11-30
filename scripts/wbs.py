@@ -95,7 +95,7 @@ def cmd_set(ws, args) -> None:
     for name in ("task", "detail", "owner", "start", "end", "status", "output", "memo"):
         value = getattr(args, name)
         if value is not None:
-            ws.cell(r, COLUMNS[name], value or None)
+            ws.cell(r, COLUMNS[name]).value = value or None  # ws.cell(r, c, None)은 칸을 비우지 않는다
     if args.pct is not None:
         ws.cell(r, COLUMNS["pct"], args.pct)
 

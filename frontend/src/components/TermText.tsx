@@ -1,8 +1,7 @@
 import { useId, useState } from "react";
 
 import type { GlossaryTerm } from "../api/types";
-import { openTerm } from "../lib/terms";
-import type { Piece } from "../lib/terms";
+import { openTerm, type Piece } from "../lib/terms";
 
 /** 용어 풀이창 내용. */
 export function TermPopover({ entry, id }: { entry: GlossaryTerm; id?: string }) {
@@ -13,11 +12,12 @@ export function TermPopover({ entry, id }: { entry: GlossaryTerm; id?: string })
   );
 }
 
-/** 용어 조각은 누르면 풀이창이 열리는 버튼이다. 같은 글 안에서는 풀이창 하나만 연다. 열림은 용어로 기억해, 글이 바뀌어 그 용어가 없어지면 저절로 닫힌다. */
+/** 용어 조각은 누르면 풀이창이 열리는 버튼이다. 같은 글 안에서는 풀이창 하나만 연다. 열림은 용어로 기억해, 글이 바뀌어 그 용어가 없어지면 닫고 열림도 지운다(다시 나와도 저절로 열리지 않게). */
 export function TermText({ pieces }: { pieces: Piece[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const popId = useId();
   const shown = openTerm(pieces, open);
+  if (shown !== open) setOpen(shown); // 렌더 중 상태 맞추기(React가 허용하는 형태, 한 번 더 그리고 멈춘다)
   return (
     <>
       {pieces.map((piece, i) => {
