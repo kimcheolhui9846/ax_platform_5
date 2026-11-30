@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { SessionContext, TaskForm, TaskSummary } from "../api/types";
 import { Composer } from "../components/Composer";
@@ -28,6 +28,7 @@ type Props = {
 export function RequestScreen({ task, form, draft, context, carryFailed, acknowledged, guideAutoOpen, busy, onGuideClosed, onAcknowledge, onExcludeContext, onChange, onSubmit }: Props) {
   const example = form.input_examples[0] ?? null;
   const [manual, setManual] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
   const open = guideAutoOpen || manual;
   const close = () => {
     setManual(false);
@@ -38,11 +39,11 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
       <p className="small">01 / 내 요청</p>
       <div className="row">
         <h1 className="grow">{`${task.title}에서 어떤 도움이 필요한가요?`}</h1>
-        <button type="button" className="btn textbtn" onClick={() => setManual(true)}>
+        <button ref={opener} type="button" className="btn textbtn" onClick={() => setManual(true)}>
           이게 뭐예요?
         </button>
       </div>
-      <GuideDialog title={task.title} guide={task.guide} open={open} onClose={close} />
+      <GuideDialog title={task.title} guide={task.guide} open={open} onClose={close} opener={opener} />
       <p className="muted">질문이나 아이디어를 보내 주세요. 다음 단계에서 원하는 코칭 방식을 선택해요.</p>
       {carryFailed && <CarryFailedNotice busy={busy} onContinue={onExcludeContext} />}
       {context && <ContextBox context={context} busy={busy} outdated={false} onExclude={onExcludeContext} />}

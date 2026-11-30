@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from "react";
+import type { RefObject } from "react";
 
 import type { TaskGuideView } from "../api/types";
 
@@ -31,26 +32,30 @@ export function GuideContent({ title, guide, titleId }: ContentProps) {
   );
 }
 
-type Props = { title: string; guide: TaskGuideView; open: boolean; onClose: () => void };
+type Props = {
+  title: string;
+  guide: TaskGuideView;
+  open: boolean;
+  onClose: () => void;
+  opener: RefObject<HTMLElement | null>; // 연 버튼. 닫히면 여기로 포커스를 돌려준다(자동으로 열렸을 때도 같다)
+};
 
-/** 과제 소개 창. 열림은 부모가 정하고, 닫으면(버튼·Esc) onClose를 부른 뒤 열었던 요소로 포커스를 돌려준다. */
-export function GuideDialog({ title, guide, open, onClose }: Props) {
+/** 과제 소개 창. 열림은 부모가 정하고, 닫으면(버튼·Esc) onClose를 부른 뒤 연 버튼으로 포커스를 돌려준다. 늘 그려 두고 open으로 여닫는다(닫을 때 대화상자가 사라지면 포커스를 돌려줄 수 없다). */
+export function GuideDialog({ title, guide, open, onClose, opener }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const returnTo = useRef<Element | null>(null);
 
   useEffect(() => {
     const node = dialog.current;
     if (node === null) return;
     if (open && !node.open) {
-      returnTo.current = document.activeElement;
       node.showModal();
     }
     if (!open && node.open) {
       node.close();
-      if (returnTo.current instanceof HTMLElement) returnTo.current.focus();
+      opener.current?.focus();
     }
-  }, [open]);
+  }, [open, opener]);
 
   return (
     <dialog
