@@ -19,6 +19,7 @@ from app.harness.base import BaseHarness, supplements_changed
 from app.harness.evidence import EvidenceSource
 from app.harness.finish import is_finished
 from app.harness.flow import plan_flow
+from app.harness.guide import TaskGuide
 from app.harness.policy import FieldPolicy, SupplementField, TaskPolicy
 from app.schemas.coaching import (
     ContextItem,
@@ -36,6 +37,7 @@ from app.schemas.coaching import (
     SummaryItem,
     SupplementItem,
     TaskForm,
+    TaskGuideView,
     TaskSummary,
     UnknownItem,
     VersionSummary,
@@ -43,7 +45,7 @@ from app.schemas.coaching import (
 )
 
 
-def to_task_summary(policy: TaskPolicy, evidence_sources: int) -> TaskSummary:
+def to_task_summary(policy: TaskPolicy, evidence_sources: int, guide: TaskGuide) -> TaskSummary:
     return TaskSummary(
         task_type=policy.task_type,
         title=policy.title,
@@ -51,6 +53,7 @@ def to_task_summary(policy: TaskPolicy, evidence_sources: int) -> TaskSummary:
         heading=policy.heading,
         deliverable=policy.deliverable,
         evidence_sources=evidence_sources,
+        guide=TaskGuideView(**guide.model_dump()),
     )
 
 

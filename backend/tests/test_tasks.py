@@ -32,6 +32,7 @@ def test_registry_has_all_tasks(registry):
 def test_policy_is_complete(registry, task_type):
     policy = registry.get(task_type).policy
     assert policy.task_type == task_type
+    assert registry.get(task_type).guide.summary
     assert policy.raw_input_field is not None
     assert policy.rules
     for field in policy.fields:

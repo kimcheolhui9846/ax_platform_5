@@ -44,6 +44,14 @@ class GlossaryTerm(ContractModel):
     example: str
 
 
+class TaskGuideView(ContractModel):
+    summary: str
+    when: list[str]
+    receive: list[str]
+    effort: str
+    prepare: list[str]
+
+
 class TaskSummary(ContractModel):
     task_type: str
     title: str
@@ -51,6 +59,7 @@ class TaskSummary(ContractModel):
     heading: str
     deliverable: str
     evidence_sources: int  # 결과를 검토할 근거 자료 수(0이면 검토 버튼이 없다)
+    guide: TaskGuideView  # '이게 뭐예요?' 과제 소개
 
 
 class ModeInfo(ContractModel):

@@ -1,5 +1,6 @@
 import pytest
 
+from app.harness.guide import TaskGuide
 from app.api.views import build_summary, session_error, to_result_view, to_session_summary, to_task_form, to_task_summary
 from app.core.messages import GENERATION_FAILED_MESSAGE
 from app.core.state import Assumption, InfoItem, InfoSource, SessionState, SessionStatus
@@ -50,13 +51,15 @@ def test_task_views_take_only_the_policy():
     policy = TaskPolicy(
         task_type="t", title="제목", description="설명", heading="하고 싶어요", deliverable="기획서", fields=_fields()
     )
-    assert to_task_summary(policy, 2).model_dump() == {
+    guide = TaskGuide(summary="소개", when=["언제"], receive=["결과"], effort="5분", prepare=["준비"])
+    assert to_task_summary(policy, 2, guide).model_dump() == {
         "task_type": "t",
         "title": "제목",
         "description": "설명",
         "heading": "하고 싶어요",
         "deliverable": "기획서",
         "evidence_sources": 2,
+        "guide": {"summary": "소개", "when": ["언제"], "receive": ["결과"], "effort": "5분", "prepare": ["준비"]},
     }
     form = to_task_form(policy)
     assert [m.question_cap for m in form.modes] == [3, 5, 10]

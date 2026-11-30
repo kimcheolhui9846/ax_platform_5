@@ -136,7 +136,7 @@ def _session_update(
 
 @router.get("/tasks", response_model=list[TaskSummary])
 def list_tasks(registry: Registry) -> list[TaskSummary]:
-    return [to_task_summary(h.policy, len(h.evidence)) for h in registry.all()]
+    return [to_task_summary(h.policy, len(h.evidence), h.guide) for h in registry.all()]
 
 
 @router.get("/glossary", response_model=list[GlossaryTerm])

@@ -55,6 +55,7 @@ from app.core.state import (
 )
 from app.harness.errors import GenerationFailed, HarnessError, PromptLeakError
 from app.harness.evidence import EvidenceSource, evidence_record, load_evidence
+from app.harness.guide import load_guide
 from app.harness.parallel import PartResult, check_parts, merge_parts, part_models, prompt_key
 from app.harness.policy import FieldKind, FieldPolicy, load_policy
 from app.harness.privacy import NOTICE_VERSION, mask_values, masked_state, outbound_prompt, private_names, private_values, redact
@@ -313,6 +314,7 @@ class BaseHarness:
         self.task_dir = task_dir
         self.policy = load_policy(task_dir / "policy.yaml")
         self.evidence = load_evidence(task_dir / "evidence.yaml")  # 샘플 근거 자료(없으면 빈 목록)
+        self.guide = load_guide(task_dir / "guide.yaml")  # 과제 소개(모든 과제에 있다)
         self.provider = provider
         self.images = images or MockImageProvider()  # 앱은 등록부가 넘긴다. 없으면 이 하네스만의 Mock·메모리
         self.assets = assets or InMemoryAssetStore()
