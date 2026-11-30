@@ -248,7 +248,7 @@ describe("renderScreen — 보완·문구 수정", () => {
   it("결과 오른쪽에 미확인 정보와 소개 문구 수정하기", () => {
     const session = makeSession({ has_result: true, supplements });
     const { side } = draw({ kind: "result", task, session, result: makeResult(), images: {} });
-    expect(side).toContain("미확인 정보 채우기");
+    expect(side).toContain("확인 전 정보 채우기");
     expect(side).toContain("소개 문구 수정하기");
   });
 
@@ -257,7 +257,7 @@ describe("renderScreen — 보완·문구 수정", () => {
     const result = makeResult();
     const { main, side } = draw({ kind: "edit", task, session, result, section: result.result.sections[0], images: {}, draft: "", draftKey: "input:k" });
     expect(main).toContain("문구 반영하기");
-    expect(side).toContain("미확인 정보 채우기");
+    expect(side).toContain("확인 전 정보 채우기");
   });
 });
 

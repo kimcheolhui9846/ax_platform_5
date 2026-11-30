@@ -86,7 +86,7 @@ export function ResultDocument({ title, kicker, rows, result, issues, supplement
       ))}
       {supplements.length > 0 && (
         <section className="document-section applied-info stack8">
-          <p className="label">보완 정보 · 사용자 입력 / 검증 전</p>
+          <p className="label">보완 정보 · 사용자 입력 / 확인 전</p>
           {supplements.map((row) => (
             <div key={row.label} className="summary-row">
               <span>{row.label}</span>

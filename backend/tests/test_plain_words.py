@@ -1,5 +1,6 @@
 import ast
 import re
+from pathlib import Path
 
 import pytest
 
@@ -110,3 +111,38 @@ def test_glossary_texts_use_plain_words():
     texts = [t for e in load_glossary(GLOSSARY_PATH) for t in (e.meaning, e.example)]
     found = [(t, w) for t in texts for w in find_hard_words(t, WORDS)]
     assert not found, f"쉬운 말로 바꿔 주세요: {found}"
+
+
+FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
+SKIP_DIRS = {"preview", "testing", "acceptance"}
+_COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
+_STRING = re.compile(r'"([^"\n]*)"|`([^`]*)`|[>}]([^<>{}]+)[<{]')
+
+
+def visible_strings(source: str) -> list[str]:
+    """주석을 뺀 소스의 문자열·템플릿 문자열·JSX 글(사용자에게 보일 수 있는 글)."""
+    code = _COMMENT.sub("", source)
+    return [next(g for g in m.groups() if g is not None) for m in _STRING.finditer(code)]
+
+
+def _frontend_sources():
+    for path in sorted(FRONTEND_SRC.rglob("*.ts*")):
+        rel = path.relative_to(FRONTEND_SRC)
+        if rel.parts[0] in SKIP_DIRS or ".test." in path.name or path.name == "schema.d.ts":
+            continue
+        yield rel, path.read_text(encoding="utf-8")
+
+
+def test_visible_strings_skips_comments():
+    assert visible_strings('// "생성"\nconst a = "만들기"; /* `검증` */ <p>확인</p>') == ["만들기", "확인"]
+    assert "결과 " in visible_strings("<p>결과 {n}개</p>")
+
+
+def test_frontend_texts_use_plain_words():
+    found = [
+        (str(rel), text, w, WORDS[w])
+        for rel, source in _frontend_sources()
+        for text in visible_strings(source)
+        for w in find_hard_words(text, WORDS)
+    ]
+    assert not found, "쉬운 말로 바꿔 주세요(파일, 글, 어려운 말, 쉬운 말):\n" + "\n".join(map(str, found))

@@ -174,8 +174,8 @@ export const FRAMES: Frame[] = [
     session: { ...SESSION_READY, context: CONTEXT, context_outdated: true },
   }),
   frame("confirm-private", "03 답변 의미 확인 · AI에 보내지 않음 표시", confirm, { kind: "confirm", task: PRODUCT, session: SESSION_READY_PRIVATE }),
-  frame("generating", "초안 생성 중", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY }, true),
-  frame("failed", "초안 생성 실패", failed, { kind: "failed", task: PRODUCT, session: SESSION_FAILED }),
+  frame("generating", "초안 만드는 중", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY }, true),
+  frame("failed", "초안을 만들지 못했어요", failed, { kind: "failed", task: PRODUCT, session: SESSION_FAILED }),
   frame("failed-with-result", "생성 실패 · 이전 결과 있음", failed, {
     kind: "failed",
     task: PRODUCT,
@@ -191,7 +191,7 @@ export const FRAMES: Frame[] = [
     images: {},
   }),
   frame("result-stale", "결과 · 최신 아님", result, { kind: "result", task: PRODUCT, session: SESSION_STALE, result: { ...RESULT, stale: true }, images: {} }),
-  frame("result-supplement", "결과 · 미확인 정보 입력(미반영)", result, {
+  frame("result-supplement", "결과 · 확인 전 정보 입력(미반영)", result, {
     kind: "result",
     task: PRODUCT,
     session: SESSION_SUPPLEMENT,
@@ -216,7 +216,7 @@ export const FRAMES: Frame[] = [
   ),
   dialogFrame(
     "supplement-form",
-    "미확인 정보 입력 · 비공개 체크 있음",
+    "확인 전 정보 입력 · 비공개 체크 있음",
     result,
     { kind: "result", task: PRODUCT, session: SESSION_SUPPLEMENT, result: RESULT, images: {} },
     (titleId) => <SupplementForm titleId={titleId} items={SUPPLEMENT_PRIVATE} busy={false} onSave={() => {}} onCancel={() => {}} />,

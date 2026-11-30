@@ -39,7 +39,7 @@ describe("내려받을 문서(HTML)", () => {
         { label: "판매 가격", value: "18,000원", private: true },
       ],
     });
-    expect(html).toContain("<h2>보완 정보 · 사용자 입력 / 검증 전</h2>");
+    expect(html).toContain("<h2>보완 정보 · 사용자 입력 / 확인 전</h2>");
     expect(html).toContain("<tr><th>소재</th><td>&lt;면&gt;</td></tr>");
     expect(html).toContain('<tr><th>판매 가격</th><td>18,000원 <span class="note">· AI에 보내지 않음</span></td></tr>');
   });

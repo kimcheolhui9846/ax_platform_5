@@ -11,14 +11,14 @@ describe("supplementStatus", () => {
   it("아무것도 입력하지 않았으면 입력을 안내하고, 반영할 것이 없다", () => {
     expect(supplementStatus(empty, empty, false, true)).toEqual({
       line: "입력 0/2 · 보완할 정보를 입력해 주세요",
-      missing: "미확인: 소재 · 크기",
+      missing: "확인 전: 소재 · 크기",
       canApply: false,
     });
   });
 
   it("입력이 초안에 반영되지 않았으면 반영할 수 있다", () => {
     const current = [item("material", "소재", "면"), item("size", "크기", null)];
-    expect(supplementStatus(current, empty, true, true)).toEqual({ line: "입력 1/2 · 아직 초안에 미반영", missing: "미확인: 크기", canApply: true });
+    expect(supplementStatus(current, empty, true, true)).toEqual({ line: "입력 1/2 · 아직 초안에 미반영", missing: "확인 전: 크기", canApply: true });
   });
 
   it("반영한 뒤에는 반영됨이고, 모두 채웠으면 검증 전임을 알린다", () => {
@@ -39,7 +39,7 @@ describe("appliedRows", () => {
     expect(appliedRows([item("material", "소재", null)])).toEqual([]);
     expect(appliedRows([item("material", "소재", "면"), item("size", "크기", null)])).toEqual([
       { label: "소재", value: "면", private: false },
-      { label: "크기", value: "미확인", private: false },
+      { label: "크기", value: "확인 전", private: false },
     ]);
   });
 

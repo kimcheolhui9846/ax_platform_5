@@ -57,7 +57,7 @@ export function documentHtml(content: DocumentContent & { request: string }): st
   const supplements =
     content.supplements.length === 0
       ? ""
-      : `<h2>보완 정보 · 사용자 입력 / 검증 전</h2><table>${content.supplements
+      : `<h2>보완 정보 · 사용자 입력 / 확인 전</h2><table>${content.supplements
           .map((row) => `<tr><th>${e(row.label)}</th><td>${e(row.value)}${row.private ? ` <span class="note">· ${e(PRIVATE_LABEL)}</span>` : ""}</td></tr>`)
           .join("")}</table>`;
   return [

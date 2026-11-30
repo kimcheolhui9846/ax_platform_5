@@ -253,7 +253,7 @@ describe("SupplementPanel", () => {
 
   it("입력 상태와 미확인 항목을 보이고, 반영할 것이 있을 때만 초안에 반영을 누를 수 있다", () => {
     expect(html(true)).toContain("입력 1/2 · 아직 초안에 미반영");
-    expect(html(true)).toContain("미확인: 크기");
+    expect(html(true)).toContain("확인 전: 크기");
     expect(html(true)).toContain('<button type="button" class="btn">초안에 반영</button>');
     expect(html(false)).toContain('<button type="button" class="btn" disabled="">초안에 반영</button>');
   });
@@ -293,12 +293,12 @@ describe("SupplementForm", () => {
     expect(html).not.toMatch(/<input type="checkbox"[^>]*disabled=""/);
   });
 
-  it("예시 넣기·미확인으로 버튼과 비공개 체크는 항목마다 한 줄 묶음(field-tools)에 같이 있다", () => {
+  it("예시 넣기·확인 전으로 버튼과 비공개 체크는 항목마다 한 줄 묶음(field-tools)에 같이 있다", () => {
     const tools = html.match(/<div class="field-tools">.*?<\/label><\/div>/g) ?? [];
     expect(tools).toHaveLength(2);
     for (const tool of tools) {
       expect(tool).toContain("예시 넣기");
-      expect(tool).toContain("미확인으로");
+      expect(tool).toContain("확인 전으로");
       expect(tool).toContain('class="privacy-toggle"');
     }
   });
@@ -311,16 +311,16 @@ describe("SupplementForm", () => {
     expect(hidden.match(/<input type="checkbox"[^>]*checked/g)).toHaveLength(1);
   });
 
-  it("항목마다 지금 값(미확인은 빈 칸)과 예시 넣기·미확인으로", () => {
-    expect(html).toContain('<h2 id="t">미확인 정보를 채워 주세요</h2>');
+  it("항목마다 지금 값(미확인은 빈 칸)과 예시 넣기·확인 전으로", () => {
+    expect(html).toContain('<h2 id="t">확인 전 정보를 채워 주세요</h2>');
     expect(html).toContain('value="면"');
-    expect(html).toContain('placeholder="미확인"');
-    expect(html.match(/미확인으로/g)).toHaveLength(2);
+    expect(html).toContain('placeholder="확인 전"');
+    expect(html.match(/확인 전으로/g)).toHaveLength(2);
   });
 
   it("열면 첫 입력칸에만 포커스가 간다", () => {
     expect(html.match(/autofocus/g)).toHaveLength(1);
-    expect(html.indexOf("autofocus")).toBeLessThan(html.indexOf('placeholder="미확인"', html.indexOf("autofocus") + 1));
+    expect(html.indexOf("autofocus")).toBeLessThan(html.indexOf('placeholder="확인 전"', html.indexOf("autofocus") + 1));
     expect(html).toMatch(/<input[^>]*id="t-material"[^>]*autofocus|<input[^>]*autofocus[^>]*id="t-material"/);
   });
 
@@ -329,7 +329,7 @@ describe("SupplementForm", () => {
   });
 
   it("검증 전임을 알리고 저장·취소가 있다", () => {
-    expect(html).toContain("예시값을 선택해도 사실 검증이 완료된 것은 아니에요.");
+    expect(html).toContain("예시를 골라도 사실인지 확인한 것은 아니에요.");
     expect(html).toContain("입력 내용 저장");
     expect(html).toContain('aria-label="정보 입력 닫기"');
   });
@@ -345,7 +345,7 @@ describe("ResultDocument — 보완 정보", () => {
       ],
     };
     const html = renderToString(<ResultDocument {...content} />);
-    expect(html).toContain("보완 정보 · 사용자 입력 / 검증 전");
+    expect(html).toContain("보완 정보 · 사용자 입력 / 확인 전");
     expect(html).toContain("<span>소재</span><span>면</span>");
     expect(html).toContain('<span>판매 가격</span><span>18,000원<span class="muted"> · AI에 보내지 않음</span></span>');
   });
@@ -442,7 +442,7 @@ describe("생성 중 화면", () => {
     const html = renderToString(<GeneratingMain />);
     expect(html).not.toContain("aria-busy");
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>답변을 바탕으로/);
-    expect(html).toContain("초안 생성 중");
+    expect(html).toContain("초안 만드는 중");
     expect(html).toContain("답변을 바탕으로 초안을 정리하고 있어요");
     expect(html).toContain('role="status"');
     expect(html).not.toContain("생성 취소");
@@ -461,10 +461,10 @@ describe("생성 실패 화면", () => {
 
   it("본문은 실패를 알리고 다시 시도·입력 확인을 준다", () => {
     const html = renderToString(<FailedMain {...props} />);
-    expect(html).toContain("초안 생성 실패");
+    expect(html).toContain("초안을 만들지 못했어요");
     expect(html).toContain("초안을 만들지 못했어요");
     expect(html).toContain('role="alert"');
-    expect(html).toContain("생성을 완료하지 못했어요. 입력한 내용은 유지되어 있으니 다시 시도해 주세요.");
+    expect(html).toContain("초안을 끝까지 만들지 못했어요. 입력한 내용은 그대로 있으니 다시 시도해 주세요.");
     expect(html).toContain("다시 시도하기");
     expect(html).toContain("입력 내용 확인");
     expect(html).toContain("입력 내용과 저장한 결과는 삭제되지 않았어요.");
