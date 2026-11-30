@@ -15,7 +15,13 @@ from typing import Any, ClassVar, TypeVar
 from pydantic import BaseModel
 
 from app.core.assets import AssetStore, InMemoryAssetStore
-from app.core.messages import EVIDENCE_NO_RECORD_MESSAGE, IMAGE_FAILED_MESSAGE, PROMPT_LEAK_MESSAGE, private_unknown_message
+from app.core.messages import (
+    EVIDENCE_NO_RECORD_MESSAGE,
+    IMAGE_FAILED_MESSAGE,
+    PROMPT_LEAK_MESSAGE,
+    RESULT_NOT_READY_MESSAGE,
+    private_unknown_message,
+)
 from app.core.results import (
     GenerationResult,
     ImageBlock,
@@ -671,7 +677,7 @@ class BaseHarness:
         """
         current = state.result
         if current is None:
-            raise HarnessError("아직 생성된 결과가 없습니다.")
+            raise HarnessError(RESULT_NOT_READY_MESSAGE)
         cleaned = request.strip()
         if not cleaned:
             raise HarnessError("고쳐 달라는 내용을 적어 주세요.")

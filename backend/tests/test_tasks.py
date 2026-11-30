@@ -72,6 +72,7 @@ def test_every_stage_template_renders(registry, task_type, stage, summary):
     assert "테스트 입력" in prompt.user
     assert "테스트 입력" not in prompt.system
     assert harness.policy.title in prompt.system
+    assert "## 쉽게 쓰기" in prompt.system
     for part in (prompt.system, prompt.user):
         assert "\n\n\n" not in part
         assert "— \n" not in part and not part.rstrip().endswith("—")

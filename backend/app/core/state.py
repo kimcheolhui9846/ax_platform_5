@@ -43,7 +43,7 @@ SOURCE_LABELS: dict[InfoSource, str] = {
     InfoSource.PREVIOUS_TASK: "이전 과제",
     InfoSource.AI_ASSUMPTION: "AI 가정",
     InfoSource.DEFAULT: "기본값",
-    InfoSource.USER_SUPPLEMENT: "사용자 입력 · 검증 전",
+    InfoSource.USER_SUPPLEMENT: "사용자 입력 · 확인 전",
 }
 
 
