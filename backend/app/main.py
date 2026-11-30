@@ -12,6 +12,7 @@ from app.config import provider_options, settings
 from app.core.assets import AssetStore
 from app.core.storage import build_storage
 from app.core.store import SessionStore
+from app.harness.glossary import GLOSSARY_PATH, load_glossary
 from app.harness.registry import HarnessRegistry
 from app.inventory.store import InventoryStore
 from app.inventory.supplier import SupplierProvider, get_supplier_provider
@@ -71,6 +72,7 @@ def create_app(
     app.state.store = store or storage.sessions
     app.state.assets = assets or storage.assets
     app.state.registry = HarnessRegistry(llm, image, app.state.assets)
+    app.state.glossary = load_glossary(GLOSSARY_PATH)  # 공통 용어 풀이(시작할 때 한 번 읽는다. 틀리면 시작 실패)
     app.state.llm = llm  # 재고 AI 기준 추천(app/inventory/advisor.py)이 코칭과 같은 호출 상한을 쓴다
     app.state.supplier = supplier or get_supplier_provider(settings.supplier)
     app.state.locks = SessionLocks()

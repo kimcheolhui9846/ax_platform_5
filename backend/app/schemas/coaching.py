@@ -37,6 +37,13 @@ class RequestErrorBody(ErrorBody):
     )
 
 
+class GlossaryTerm(ContractModel):
+    term: str
+    aliases: list[str]
+    meaning: str
+    example: str
+
+
 class TaskSummary(ContractModel):
     task_type: str
     title: str

@@ -31,6 +31,7 @@ def test_task_routes_are_open_without_client_id():
     anonymous = api_client(create_app(provider=MockProvider(), debug=True), client_id=None)
     assert anonymous.get(f"{BASE}/tasks").status_code == 200
     assert anonymous.get(f"{BASE}/tasks/product_planning/form").status_code == 200
+    assert anonymous.get(f"{BASE}/glossary").status_code == 200
 
 
 @pytest.mark.parametrize("client_id", [None, "bad id!!"])

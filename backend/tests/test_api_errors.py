@@ -89,6 +89,7 @@ def _statuses(spec: dict, path: str, method: str) -> set[str]:
 def test_each_route_declares_only_errors_it_can_return(client):
     spec = client.get("/openapi.json").json()
     assert _statuses(spec, "/tasks", "get") == {"200", "500"}
+    assert _statuses(spec, "/glossary", "get") == {"200", "500"}
     assert _statuses(spec, "/tasks/{task_type}/form", "get") == {"200", "404", "500"}
     assert _statuses(spec, "/sessions/{session_id}", "get") == {"200", "404", "422", "500"}
     assert _statuses(spec, "/sessions/{session_id}/result", "get") == {"200", "404", "422", "500"}
