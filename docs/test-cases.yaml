@@ -518,3 +518,71 @@ cases:
   method: 자동
   tests:
   - backend:tests/acceptance/test_tc10_task_flow.py::test_tc10_5_앞_과제에_새_버전이_생기면_뒤_과제에_안내한다
+- id: TC11-1
+  group: TC11
+  item: 설명창·쉬운 문구
+  title: 홈의 과제마다 '이게 뭐예요?' 소개가 채워져 있다
+  precondition: 과제 5개
+  steps:
+  - 과제 목록을 연다
+  expected: 과제마다 guide의 한 줄 소개·언제·받는 것·드는 노력·준비물이 비어 있지 않다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc11_explain.py::test_tc11_1_홈의_과제마다_소개가_채워져_있다
+- id: TC11-2
+  group: TC11
+  item: 설명창·쉬운 문구
+  title: IR 질문마다 '왜 묻나요?' 도움말이 붙고, 다른 예시 보기에서도 같다
+  precondition: IR 발표 세션
+  steps:
+  - 세션을 만들어 첫 질문을 읽는다
+  - 답하고 다음 질문을 읽는다
+  - '''다른 예시 보기''를 누른다'
+  expected: 질문마다 question_help가 있고 그 필드 정책의 help.why와 같다. 쉬운 질문에서도 같은 필드의 도움말이다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc11_explain.py::test_tc11_2_IR_질문마다_왜_묻는지_도움말이_붙는다
+- id: TC11-3
+  group: TC11
+  item: 설명창·쉬운 문구
+  title: 용어 풀이에 핵심 용어가 있고 표기가 겹치지 않는다
+  precondition: 사용자 헤더 없이 호출
+  steps:
+  - 용어 풀이 목록을 읽는다
+  expected: IR·피치덱·기업가치가 있고, 용어와 다른 표기가 두 항목에 겹치지 않는다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc11_explain.py::test_tc11_3_용어_풀이에_핵심_용어가_있고_표기가_겹치지_않는다
+- id: TC11-4
+  group: TC11
+  item: 설명창·쉬운 문구
+  title: AI에게 가는 모든 단계 프롬프트에 쉽게 쓰기 지침이 있다
+  precondition: DEBUG=true 서버, Mock 제공자
+  steps:
+  - IR 세션을 만든다
+  - trace를 읽는다
+  expected: 단계 프롬프트의 system마다 '## 쉽게 쓰기'가 들어 있다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc11_explain.py::test_tc11_4_생성_단계_프롬프트에_쉽게_쓰기_지침이_있다
+- id: TC11-5
+  group: TC11
+  item: 설명창·쉬운 문구
+  title: 질문 문구에 어려운 말이 없다
+  precondition: plain_words.yaml(어려운 말 → 쉬운 말)
+  steps:
+  - 모든 과제 정책의 질문 문구를 검사한다
+  expected: 어려운 말이 없다(화면 문구·메시지 전체 검사는 tests/test_plain_words.py)
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc11_explain.py::test_tc11_5_질문_문구에_어려운_말이_없다
+- id: TC11-6
+  group: TC11
+  item: 설명창·쉬운 문구
+  title: 과제 소개 창이 첫 방문에 한 번 열리고 다시 들어가면 열리지 않는다(실제 브라우저)
+  precondition: 브라우저 저장소가 비어 있음
+  steps:
+  - 홈에서 과제를 눌러 요청 화면으로 간다
+  - 소개 창을 닫고 홈으로 돌아가 같은 과제를 다시 연다
+  expected: 처음에는 소개 창이 자동으로 열리고, 다시 들어가면 열리지 않는다. '이게 뭐예요?'로는 언제든 연다
+  method: 수동
