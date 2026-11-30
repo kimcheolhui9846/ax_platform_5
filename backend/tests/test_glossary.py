@@ -38,3 +38,15 @@ def test_find_hard_words_in_list_order():
     words = {"생성": "만들기", "검증": "확인"}
     assert find_hard_words("검증하고 생성해요", words) == ["생성", "검증"]
     assert find_hard_words("만들어요", words) == []
+
+
+def test_glossary_rejects_empty_alias(tmp_path):
+    path = _write(tmp_path, 'terms:\n  - {term: A, aliases: [""], meaning: 뜻, example: 예}\n')
+    with pytest.raises(ValidationError):
+        load_glossary(path)
+
+
+def test_glossary_rejects_empty_term(tmp_path):
+    path = _write(tmp_path, 'terms:\n  - {term: "", meaning: 뜻, example: 예}\n')
+    with pytest.raises(ValidationError):
+        load_glossary(path)

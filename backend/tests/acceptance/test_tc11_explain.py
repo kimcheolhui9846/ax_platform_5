@@ -3,7 +3,7 @@ from app.harness.plain_words import PLAIN_WORDS_PATH, find_hard_words, load_plai
 from app.harness.registry import TASK_TYPES, HarnessRegistry
 from app.main import create_app
 from app.providers.mock import MockProvider
-from tests.acceptance.flow import BASE, answer, start
+from tests.acceptance.flow import BASE, answer, generate, start
 from tests.conftest import api_client
 
 
@@ -51,10 +51,25 @@ def test_tc11_3_용어_풀이에_핵심_용어가_있고_표기가_겹치지_않
 
 def test_tc11_4_생성_단계_프롬프트에_쉽게_쓰기_지침이_있다():
     client = _client(provider=MockProvider(), debug=True)
-    sid = start(client, "ir_pitch")["session_id"]
+    view = start(client, "ir_pitch")
+    sid = view["session_id"]
+    # '다른 예시 보기'를 사다리 바닥(AI 후보 제안)까지 누른다. 쉬운 질문·후보 제안 단계가 AI를 부른다
+    for _ in range(8):
+        if view["next_question"]["level"] >= 4:
+            break
+        response = client.post(
+            f"{BASE}/sessions/{sid}/answers",
+            json={"question_id": view["next_question"]["question_id"], "answer_type": "easier"},
+        )
+        assert response.status_code == 200, response.text
+        view = response.json()
+    assert view["next_question"]["level"] >= 4
+    generate(client, sid)
     trace = client.get(f"{BASE}/sessions/{sid}/trace").json()
+    stages = {t["stage"] for t in trace if t.get("input")}
+    assert {"easier_question", "propose_value", "generate"} <= stages
     systems = [t["input"]["system"] for t in trace if t.get("input")]
-    assert systems and all("## 쉽게 쓰기" in s for s in systems)
+    assert all("## 쉽게 쓰기" in s for s in systems)
 
 
 def test_tc11_5_질문_문구에_어려운_말이_없다():

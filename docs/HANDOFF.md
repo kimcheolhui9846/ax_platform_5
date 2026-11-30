@@ -2,9 +2,9 @@
 
 세션이 바뀌어도 이 문서만 읽고 이어서 일할 수 있게 둔다. **PR을 머지할 때마다 같은 PR에서 "지금 상태"와 "다음 할 일"을 고친다**(WBS와 같이).
 
-- 기준일: 2026-11-30
+- 기준일: 2026-12-01
 - main: `3dfda79` (PR #46까지 머지, 2026-11-28). 사용성 피드백 묶음 B는 브랜치 `task/47-explain-plain-words`에 있고 아직 머지 전이다(PR #47)
-- 테스트: 백엔드 1274 passed, 프론트 794 passed, 빌드 OK
+- 테스트: 백엔드 1276 passed, 프론트 813 passed, 빌드 OK
 - 배포(개인 계정, 무료): 앱 https://ax-platform-5.vercel.app · 미리보기 https://ax-platform-5.vercel.app/preview · API https://ax-coaching-api.onrender.com (문서 `/docs`)
 
 새 세션에서는 "docs/HANDOFF.md 읽고 이어서 해"라고 하면 된다. 프로젝트 규칙은 `CLAUDE.md`, 팀 공유용 작업 현황은 `docs/WBS.xlsx`다.

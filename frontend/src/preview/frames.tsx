@@ -140,7 +140,6 @@ function inventoryStateFrame(id: string, title: string, tab: InventoryTab, state
 
 /** 갤러리에 그릴 화면 상태. 묶음이 늘 때마다 여기에 상태를 더한다. */
 export const FRAMES: Frame[] = [
-  frame("guide-home", "과제 소개 · 홈(창 닫힘)", HOME, { kind: "home", tasks: TASKS, sessions: [] }),
   frame("home", "홈 · 이어하기", HOME, { kind: "home", tasks: TASKS, sessions: SESSIONS }),
   dialogFrame("guide-dialog", "과제 소개 창 · IR", HOME, { kind: "home", tasks: TASKS, sessions: [] }, (titleId) => (
     <GuideContent title={TASKS[4].title} guide={TASKS[4].guide} titleId={titleId} />
@@ -213,7 +212,7 @@ export const FRAMES: Frame[] = [
   frame("confirm-private", "03 답변 의미 확인 · AI에 보내지 않음 표시", confirm, { kind: "confirm", task: PRODUCT, session: SESSION_READY_PRIVATE }),
   frame("generating", "초안 만드는 중", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY }, true),
   frame("failed", "초안을 만들지 못했어요", failed, { kind: "failed", task: PRODUCT, session: SESSION_FAILED }),
-  frame("failed-with-result", "생성 실패 · 이전 결과 있음", failed, {
+  frame("failed-with-result", "초안 만들기 실패 · 이전 결과 있음", failed, {
     kind: "failed",
     task: PRODUCT,
     session: { ...SESSION_FAILED, has_result: true },

@@ -232,13 +232,6 @@ describe("reducer", () => {
     expect(initialState(HOME).guideSeen).toEqual({});
   });
 
-  it("guideSeenLoaded는 본 기록을 넣고 guideClosed는 본 것으로 바꾼다", () => {
-    const loaded = reducer(initialState(HOME), { type: "guideSeenLoaded", task: "ir_pitch", seen: false });
-    expect(loaded.guideSeen).toEqual({ ir_pitch: false });
-    expect(reducer(loaded, { type: "guideClosed", task: "ir_pitch" }).guideSeen).toEqual({ ir_pitch: true });
-    expect(initialState(HOME).guideSeen).toEqual({});
-  });
-
   it("noticeChanged는 그 과제의 고지 확인만 바꾼다", () => {
     const on = reducer(initialState(HOME), { type: "noticeChanged", task: "branding", acknowledged: true });
     expect(on.notices).toEqual({ branding: true });

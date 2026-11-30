@@ -43,7 +43,6 @@
 
 /* 용어 풀이·'왜 묻나요?' */
 .term { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: var(--space-1); }
-.term-wrap { position: relative; }
 .term-pop {
   display: block; max-width: 100%; margin: var(--space-2) 0; padding: var(--space-3);
   background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-sm);

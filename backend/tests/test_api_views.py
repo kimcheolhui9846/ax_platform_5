@@ -1,9 +1,9 @@
 import pytest
 
-from app.harness.guide import TaskGuide
 from app.api.views import build_summary, question_help, session_error, to_result_view, to_session_summary, to_task_form, to_task_summary
 from app.core.messages import GENERATION_FAILED_MESSAGE
 from app.core.state import Assumption, InfoItem, InfoSource, SessionState, SessionStatus
+from app.harness.guide import TaskGuide
 from app.harness.policy import FieldKind, FieldPolicy, TaskPolicy
 from app.harness.registry import HarnessRegistry
 from app.providers.mock import MockProvider

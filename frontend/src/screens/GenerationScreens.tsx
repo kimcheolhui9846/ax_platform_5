@@ -47,7 +47,7 @@ type FailedProps = {
 export function FailedMain({ hasResult, busy, canGenerate, onRetry, onConfirm, onShowResult }: FailedProps) {
   return (
     <section className="card generation-card stack">
-      <p className="small">초안을 만들지 못했어요</p>
+      <p className="small">초안 만들기</p>
       <h1>초안을 만들지 못했어요</h1>
       <p className="muted" role="alert">
         초안을 끝까지 만들지 못했어요. 입력한 내용은 그대로 있으니 다시 시도해 주세요.

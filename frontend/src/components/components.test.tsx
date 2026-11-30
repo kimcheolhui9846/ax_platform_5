@@ -267,6 +267,48 @@ describe("용어 풀이·왜 묻나요?", () => {
   });
 });
 
+describe("용어 표시 범위", () => {
+  const IR_TERM: GlossaryTerm = { term: "IR", aliases: [], meaning: "투자 설명", example: "투자자 앞 발표" };
+  const countTerms = (html: string) => (html.match(/class="term"/g) ?? []).length;
+
+  it("ResultDocument는 섹션마다 같은 용어를 처음 한 번만 표시하고 이미지 설명에는 표시하지 않는다", () => {
+    const result = makeResult();
+    const section = (order: number, extra: { type: "image"; asset_id: string; alt: string; caption: string; origin: "ai_generated" }[]) => ({
+      order,
+      heading: `섹션 ${order}`,
+      kind: "suggestion" as const,
+      blocks: [
+        { type: "text" as const, text: "IR 자료를 준비해요" },
+        { type: "text" as const, text: "IR 순서를 정해요" },
+        ...extra,
+      ],
+    });
+    const image = { type: "image" as const, asset_id: "a", alt: "IR 참고 이미지", caption: "IR 설명", origin: "ai_generated" as const };
+    const shown = { ...result, result: { ...result.result, evidence: [], sections: [section(1, [image]), section(2, [])] } };
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, { a: "data:image/svg+xml;base64,AA" })} glossary={[IR_TERM]} />);
+    expect(countTerms(html)).toBe(2); // 섹션마다 한 번
+    const figure = html.slice(html.indexOf("<figure"), html.indexOf("</figure>"));
+    expect(figure).toContain("IR 참고 이미지");
+    expect(countTerms(figure)).toBe(0);
+  });
+
+  it("QuestionCard는 질문 글에서 표시한 용어를 '왜 묻나요?' 도움말에서 다시 표시하지 않는다", () => {
+    const html = renderToString(
+      <QuestionCard question={makeQuestion({ text: "IR 자료가 있나요?" })} help={{ why: "IR에 쓰려고 물어요", example: "예" }} helpOpen glossary={[IR_TERM]} text="" onTextChange={noop} kicker="핵심 질문" request="x" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+    );
+    expect(countTerms(html)).toBe(1);
+    expect(html.indexOf('class="term"')).toBeLessThan(html.indexOf("왜 묻나요?"));
+    expect(html).toContain('<h1 aria-label="IR 자료가 있나요?">'); // 풀이 버튼이 제목 이름에 섞이지 않는다
+  });
+
+  it("질문 글에 용어가 없으면 도움말에서 처음 한 번 표시한다", () => {
+    const html = renderToString(
+      <QuestionCard question={makeQuestion({ text: "자료가 있나요?" })} help={{ why: "IR에 쓰려고 물어요", example: "예" }} helpOpen glossary={[IR_TERM]} text="" onTextChange={noop} kicker="핵심 질문" request="x" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+    );
+    expect(countTerms(html)).toBe(1);
+  });
+});
+
 describe("Toast", () => {
   it("알림이 없으면 숨기되 읽기 영역은 남긴다", () => {
     expect(renderToString(<Toast message={null} />)).toContain('hidden=""');
@@ -363,7 +405,7 @@ describe("SupplementForm", () => {
     expect(html.match(/<button type="button" class="btn compact" disabled="">예시 넣기<\/button>/g)).toHaveLength(1);
   });
 
-  it("검증 전임을 알리고 저장·취소가 있다", () => {
+  it("확인 전임을 알리고 저장·취소가 있다", () => {
     expect(html).toContain("예시를 골라도 사실인지 확인한 것은 아니에요.");
     expect(html).toContain("입력 내용 저장");
     expect(html).toContain('aria-label="정보 입력 닫기"');
@@ -371,7 +413,7 @@ describe("SupplementForm", () => {
 });
 
 describe("ResultDocument — 보완 정보", () => {
-  it("반영한 보완 정보는 검증 전으로 따로 보인다", () => {
+  it("반영한 보완 정보는 확인 전으로 따로 보인다", () => {
     const content = {
       ...documentContent(makeTask(), makeResult(), false, {}),
       supplements: [

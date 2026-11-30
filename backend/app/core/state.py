@@ -231,7 +231,7 @@ class SessionState(BaseModel):
     facts: dict[str, InfoItem] = Field(default_factory=dict)
     assumptions: dict[str, Assumption] = Field(default_factory=dict)
     unknowns: list[str] = Field(default_factory=list)
-    supplements: dict[str, InfoItem] = Field(default_factory=dict)  # 미확인 정보 보완(사용자 입력·검증 전). 질문 흐름과 준비도에는 들지 않는다
+    supplements: dict[str, InfoItem] = Field(default_factory=dict)  # 미확인 정보 보완(사용자 입력·확인 전). 질문 흐름과 준비도에는 들지 않는다
     context: CarriedContext | None = None  # 이전 과제에서 가져온 기준(없으면 None)
     notice_version: str = ""  # 동의한 외부 전송 안내의 버전
     notice_acknowledged_at: datetime | None = None

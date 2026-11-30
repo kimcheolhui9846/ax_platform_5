@@ -39,7 +39,7 @@ select {
   color: var(--color-ink);
 }
 select:disabled { background: var(--color-soft); color: var(--color-muted); }
-.btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+.btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .term:focus-visible {
   outline: var(--focus-ring) solid var(--color-accent); outline-offset: 3px;
 }
 

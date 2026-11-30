@@ -560,8 +560,10 @@ cases:
   precondition: DEBUG=true 서버, Mock 제공자
   steps:
   - IR 세션을 만든다
+  - "'다른 예시 보기'를 AI 후보 제안 단계까지 누른다"
+  - 초안을 만든다
   - trace를 읽는다
-  expected: 단계 프롬프트의 system마다 '## 쉽게 쓰기'가 들어 있다
+  expected: trace에 easier_question·propose_value·generate 단계가 있고, 단계 프롬프트의 system마다 '## 쉽게 쓰기'가 들어 있다
   method: 자동
   tests:
   - backend:tests/acceptance/test_tc11_explain.py::test_tc11_4_생성_단계_프롬프트에_쉽게_쓰기_지침이_있다

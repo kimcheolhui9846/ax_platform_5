@@ -21,7 +21,7 @@ describe("supplementStatus", () => {
     expect(supplementStatus(current, empty, true, true)).toEqual({ line: "입력 1/2 · 아직 초안에 미반영", missing: "확인 전: 크기", canApply: true });
   });
 
-  it("반영한 뒤에는 반영됨이고, 모두 채웠으면 검증 전임을 알린다", () => {
+  it("반영한 뒤에는 반영됨이고, 모두 채웠으면 확인 전임을 알린다", () => {
     const filled = [item("material", "소재", "면"), item("size", "크기", "20cm")];
     expect(supplementStatus(filled, filled, false, true)).toEqual({ line: "입력 2/2 · 초안에 반영됨", missing: ALL_FILLED_NOTE, canApply: false });
   });

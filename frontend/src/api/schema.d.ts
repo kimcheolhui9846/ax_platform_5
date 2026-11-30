@@ -309,7 +309,7 @@ export interface paths {
         get?: never;
         /**
          * Save Supplements
-         * @description 미확인 정보를 저장한다(사용자 입력·검증 전). 초안에 반영은 다시 생성(generate)이다.
+         * @description 미확인 정보를 저장한다(사용자 입력·확인 전). 초안에 반영은 다시 생성(generate)이다.
          */
         put: operations["save_supplements_api_v1_coaching_sessions__session_id__supplements_put"];
         post?: never;

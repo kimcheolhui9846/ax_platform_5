@@ -4,6 +4,7 @@
 모르는 키는 읽을 때 거부한다. 같은 표기(용어·다른 표기)가 두 항목에 있으면 거부한다.
 """
 from pathlib import Path
+from typing import Annotated
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -15,7 +16,7 @@ class GlossaryEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     term: str = Field(min_length=1)
-    aliases: list[str] = Field(default_factory=list)  # 같은 뜻의 다른 표기(예: 밸류에이션)
+    aliases: list[Annotated[str, Field(min_length=1)]] = Field(default_factory=list)  # 같은 뜻의 다른 표기(예: 밸류에이션)
     meaning: str = Field(min_length=1)  # 쉬운 풀이 한두 문장
     example: str = Field(min_length=1)
 

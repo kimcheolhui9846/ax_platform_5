@@ -38,7 +38,7 @@ export function QuestionCard({ question, help, helpOpen, glossary, text, onTextC
         <p>{request}</p>
       </div>
       <p className="small">{`◈ AI 코치 · ${kicker}`}</p>
-      <h1>
+      <h1 aria-label={question.text}>
         <TermText pieces={textPieces} />
       </h1>
       <p className="muted">{questionHint(question)}</p>

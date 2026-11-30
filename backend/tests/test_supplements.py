@@ -1,4 +1,4 @@
-"""미확인 정보 보완: 사용자 입력(검증 전)으로 두었다가 다음 생성에 반영한다(supplement 버전)."""
+"""미확인 정보 보완: 사용자 입력(확인 전)으로 두었다가 다음 생성에 반영한다(supplement 버전)."""
 import pytest
 
 from app.core.results import VersionReason
@@ -78,7 +78,7 @@ def test_supplements_reach_the_generate_prompt(harness):
     harness.generate(state)
 
     prompt = next(t for t in reversed(state.trace) if t.stage == "generate").input["user"]
-    assert "## 보완 정보 (사용자 입력 · 검증 전)" in prompt
+    assert "## 보완 정보 (사용자 입력 · 확인 전)" in prompt
     assert "- material (소재): <user_input>면 100%</user_input>" in prompt
 
 

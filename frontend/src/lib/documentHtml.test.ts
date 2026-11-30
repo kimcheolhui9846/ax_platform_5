@@ -29,7 +29,7 @@ describe("내려받을 문서(HTML)", () => {
     expect(documentHtml({ ...documentContent(makeTask(), makeResult(), false, {}), request: "x" })).not.toContain("AI에 보내지 않음");
   });
 
-  it("보완 정보는 사용자 입력 · 검증 전으로 싣고, 없으면 칸을 두지 않는다", () => {
+  it("보완 정보는 사용자 입력 · 확인 전으로 싣고, 없으면 칸을 두지 않는다", () => {
     const base = { ...documentContent(makeTask(), makeResult(), false, {}), request: "향초" };
     expect(documentHtml(base)).not.toContain("보완 정보");
     const html = documentHtml({

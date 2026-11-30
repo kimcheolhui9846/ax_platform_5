@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { GlossaryTerm } from "../api/types";
-import { markSection, markTerms } from "./terms";
+import { markSection, markTerms, openTerm } from "./terms";
 
 const IR: GlossaryTerm = { term: "IR", aliases: [], meaning: "투자 설명", example: "예" };
 const VALUE: GlossaryTerm = { term: "기업가치", aliases: ["밸류에이션"], meaning: "회사 값", example: "예" };
@@ -42,5 +42,27 @@ describe("markSection", () => {
     const [first, second] = markSection(["IR 첫 글", "IR 둘째 글"], G);
     expect(first.some((p) => p.kind === "term")).toBe(true);
     expect(second.some((p) => p.kind === "term")).toBe(false);
+  });
+});
+
+describe("빈 표기", () => {
+  it("빈 다른 표기는 건너뛰어 글을 쪼개지 않는다", () => {
+    const entry: GlossaryTerm = { term: "IR", aliases: [""], meaning: "투자 설명", example: "예" };
+    expect(markTerms("다음 IR", [entry])).toEqual([
+      { kind: "text", text: "다음 " },
+      { kind: "term", text: "IR", entry },
+    ]);
+    expect(markTerms("글", [entry])).toEqual([{ kind: "text", text: "글" }]);
+  });
+});
+
+describe("openTerm", () => {
+  const pieces = markTerms("다음 IR", G);
+  it("열어 둔 용어가 글에 있으면 그대로", () => {
+    expect(openTerm(pieces, "IR")).toBe("IR");
+  });
+  it("글이 바뀌어 용어가 없어지면 닫힌 것", () => {
+    expect(openTerm(markTerms("다른 글", G), "IR")).toBeNull();
+    expect(openTerm(pieces, null)).toBeNull();
   });
 });

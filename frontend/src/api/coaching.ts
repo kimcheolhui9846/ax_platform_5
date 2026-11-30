@@ -108,7 +108,7 @@ export function continueSession(sessionId: string): Promise<ApiResult<SessionVie
   });
 }
 
-/** 미확인 정보를 저장한다(사용자 입력·검증 전). null이면 그 항목을 지운다. */
+/** 미확인 정보를 저장한다(사용자 입력·확인 전). null이면 그 항목을 지운다. */
 export function saveSupplements(
   sessionId: string,
   values: Record<string, string | null>,

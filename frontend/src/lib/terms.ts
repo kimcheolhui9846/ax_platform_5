@@ -7,7 +7,7 @@ const WORD_CHAR = /[A-Za-z0-9]/;
 
 function spellings(glossary: GlossaryTerm[]): { spelling: string; entry: GlossaryTerm }[] {
   return glossary
-    .flatMap((entry) => [entry.term, ...entry.aliases].map((spelling) => ({ spelling, entry })))
+    .flatMap((entry) => [entry.term, ...entry.aliases].filter((spelling) => spelling !== "").map((spelling) => ({ spelling, entry })))
     .sort((a, b) => b.spelling.length - a.spelling.length); // 긴 표기가 먼저(시장 규모 > 시장)
 }
 
@@ -50,4 +50,9 @@ export function markSection(texts: string[], glossary: GlossaryTerm[]): Piece[][
     for (const p of pieces) if (p.kind === "term") seen.add(p.entry.term);
     return pieces;
   });
+}
+
+/** [순수] 열어 둔 용어가 지금 글 조각에 있을 때만 그 용어를 돌려준다(글이 바뀌어 없어졌으면 닫힌 것). */
+export function openTerm(pieces: Piece[], open: string | null): string | null {
+  return open !== null && pieces.some((p) => p.kind === "term" && p.entry.term === open) ? open : null;
 }

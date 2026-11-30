@@ -114,9 +114,9 @@ def test_glossary_texts_use_plain_words():
 
 
 FRONTEND_SRC = Path(__file__).resolve().parents[2] / "frontend" / "src"
-SKIP_DIRS = {"preview", "testing", "acceptance"}
+SKIP_DIRS = {"preview", "testing", "acceptance"}  # src 바로 아래 첫 폴더 이름만 본다(더 깊은 같은 이름 폴더는 건너뛰지 않는다)
 _COMMENT = re.compile(r"/\*.*?\*/|//[^\n]*", re.S)
-_STRING = re.compile(r'"([^"\n]*)"|`([^`]*)`|[>}]([^<>{}]+)[<{]')
+_STRING = re.compile(r"\"([^\"\n]*)\"|'([^'\n]*)'|`([^`]*)`|[>}]([^<>{}]+)[<{]")
 
 
 def visible_strings(source: str) -> list[str]:
@@ -134,7 +134,7 @@ def _frontend_sources():
 
 
 def test_visible_strings_skips_comments():
-    assert visible_strings('// "생성"\nconst a = "만들기"; /* `검증` */ <p>확인</p>') == ["만들기", "확인"]
+    assert visible_strings('// "생성"\nconst a = "만들기"; const b = \'고르기\'; /* `검증` */ <p>확인</p>') == ["만들기", "고르기", "확인"]
     assert "결과 " in visible_strings("<p>결과 {n}개</p>")
 
 

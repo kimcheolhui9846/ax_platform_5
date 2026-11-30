@@ -336,7 +336,7 @@ def deepen_session(session_id: str, registry: Registry, store: Store, locks: Loc
 def save_supplements(
     session_id: str, body: SupplementsRequest, registry: Registry, store: Store, locks: Locks, owner: Owner
 ) -> SessionView:
-    """미확인 정보를 저장한다(사용자 입력·검증 전). 초안에 반영은 다시 생성(generate)이다."""
+    """미확인 정보를 저장한다(사용자 입력·확인 전). 초안에 반영은 다시 생성(generate)이다."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.set_supplements(state, body.values, private=body.private)
     return _view(store, state, harness)

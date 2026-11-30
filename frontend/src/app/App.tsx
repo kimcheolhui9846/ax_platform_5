@@ -14,6 +14,7 @@ import { TOAST_MS } from "../lib/toast";
 import { makeHandlers } from "./handlers";
 import { needsLoad } from "./load";
 import { assetWork, assetsToLoad } from "./assets";
+import { glossaryShouldLoad } from "./glossary";
 import { createRunner, loadAsset, startLoad } from "./requests";
 import { inputDraftKey, screenModel } from "./screenModel";
 import { initialState, isBusy, reducer } from "./state";
@@ -56,7 +57,7 @@ export default function App() {
   const [glossaryDone, setGlossaryDone] = useState(false); // 성공했다(빈 목록이어도 다시 부르지 않는다)
   const tasksArrived = state.tasks !== null;
   useEffect(() => {
-    if (glossaryDone || glossaryPending.current || glossaryFailures >= (tasksArrived ? 2 : 1)) return;
+    if (!glossaryShouldLoad({ done: glossaryDone, pending: glossaryPending.current, failures: glossaryFailures, tasksArrived })) return;
     glossaryPending.current = true;
     void getGlossary()
       .then(toOutcome)
