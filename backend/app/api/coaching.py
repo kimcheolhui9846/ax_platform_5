@@ -1,11 +1,13 @@
 """코칭 API. 설계서 10.1 엔드포인트 + 이전 답변 수정 + 세션 조회 + 디버그 trace."""
+import logging
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from app.api.deps import Assets, Glossary, Locks, Owner, Registry, Store, require_debug
+from app.api.deps import LLM, Assets, Glossary, Locks, Owner, Registry, Store, Timings, require_debug
 from app.api.locks import SessionLocks
 from app.api.responses import error_responses
 from app.api.views import (
@@ -31,8 +33,10 @@ from app.core.messages import (
 from app.core.results import utcnow
 from app.core.state import Answer, CarriedContext, SessionState, TraceEntry, session_asset_ids
 from app.core.store import SessionStore
+from app.core.timings import RECENT_LIMIT, Timing, TimingKind, TimingStore
 from app.harness.base import BaseHarness, find_version
 from app.harness.carry import build_context
+from app.harness.estimate import default_seconds, estimate_seconds
 from app.harness.errors import GenerationFailed, HarnessError, UnknownTaskError
 from app.harness.finish import context_outdated, started_from
 from app.harness.policy import TaskPolicy
@@ -41,6 +45,7 @@ from app.schemas.coaching import (
     AnswerRequest,
     CreateSessionRequest,
     EditSectionRequest,
+    Estimates,
     EvidenceItem,
     GlossaryTerm,
     NextTaskItem,
@@ -59,6 +64,7 @@ from app.schemas.coaching import (
 
 # 오류 본문은 app/api/errors.py가 모두 ErrorBody 모양으로 만든다. 경로마다 낼 수 있는 오류만 선언하고
 # 500은 어디서나 날 수 있어 라우터 공통으로 둔다.
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/coaching", tags=["coaching"], responses=error_responses(500))
 
 
@@ -110,6 +116,21 @@ def _view(store: SessionStore, state: SessionState, harness: BaseHarness) -> Ses
     return to_session_view(state, harness, _context_outdated(store, state))
 
 
+def _elapsed_ms(started: float) -> int:
+    return round((time.monotonic() - started) * 1000)
+
+
+def _record(timings: TimingStore, kind: TimingKind, state: SessionState, harness: BaseHarness, elapsed_ms: int) -> None:
+    """성공한 요청의 걸린 시간을 남긴다. 기록이 실패해도 요청은 성공으로 끝난다(로그만)."""
+    try:
+        model = next((t.model for t in reversed(state.trace) if t.stage == kind), None)
+        timings.add(
+            Timing(kind=kind, task_type=state.task_type, provider=harness.provider.name, model=model, duration_ms=elapsed_ms)
+        )
+    except Exception:
+        logger.exception("걸린 시간 기록에 실패했습니다")
+
+
 @contextmanager
 def _session_update(
     locks: SessionLocks, registry: Registry, store: SessionStore, session_id: str, owner: str
@@ -143,6 +164,17 @@ def list_tasks(registry: Registry) -> list[TaskSummary]:
 def list_glossary(glossary: Glossary) -> list[GlossaryTerm]:
     """용어 풀이. 화면이 글 속 용어를 찾아 풀이창을 띄운다(순서는 glossary.yaml 그대로)."""
     return [GlossaryTerm(term=e.term, aliases=e.aliases, meaning=e.meaning, example=e.example) for e in glossary]
+
+
+@router.get("/estimates", response_model=Estimates, responses=error_responses(404, 422))
+def get_estimates(task: str, registry: Registry, timings: Timings, llm: LLM) -> Estimates:
+    """초안 만들기·고쳐 쓰기의 예상 걸리는 시간(초). 개인 정보가 없어 사용자 헤더 없이 읽힌다."""
+    _harness(registry, task)
+
+    def seconds(kind: TimingKind) -> int:
+        return estimate_seconds(timings.recent(kind, task, llm.name, RECENT_LIMIT), default_seconds(kind, llm.name))
+
+    return Estimates(generate=seconds("generate"), refine=seconds("refine"))
 
 
 @router.get("/tasks/{task_type}/form", response_model=TaskForm, responses=error_responses(404))
@@ -304,9 +336,17 @@ def revise_answer(
 @router.post(
     "/sessions/{session_id}/generate", response_model=ResultView, responses=error_responses(404, 422, 502, 503)
 )
-def generate(session_id: str, registry: Registry, store: Store, locks: Locks, owner: Owner) -> ResultView:
+def generate(
+    session_id: str, registry: Registry, store: Store, locks: Locks, timings: Timings, owner: Owner
+) -> ResultView:
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
+        versions_before = len(state.versions)
+        started = time.monotonic()  # 잠금 안에서 잰다(기다린 시간 제외)
         harness.generate(state)
+        elapsed = _elapsed_ms(started)
+        succeeded = len(state.versions) > versions_before
+    if succeeded:
+        _record(timings, "generate", state, harness, elapsed)
     return to_result_view(state, harness.policy.fields, harness.policy.supplement_fields)
 
 
@@ -424,14 +464,21 @@ def save_version(
     "/sessions/{session_id}/refine", response_model=ResultView, responses=error_responses(404, 422, 502, 503)
 )
 def refine_result(
-    session_id: str, body: RefineRequest, registry: Registry, store: Store, locks: Locks, owner: Owner
+    session_id: str, body: RefineRequest, registry: Registry, store: Store, locks: Locks, timings: Timings, owner: Owner
 ) -> ResultView:
     """고쳐 달라고 말하기. 요청 글로 결과를 다시 쓴 새 버전(refine)."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         if state.result is None:
             raise HTTPException(status_code=404, detail=RESULT_NOT_READY_MESSAGE)
-        if not harness.refine(state, body.request, body.section_order):
+        versions_before = len(state.versions)
+        started = time.monotonic()
+        refined = harness.refine(state, body.request, body.section_order)
+        elapsed = _elapsed_ms(started)
+        if not refined:
             raise HTTPException(status_code=404, detail=SECTION_NOT_FOUND_MESSAGE)
+        succeeded = len(state.versions) > versions_before
+    if succeeded:
+        _record(timings, "refine", state, harness, elapsed)
     return to_result_view(state, harness.policy.fields, harness.policy.supplement_fields)
 
 

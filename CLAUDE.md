@@ -25,7 +25,7 @@ Windows에서 응용 프로그램 제어 정책이 `uvicorn.exe` 직접 실행�
 
 설정은 `backend/.env`(실행 위치와 상관없이 이 파일)나 환경 변수에서 읽는다. `DEBUG` 기본값은 `false`이고, `.env.example`을 복사하면 로컬 개발용으로 `DEBUG=true`가 된다.
 
-저장소는 `STORE`로 고른다. `memory`(기본, 테스트)는 재시작하면 사라지고, `sqlite`(`.env.example`의 로컬 개발값)는 `DATABASE_PATH`(기본 `backend/data/sessions.db`, git에서 제외) 파일에 남는다. `postgres`(배포: Neon)는 `DATABASE_URL`(비밀 값, 없으면 시작 실패)로 연결하고 세션·결과 이미지가 같은 DB에 남는다. 저장소는 `build_storage`(`app/core/storage.py`)가 `STORE`로 만들고 서버가 시작할 때 열고 끝날 때 닫는다. 계약은 `tests/test_store_contract.py`가 모든 구현에 함께 돌린다(Postgres는 내장 `pgserver`나 `TEST_DATABASE_URL`). 테스트는 `tests/conftest.py`가 개발자 `.env`와 상관없이 늘 `memory`로 정한다(실제 DB를 건드리지 않는다). 목록 조회(`list_by_owner`)는 무거운 trace를 빼고 읽는다. 삭제(`delete`)도 두 구현의 같은 계약이다.
+저장소는 `STORE`로 고른다. `memory`(기본, 테스트)는 재시작하면 사라지고, `sqlite`(`.env.example`의 로컬 개발값)는 `DATABASE_PATH`(기본 `backend/data/sessions.db`, git에서 제외) 파일에 남는다. `postgres`(배포: Neon)는 `DATABASE_URL`(비밀 값, 없으면 시작 실패)로 연결하고 세션·결과 이미지가 같은 DB에 남는다. 저장소는 `build_storage`(`app/core/storage.py`)가 `STORE`로 만들고 서버가 시작할 때 열고 끝날 때 닫는다. 계약은 `tests/test_store_contract.py`가 모든 구현에 함께 돌린다(Postgres는 내장 `pgserver`나 `TEST_DATABASE_URL`). 테스트는 `tests/conftest.py`가 개발자 `.env`와 상관없이 늘 `memory`로 정한다(실제 DB를 건드리지 않는다). 제공자도 같은 곳에서 `PROVIDER`·`IMAGE_PROVIDER`·`SUPPLIER`를 `mock`으로 고정한다(`.env`가 `PROVIDER=claude`여도 인자 없는 `create_app()`이 실제 호출을 하지 않게, `tests/test_test_env.py`). 목록 조회(`list_by_owner`)는 무거운 trace를 빼고 읽는다. 삭제(`delete`)도 두 구현의 같은 계약이다.
 
 배포: 세션별 잠금(`app/api/locks.py`)은 서버 프로세스 하나를 전제로 한다. SQLite 파일도 한 프로세스가 쓴다. 인스턴스(워커)는 하나만 띄우고, 여러 프로세스가 필요해지면 잠금과 저장소를 공유 저장소(DB 잠금)로 함께 바꾼다.
 

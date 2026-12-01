@@ -1,15 +1,17 @@
-import type { EvidenceItem, GlossaryTerm, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { Estimates, EvidenceItem, GlossaryTerm, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
 import { carryIsFrom } from "../lib/carry";
 import type { Images } from "../lib/document";
+import type { GenerationKind } from "../lib/remaining";
 import { contextOf, isListRoute, sessionIdOf, taskOf, toHash } from "../lib/routes";
 import type { Route } from "../lib/routes";
 
 /** 기다리는 요청. seq가 다른 응답은 늦게 온 것이라 버린다. load는 화면을 그리려고 부른 요청의 이름(loadKey)이다. */
-export type Inflight = { seq: number; load: string | null; generating: boolean };
+export type Inflight = { seq: number; load: string | null; generating: GenerationKind | null; startedAt: number };
 
 export type AppState = {
   route: Route;
   tasks: TaskSummary[] | null; // 아직 받지 않았으면 null
+  estimates: Record<string, Estimates>; // 과제별 예상 걸리는 시간(초). 화면 불러오기와 따로 받고, 못 받으면 없다(남은 시간 줄만 빠진다)
   glossary: GlossaryTerm[]; // 용어 풀이. 화면 불러오기와 따로 받고, 못 받으면 비어 있다(표시만 빠진다)
   sessions: SessionSummary[] | null; // 내 세션 목록. 목록 화면(홈·내 작업·결과물)에 새로 들어올 때마다 다시 받는다
   form: TaskForm | null; // 지금 과제의 입력 양식(요청 화면)
@@ -34,7 +36,7 @@ export type Action =
   | { type: "guideSeenLoaded"; task: string; seen: boolean }
   | { type: "guideClosed"; task: string }
   | { type: "navigated"; route: Route }
-  | { type: "requested"; seq: number; load: string | null; generating: boolean }
+  | { type: "requested"; seq: number; load: string | null; generating: GenerationKind | null; startedAt: number }
   | { type: "failed"; seq: number; message: string; outdatesSession: boolean; next: Route | null }
   | { type: "tasksLoaded"; seq: number; tasks: TaskSummary[] }
   | { type: "sessionsLoaded"; seq: number; sessions: SessionSummary[] }
@@ -58,6 +60,7 @@ export type Action =
   | { type: "exportStarted" }
   | { type: "exportFinished"; message: string }
   | { type: "glossaryLoaded"; glossary: GlossaryTerm[] }
+  | { type: "estimatesLoaded"; task: string; estimates: Estimates }
   | { type: "retried" };
 
 type Settled = Exclude<Extract<Action, { seq: number }>, { type: "requested" }>;
@@ -66,6 +69,7 @@ export function initialState(route: Route): AppState {
   return {
     route,
     tasks: null,
+    estimates: {},
     glossary: [],
     sessions: null,
     form: null,
@@ -98,7 +102,7 @@ export function reducer(state: AppState, action: Action): AppState {
       return navigate(state, action.route);
     case "requested":
       // 버튼 요청은 이전 알림을 지운다. 불러오기는 지우지 않는다(생성 실패 알림 뒤 곧바로 세션을 다시 받는다)
-      return { ...state, inflight: { seq: action.seq, load: action.load, generating: action.generating }, toast: action.load === null ? null : state.toast };
+      return { ...state, inflight: { seq: action.seq, load: action.load, generating: action.generating, startedAt: action.startedAt }, toast: action.load === null ? null : state.toast };
     case "draftChanged":
       return { ...state, drafts: { ...state.drafts, [action.key]: action.text } };
     case "guideSeenLoaded":
@@ -116,6 +120,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return action.assetId in state.assets ? { ...state, assets: { ...state.assets, [action.assetId]: action.url } } : state;
     case "glossaryLoaded":
       return { ...state, glossary: action.glossary };
+    case "estimatesLoaded":
+      return { ...state, estimates: { ...state.estimates, [action.task]: action.estimates } };
     case "toastClosed":
       return { ...state, toast: null };
     case "exportStarted":

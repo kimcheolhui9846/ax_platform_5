@@ -1,7 +1,11 @@
 import os
 
-# 테스트는 개발자의 backend/.env(STORE=sqlite)와 상관없이 메모리 저장소를 쓴다. app 설정을 읽기 전에 정한다.
+# 테스트는 개발자의 backend/.env(STORE=sqlite, PROVIDER=claude 등)와 상관없이 메모리 저장소와 비용 0인 Mock만 쓴다.
+# app 설정을 읽기 전에 정한다(환경 변수가 .env보다 앞선다). 실제 제공자가 필요한 테스트는 제공자를 직접 넘긴다.
 os.environ["STORE"] = "memory"
+os.environ["PROVIDER"] = "mock"
+os.environ["IMAGE_PROVIDER"] = "mock"
+os.environ["SUPPLIER"] = "mock"
 
 from datetime import datetime, timedelta, timezone  # noqa: E402
 from pathlib import Path
@@ -127,5 +131,5 @@ def _postgres_pool_session(_postgres_url):
 def postgres_pool(_postgres_pool_session):
     """표를 비운 Postgres 풀."""
     with _postgres_pool_session.connection() as conn:
-        conn.execute("TRUNCATE sessions, assets, inventories")
+        conn.execute("TRUNCATE sessions, assets, inventories, timings")
     return _postgres_pool_session

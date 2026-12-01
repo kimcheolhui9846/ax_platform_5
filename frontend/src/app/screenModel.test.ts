@@ -200,20 +200,29 @@ describe("이미지를 받아 둔 상태", () => {
       expect(screenModel(at(route, { session }))).toEqual({ kind: "failed", task, session });
     }
     const session = makeSession();
-    expect(screenModel(at(route, { session, inflight: { seq: 1, load: null, generating: true } }))).toEqual({ kind: "generating", task, session });
+    expect(screenModel(at(route, { session, inflight: { seq: 1, load: null, generating: "generate", startedAt: 500 } }))).toEqual({ kind: "generating", task, session, generation: "generate", startedAt: 500, estimateSeconds: null });
     expect(screenModel(at(route, {}))).toEqual({ kind: "loading" });
+  });
+
+  it("생성 중 화면은 그 과제 그 종류의 예상을 싣고, 없으면 null이다", () => {
+    const session = makeSession();
+    const route: Route = { name: "confirm", sessionId: "sess_1" };
+    const estimates = { [session.task_type]: { generate: 40, refine: 25 } };
+    const refining = { seq: 1, load: null, generating: "refine" as const, startedAt: 700 };
+    expect(screenModel(at(route, { session, estimates, inflight: refining }))).toMatchObject({ kind: "generating", generation: "refine", startedAt: 700, estimateSeconds: 25 });
+    expect(screenModel(at(route, { session, estimates: { other: { generate: 1, refine: 1 } }, inflight: refining }))).toMatchObject({ estimateSeconds: null });
   });
 
   it("초안을 만드는 동안은 세션 화면이 생성 중 화면이다", () => {
     const session = makeSession();
-    const inflight = { seq: 1, load: null, generating: true };
+    const inflight = { seq: 1, load: null, generating: "generate" as const, startedAt: 500 };
     const edit: Route = { name: "edit", sessionId: "sess_1", order: 1 };
     for (const route of [{ name: "confirm", sessionId: "sess_1" } as Route, { name: "result", sessionId: "sess_1" } as Route, edit]) {
-      expect(screenModel(at(route, { session, inflight }))).toEqual({ kind: "generating", task, session });
+      expect(screenModel(at(route, { session, inflight }))).toEqual({ kind: "generating", task, session, generation: "generate", startedAt: 500, estimateSeconds: null });
     }
     expect(screenModel(at({ name: "confirm", sessionId: "sess_1" }, { inflight }))).toEqual({ kind: "loading" });
     expect(screenModel(at(HOME, { sessions: [], session, inflight }))).toEqual({ kind: "home", tasks: [task], sessions: [] });
-    expect(screenModel(at({ name: "confirm", sessionId: "sess_1" }, { session, inflight: { ...inflight, generating: false } }))).toMatchObject({ kind: "confirm" });
+    expect(screenModel(at({ name: "confirm", sessionId: "sess_1" }, { session, inflight: { ...inflight, generating: null } }))).toMatchObject({ kind: "confirm" });
   });
 });
 

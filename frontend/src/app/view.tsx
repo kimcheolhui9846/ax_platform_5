@@ -97,7 +97,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
   };
   switch (model.kind) {
     case "generating":
-      return { main: <GeneratingMain />, side: <GeneratingSide flow={model.session.flow} /> };
+      return { main: <GeneratingMain generation={model.generation} startedAt={model.startedAt} estimateSeconds={model.estimateSeconds} now={model.now} />, side: <GeneratingSide flow={model.session.flow} /> };
     case "failed":
       return {
         main: (

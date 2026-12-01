@@ -26,17 +26,17 @@ const jsonHeaders = { "content-type": "application/json" };
 describe("createRunner", () => {
   it("생성 요청이면 requested에 generating을 싣는다", async () => {
     const actions: Action[] = [];
-    const run = createRunner((action) => actions.push(action));
+    const run = createRunner((action) => actions.push(action), () => 1234);
     const session = makeSession();
     await run({
       request: async () => ok(session),
       done: (data, seq) => ({ type: "sessionLoaded", seq, session: data, next: null, noticeConsumed: null, notice: null }),
       load: null,
-      generating: true,
+      generating: "generate",
       failedRoute: null,
       outdatesSessionOnFail: true,
     });
-    expect(actions[0]).toEqual({ type: "requested", seq: 1, load: null, generating: true });
+    expect(actions[0]).toEqual({ type: "requested", seq: 1, load: null, generating: "generate", startedAt: 1234 });
   });
 
   it("요청마다 번호를 붙여 시작과 성공을 알린다", async () => {
@@ -47,7 +47,7 @@ describe("createRunner", () => {
       request: async () => ok(session),
       done: (data, seq) => ({ type: "sessionLoaded", seq, session: data, next: null, noticeConsumed: null, notice: null }),
       load: "session:sess_1",
-      generating: false,
+      generating: null,
       failedRoute: null,
       outdatesSessionOnFail: false,
     };
@@ -56,9 +56,9 @@ describe("createRunner", () => {
     await run({ ...call, load: null });
 
     expect(actions).toEqual([
-      { type: "requested", seq: 1, load: "session:sess_1", generating: false },
+      { type: "requested", seq: 1, load: "session:sess_1", generating: null, startedAt: expect.any(Number) },
       { type: "sessionLoaded", seq: 1, session, next: null, noticeConsumed: null, notice: null },
-      { type: "requested", seq: 2, load: null, generating: false },
+      { type: "requested", seq: 2, load: null, generating: null, startedAt: expect.any(Number) },
       { type: "sessionLoaded", seq: 2, session, next: null, noticeConsumed: null, notice: null },
     ]);
   });
@@ -73,7 +73,7 @@ describe("createRunner", () => {
       }),
       done: () => ({ type: "toastClosed" }),
       load: null,
-      generating: false,
+      generating: null,
       failedRoute: { name: "failed", sessionId: "sess_1" },
       outdatesSessionOnFail: true,
     });
@@ -95,7 +95,7 @@ describe("createRunner", () => {
       },
       done: () => ({ type: "toastClosed" }),
       load: "tasks",
-      generating: false,
+      generating: null,
       failedRoute: { name: "failed", sessionId: "sess_1" },
       outdatesSessionOnFail: true,
     });

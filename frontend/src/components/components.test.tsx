@@ -514,9 +514,31 @@ describe("근거 검토 화면", () => {
   });
 });
 
+describe("생성 중 화면 · 남은 시간", () => {
+  it("예상이 있으면 남은 시간 문구와 진행 막대를 그린다", () => {
+    const html = renderToString(<GeneratingMain generation="generate" startedAt={0} estimateSeconds={40} now={12000} />);
+    expect(html).toContain("예상 남은 시간 약 25초");
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-valuenow="30"');
+  });
+
+  it("예상이 없으면 문구도 막대도 없다", () => {
+    const html = renderToString(<GeneratingMain generation="generate" startedAt={0} estimateSeconds={null} now={12000} />);
+    expect(html).not.toContain("progressbar");
+    expect(html).not.toContain("예상");
+  });
+
+  it("고쳐 쓰는 중이면 머리말과 제목이 다르다", () => {
+    const html = renderToString(<GeneratingMain generation="refine" startedAt={0} estimateSeconds={null} now={0} />);
+    expect(html).toContain("고쳐 쓰는 중");
+    expect(html).toContain("요청한 내용으로 초안을 고치고 있어요");
+    expect(html).not.toContain("답변을 바탕으로");
+  });
+});
+
 describe("생성 중 화면", () => {
   it("본문은 진행 상태를 알리고 취소 버튼이 없다", () => {
-    const html = renderToString(<GeneratingMain />);
+    const html = renderToString(<GeneratingMain generation="generate" startedAt={0} estimateSeconds={null} now={0} />);
     expect(html).not.toContain("aria-busy");
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>답변을 바탕으로/);
     expect(html).toContain("초안 만드는 중");

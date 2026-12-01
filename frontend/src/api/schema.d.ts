@@ -41,6 +41,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coaching/estimates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Estimates
+         * @description 초안 만들기·고쳐 쓰기의 예상 걸리는 시간(초). 개인 정보가 없어 사용자 헤더 없이 읽힌다.
+         */
+        get: operations["get_estimates_api_v1_coaching_estimates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/coaching/tasks/{task_type}/form": {
         parameters: {
             query?: never;
@@ -1085,6 +1105,16 @@ export interface components {
         ErrorBody: {
             /** Detail */
             detail: string;
+        };
+        /**
+         * Estimates
+         * @description 예상 걸리는 시간(초, 1 이상). 초안 만들기와 고쳐 달라고 말하기.
+         */
+        Estimates: {
+            /** Generate */
+            generate: number;
+            /** Refine */
+            refine: number;
         };
         /**
          * EvidenceItem
@@ -2181,6 +2211,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GlossaryTerm"][];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_estimates_api_v1_coaching_estimates_get: {
+        parameters: {
+            query: {
+                task: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Estimates"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
                 };
             };
             /** @description 예상하지 못한 서버 오류 */

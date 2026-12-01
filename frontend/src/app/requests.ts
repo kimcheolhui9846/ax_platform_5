@@ -4,6 +4,7 @@ import { getAsset, getEvidence, getResult, getSession, getTaskForm, getVersion, 
 import { carryKey } from "../lib/carry";
 import { loadKey } from "./load";
 import type { Load } from "./load";
+import type { GenerationKind } from "../lib/remaining";
 import type { Route } from "../lib/routes";
 import type { Action } from "./state";
 
@@ -12,7 +13,7 @@ export type Call<T> = {
   request: () => Promise<ApiResult<T>>;
   done: (data: T, seq: number) => Action;
   load: string | null; // 화면을 그리려고 부르는 요청이면 그 이름(loadKey). 실패하면 같은 화면에서 다시 부르지 않는다
-  generating: boolean; // 초안 생성 요청이면 true(생성 중 화면)
+  generating: GenerationKind | null; // 초안 생성·고쳐 쓰기 요청이면 그 종류(생성 중 화면), 아니면 null
   failedRoute: Route | null; // 실패하면 옮길 주소(생성 실패 화면)
   outdatesSessionOnFail: boolean; // 실패해도 서버 세션이 바뀌었을 수 있으면(생성 실패 → FAILED) true
 };
@@ -20,12 +21,12 @@ export type Call<T> = {
 export type Runner = <T>(call: Call<T>) => Promise<void>;
 
 /** 요청마다 번호를 붙여 시작과 끝을 알린다. 번호가 다른(늦게 온) 응답은 리듀서가 버린다. */
-export function createRunner(dispatch: (action: Action) => void): Runner {
+export function createRunner(dispatch: (action: Action) => void, now: () => number = Date.now): Runner {
   let seq = 0;
   return async <T>({ request, done, load, generating, failedRoute, outdatesSessionOnFail }: Call<T>) => {
     seq += 1;
     const mine = seq;
-    dispatch({ type: "requested", seq: mine, load, generating });
+    dispatch({ type: "requested", seq: mine, load, generating, startedAt: now() });
     try {
       const outcome = toOutcome(await request());
       dispatch(
@@ -40,7 +41,7 @@ export function createRunner(dispatch: (action: Action) => void): Runner {
 }
 
 /** 화면을 그리는 요청도, 생성도 아닌 보통 요청의 기본값. 생성만 덮어쓴다. */
-export const PLAIN = { load: null, generating: false, failedRoute: null, outdatesSessionOnFail: false } as const;
+export const PLAIN = { load: null, generating: null, failedRoute: null, outdatesSessionOnFail: false } as const;
 
 /** 화면에 모자란 데이터(needsLoad)를 부른다. */
 export function startLoad(run: Runner, load: Load): Promise<void> {

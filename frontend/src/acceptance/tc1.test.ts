@@ -118,8 +118,8 @@ function check(transitions: Transition[]) {
 }
 
 /** 버튼이나 불러오기가 보낸 요청(seq). 응답 동작은 같은 seq일 때만 받아들여진다. */
-function requested(seq: number, load: string | null, generating = false): Action {
-  return { type: "requested", seq, load, generating };
+function requested(seq: number, load: string | null, generating: "generate" | null = null): Action {
+  return { type: "requested", seq, load, generating, startedAt: 0 };
 }
 
 // 시작 상태는 실제 앱이 그 화면에서 가질 수 있는 상태다(이동하면 다른 과제·세션의 데이터는 비워진다).
@@ -163,7 +163,7 @@ const RESULT_FLOW: Transition[] = [
     // 생성 요청을 기다리는 동안이라 불러오기가 없다(needsLoad는 요청 중이면 부르지 않는다)
     name: "확인 → 생성 중(초안 만들기)",
     from: at(CONFIRM, { session: CONFIRMING }),
-    actions: [requested(1, null, true)],
+    actions: [requested(1, null, "generate")],
     screen: "generating",
   },
   {
@@ -171,7 +171,7 @@ const RESULT_FLOW: Transition[] = [
     name: "생성 중 → 결과(생성 응답, 세션 다시 받기)",
     from: at(CONFIRM, { session: CONFIRMING }),
     actions: [
-      requested(1, null, true),
+      requested(1, null, "generate"),
       { type: "resultLoaded", seq: 1, result: RESULT, next: RESULT_ROUTE, outdatesSession: true, notice: null },
       requested(2, `session:${SID}`),
       { type: "sessionLoaded", seq: 2, session: DONE, next: null, noticeConsumed: null, notice: null },

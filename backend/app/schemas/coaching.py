@@ -37,6 +37,13 @@ class RequestErrorBody(ErrorBody):
     )
 
 
+class Estimates(ContractModel):
+    """예상 걸리는 시간(초, 1 이상). 초안 만들기와 고쳐 달라고 말하기."""
+
+    generate: int
+    refine: int
+
+
 class GlossaryTerm(ContractModel):
     term: str
     aliases: list[str]

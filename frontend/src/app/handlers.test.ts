@@ -212,7 +212,7 @@ describe("makeHandlers — 요청", () => {
     for (const call of calls) {
       expect(call.done(done, 1)).toMatchObject({ type: "sessionLoaded", next: { name: "confirm", sessionId: "sess_1" } });
       expect(call.load).toBeNull();
-      expect(call.generating).toBe(false);
+      expect(call.generating).toBeNull();
       expect(call.failedRoute).toBeNull();
       expect(call.outdatesSessionOnFail).toBe(false);
     }
@@ -223,7 +223,7 @@ describe("makeHandlers — 요청", () => {
     on.generate();
     await calls[0].request();
     expect(generateResult).toHaveBeenCalledWith("sess_1");
-    expect(calls[0].generating).toBe(true);
+    expect(calls[0].generating).toBe("generate");
     expect(calls[0].failedRoute).toEqual({ name: "failed", sessionId: "sess_1" });
     expect(calls[0].outdatesSessionOnFail).toBe(true);
     expect(calls[0].done(makeResult(), 5)).toEqual({
@@ -305,7 +305,7 @@ describe("makeHandlers — 요청", () => {
     expect(SESSION_DELETED_NOTICE).toBe("작업을 삭제했어요.");
     expect(SESSION_RENAMED_NOTICE).toBe("작업 이름을 바꿨어요.");
     expect(VERSION_UNSAVED_NOTICE).toBe("결과물에서 뺐어요. 작업에서 다시 저장할 수 있어요.");
-    expect(calls.every((call) => call.load === null && !call.generating)).toBe(true);
+    expect(calls.every((call) => call.load === null && call.generating === null)).toBe(true);
   });
 
   it("결과가 없으면 저장하지 않는다", () => {
@@ -377,7 +377,7 @@ describe("makeHandlers — 보완·문구 수정", () => {
       outdatesSession: true,
       notice: SUPPLEMENTS_APPLIED_NOTICE,
     });
-    expect(calls[0].generating).toBe(true);
+    expect(calls[0].generating).toBe("generate");
     expect(calls[0].failedRoute).toEqual({ name: "failed", sessionId: "sess_1" });
     expect(calls[0].outdatesSessionOnFail).toBe(true);
   });
@@ -433,7 +433,7 @@ describe("makeHandlers — 근거 검토", () => {
       notice: EVIDENCE_APPLIED_NOTICE,
     });
     expect(calls[0].load).toBeNull();
-    expect(calls[0].generating).toBe(false);
+    expect(calls[0].generating).toBeNull();
     expect(calls[0].failedRoute).toBeNull();
     expect(calls[0].outdatesSessionOnFail).toBe(false);
   });
@@ -522,7 +522,7 @@ describe("makeHandlers — 과제 단위 흐름", () => {
     on.refineRequest("더 짧게", 2);
     await calls[0].request();
     expect(refineResult).toHaveBeenCalledWith("sess_1", "더 짧게", 2);
-    expect(calls[0]).toMatchObject({ generating: true, failedRoute: { name: "refine", sessionId: "sess_1" }, outdatesSessionOnFail: true });
+    expect(calls[0]).toMatchObject({ generating: "refine", failedRoute: { name: "refine", sessionId: "sess_1" }, outdatesSessionOnFail: true });
     expect(calls[0].done(result, 3)).toEqual({
       type: "resultLoaded", seq: 3, result, next: { name: "result", sessionId: "sess_1" }, outdatesSession: true, notice: null,
       clearedDraft: refineDraftKey("sess_1", 1),

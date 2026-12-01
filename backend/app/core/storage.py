@@ -6,6 +6,7 @@ from pathlib import Path
 from app.core.assets import AssetStore, InMemoryAssetStore, LocalAssetStore
 from app.core.state import SessionState
 from app.core.store import InMemorySessionStore, SessionStore, SqliteSessionStore, StoreKind
+from app.core.timings import InMemoryTimingStore, SqliteTimingStore, TimingStore
 from app.inventory.store import InMemoryInventoryStore, InventoryStore, SqliteInventoryStore
 
 
@@ -14,6 +15,7 @@ class Storage:
     sessions: SessionStore
     assets: AssetStore
     inventories: InventoryStore
+    timings: TimingStore
     open: Callable[[], None]  # 서버가 시작할 때 부른다(Postgres는 연결 풀을 열고 표를 만든다). 닫은 뒤 다시 열 수 없다(psycopg 풀): 수명 하나에 앱 인스턴스 하나
     close: Callable[[], None]  # 서버가 끝날 때 부른다(Postgres 연결 풀을 닫는다)
 
@@ -27,21 +29,23 @@ def build_storage(kind: StoreKind, database_path: Path, asset_dir: Path, databas
     if kind == "postgres":
         if not database_url:
             raise ValueError("STORE=postgres에는 DATABASE_URL이 필요합니다.")
-        from app.core.postgres import PostgresAssetStore, PostgresSessionStore, make_pool, open_pool
+        from app.core.postgres import PostgresAssetStore, PostgresSessionStore, PostgresTimingStore, make_pool, open_pool
 
         from app.inventory.store import PostgresInventoryStore
 
         pool = make_pool(database_url)
         return Storage(
             PostgresSessionStore(pool), PostgresAssetStore(pool), PostgresInventoryStore(pool),
+            PostgresTimingStore(pool),
             lambda: open_pool(pool), pool.close,
         )
     if kind == "sqlite":
         return Storage(
             SqliteSessionStore(database_path), LocalAssetStore(asset_dir), SqliteInventoryStore(database_path),
+            SqliteTimingStore(database_path),
             _nothing, _nothing,
         )
-    return Storage(InMemorySessionStore(), InMemoryAssetStore(), InMemoryInventoryStore(), _nothing, _nothing)
+    return Storage(InMemorySessionStore(), InMemoryAssetStore(), InMemoryInventoryStore(), InMemoryTimingStore(), _nothing, _nothing)
 
 
 def read_all_sessions(kind: StoreKind, database_path: Path, asset_dir: Path, database_url: str | None) -> list[SessionState]:
