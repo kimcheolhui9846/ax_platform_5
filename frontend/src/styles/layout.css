@@ -1,7 +1,8 @@
 /* 앱 뼈대: 왼쪽 메뉴 | (헤더 / 본문 + 오른쪽 패널). flex로만 짠다(피그마 오토 레이아웃). */
 /* 배치는 창(@media)이 아니라 뼈대 폭(@container app)으로 바뀐다. 미리보기의 390px 프레임도 그대로 모바일 배치가 된다. */
 .app-viewport { container: app / inline-size; }
-.app-shell { display: flex; min-height: 100vh; }
+.app-shell { display: flex; min-height: 100vh; background: var(--color-surface) var(--gradient-ambient); }
+/* 배경은 body가 아니라 뼈대에 칠한다(미리보기 프레임마다 같은 배경이 보이고 피그마로 가져가진다). */
 
 .rail {
   position: sticky; top: 0; height: 100vh; width: var(--rail-width); flex-shrink: 0;

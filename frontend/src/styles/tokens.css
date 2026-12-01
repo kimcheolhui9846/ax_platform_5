@@ -16,7 +16,8 @@
   --color-on-disabled: #9aa8ba;
   --color-nav-active: #2277ff;
   --color-backdrop: rgba(0, 0, 0, 0.16);
-  --gradient-ambient: linear-gradient(135deg, #ffffff 0%, #ffffff 55%, #eaf2ff 100%);
+  /* 디자인 'Soft Ambient' 배경: 오른쪽 아래(화면 밖)에 중심을 둔 원형 파랑. 원본(#a9c8ff·#e6eeff)보다 조금 진하고 넓게 — 흰 화면으로 보이지 않게 */
+  --gradient-ambient: radial-gradient(ellipse 130% 125% at 75% 115%, rgba(150, 188, 255, 0.6) 0%, rgba(169, 200, 255, 0.42) 35%, rgba(222, 233, 255, 0.55) 65%, rgba(255, 255, 255, 0) 100%);
   --shadow-panel: 0 12px 40px rgba(21, 34, 56, 0.08);
   --shadow-raised: 0 24px 70px rgba(0, 0, 0, 0.13);
   --shadow-toast: 0 8px 28px rgba(0, 0, 0, 0.13);

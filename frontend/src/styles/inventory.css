@@ -12,7 +12,7 @@
   background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold);
 }
 
-.data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--text-sm-line); }
+.data-table { width: 100%; border-collapse: collapse; background: var(--color-surface); font-size: var(--text-sm); line-height: var(--text-sm-line); }
 .data-table caption {
   position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;

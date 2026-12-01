@@ -3,7 +3,7 @@
 body {
   margin: 0;
   min-width: var(--page-min-width);
-  background: var(--color-surface) var(--gradient-ambient) fixed;
+  background: var(--color-surface);
   color: var(--color-ink);
   font-family: var(--font-family);
   font-size: var(--text-sm);
