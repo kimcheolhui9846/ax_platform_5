@@ -1,0 +1,944 @@
+[
+  {
+    "id": "1448:30",
+    "name": "O01 | 브랜드를 함께 정리해요",
+    "file": "index.html#screen=1448:30",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-30"
+  },
+  {
+    "id": "1448:57",
+    "name": "O02 | 회원가입",
+    "file": "index.html#screen=1448:57",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-57"
+  },
+  {
+    "id": "1448:94",
+    "name": "O03 | 로그인",
+    "file": "index.html#screen=1448:94",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-94"
+  },
+  {
+    "id": "1448:121",
+    "name": "P01 | 홈 · 프로젝트 현황",
+    "file": "index.html#screen=1448:121",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-121"
+  },
+  {
+    "id": "1448:171",
+    "name": "P03 | 프로젝트 선택",
+    "file": "index.html#screen=1448:171",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-171"
+  },
+  {
+    "id": "1448:242",
+    "name": "P02 | 브랜드 프로젝트 만들기",
+    "file": "index.html#screen=1448:242",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-242"
+  },
+  {
+    "id": "1448:293",
+    "name": "P03 | 프로젝트 선택 (활성화)",
+    "file": "index.html#screen=1448:293",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-293"
+  },
+  {
+    "id": "1448:363",
+    "name": "C01 | 이번에는 무엇을 정리할까요?",
+    "file": "index.html#screen=1448:363",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-363"
+  },
+  {
+    "id": "1448:423",
+    "name": "C02 | 아이디어 입력 · 동의 전",
+    "file": "index.html#screen=1448:423",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-423"
+  },
+  {
+    "id": "1448:485",
+    "name": "C02-consent | 아이디어 입력 · 동의 후",
+    "file": "index.html#screen=1448:485",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-485"
+  },
+  {
+    "id": "1448:548",
+    "name": "C02-file-1 | 브랜드 가이드만 첨부 · 동의 전",
+    "file": "index.html#screen=1448:548",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-548"
+  },
+  {
+    "id": "1448:610",
+    "name": "C02-file-1-consent | 브랜드 가이드만 첨부 · 동의 후",
+    "file": "index.html#screen=1448:610",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-610"
+  },
+  {
+    "id": "1448:673",
+    "name": "C02-fast | 빠름 모드 · 동의 후",
+    "file": "index.html#screen=1448:673",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-673"
+  },
+  {
+    "id": "1448:736",
+    "name": "C01 | 이번에는 무엇을 정리할까요? 활성화",
+    "file": "index.html#screen=1448:736",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-736"
+  },
+  {
+    "id": "1448:796",
+    "name": "C02-attached | 참고 자료 첨부 · 동의 전",
+    "file": "index.html#screen=1448:796",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-796"
+  },
+  {
+    "id": "1448:859",
+    "name": "C02-attached-consent | 참고 자료 첨부 · 동의 후",
+    "file": "index.html#screen=1448:859",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-859"
+  },
+  {
+    "id": "1448:923",
+    "name": "C02-file-2 | 작가 소개만 첨부 · 동의 전",
+    "file": "index.html#screen=1448:923",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-923"
+  },
+  {
+    "id": "1448:985",
+    "name": "C02-file-2-consent | 작가 소개만 첨부 · 동의 후",
+    "file": "index.html#screen=1448:985",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-985"
+  },
+  {
+    "id": "1448:1048",
+    "name": "C02-precise | 정밀 모드 · 동의 후",
+    "file": "index.html#screen=1448:1048",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1048"
+  },
+  {
+    "id": "1448:1112",
+    "name": "C03 | 작품을 통해 어떤 인상을 전하고 싶나요?",
+    "file": "index.html#screen=1448:1112",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1112"
+  },
+  {
+    "id": "1448:1210",
+    "name": "C03-selected | 답변 선택",
+    "file": "index.html#screen=1448:1210",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1210"
+  },
+  {
+    "id": "1448:1310",
+    "name": "C03-next | 다음 질문",
+    "file": "index.html#screen=1448:1310",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1310"
+  },
+  {
+    "id": "1448:1411",
+    "name": "C03-next-selected | 두 번째 답변 선택",
+    "file": "index.html#screen=1448:1411",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1411"
+  },
+  {
+    "id": "1448:1515",
+    "name": "C03-direct | 직접 입력",
+    "file": "index.html#screen=1448:1515",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1515"
+  },
+  {
+    "id": "1448:1624",
+    "name": "C03-edit | 이전 답변 수정",
+    "file": "index.html#screen=1448:1624",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1624"
+  },
+  {
+    "id": "1448:1738",
+    "name": "C03-next-help | 두 번째 질문 도움",
+    "file": "index.html#screen=1448:1738",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1738"
+  },
+  {
+    "id": "1448:1850",
+    "name": "C03-skip-selected | 미정 유지 후 두 번째 답변",
+    "file": "index.html#screen=1448:1850",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1850"
+  },
+  {
+    "id": "1448:1965",
+    "name": "C03-help | 작품을 만난 사람이 어떻게 느끼면 좋을까요?",
+    "file": "index.html#screen=1448:1965",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-1965"
+  },
+  {
+    "id": "1448:2070",
+    "name": "C03-skip | 건너뛰기 후 다음 질문 ",
+    "file": "index.html#screen=1448:2070",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2070"
+  },
+  {
+    "id": "1448:2171",
+    "name": "C04 | 결과를 만들기 전에 확인해주세요",
+    "file": "index.html#screen=1448:2171",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2171"
+  },
+  {
+    "id": "1448:2227",
+    "name": "C03-review-edit | 정보 확인에서 답변 수정",
+    "file": "index.html#screen=1448:2227",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2227"
+  },
+  {
+    "id": "1448:2327",
+    "name": "C04-edited | 수정한 답변 확인",
+    "file": "index.html#screen=1448:2327",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2327"
+  },
+  {
+    "id": "1448:2383",
+    "name": "C04-limit | 질문 상한 도달",
+    "file": "index.html#screen=1448:2383",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2383"
+  },
+  {
+    "id": "1448:2438",
+    "name": "C03-review-selected | 수정 답변 유지",
+    "file": "index.html#screen=1448:2438",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2438"
+  },
+  {
+    "id": "1448:2538",
+    "name": "C04-skipped | 미정 답변 포함 확인",
+    "file": "index.html#screen=1448:2538",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2538"
+  },
+  {
+    "id": "1448:2594",
+    "name": "C04-saved | 임시 저장 완료",
+    "file": "index.html#screen=1448:2594",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2594"
+  },
+  {
+    "id": "1448:2650",
+    "name": "C04-save-error | 임시 저장 실패",
+    "file": "index.html#screen=1448:2650",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2650"
+  },
+  {
+    "id": "1448:2707",
+    "name": "C05 | 브랜드 방향을 정리하고 있어요",
+    "file": "index.html#screen=1448:2707",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2707"
+  },
+  {
+    "id": "1448:2799",
+    "name": "C06 | 한글백 작가님의 브랜딩 초안",
+    "file": "index.html#screen=1448:2799",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2799"
+  },
+  {
+    "id": "1448:2890",
+    "name": "C07 | 답변을 수정하고 다시 만들어보세요",
+    "file": "index.html#screen=1448:2890",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2890"
+  },
+  {
+    "id": "1448:2959",
+    "name": "C05-error | 결과를 만들지 못했어요",
+    "file": "index.html#screen=1448:2959",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-2959"
+  },
+  {
+    "id": "1448:3044",
+    "name": "C06-full | 브랜딩 초안 · 완성본",
+    "file": "index.html#screen=1448:3044",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3044"
+  },
+  {
+    "id": "1448:3126",
+    "name": "C05-network | 연결 끊김 · 상태 재확인",
+    "file": "index.html#screen=1448:3126",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3126"
+  },
+  {
+    "id": "1448:3211",
+    "name": "C06-copied | 복사 완료",
+    "file": "index.html#screen=1448:3211",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3211"
+  },
+  {
+    "id": "1448:3292",
+    "name": "C06-copy-error | 복사 실패",
+    "file": "index.html#screen=1448:3292",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3292"
+  },
+  {
+    "id": "1448:3373",
+    "name": "C06-save-error | 결과 저장 실패",
+    "file": "index.html#screen=1448:3373",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3373"
+  },
+  {
+    "id": "1448:3465",
+    "name": "G02 | 내 브랜드 기준으로 사용할 내용을 골라주세요",
+    "file": "index.html#screen=1448:3465",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3465"
+  },
+  {
+    "id": "1448:3545",
+    "name": "G02-selected | 브랜드 기준 확인 후 저장",
+    "file": "index.html#screen=1448:3545",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3545"
+  },
+  {
+    "id": "1448:3625",
+    "name": "G01 | 한글백 작가님의 브랜드 가이드",
+    "file": "index.html#screen=1448:3625",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3625"
+  },
+  {
+    "id": "1448:3703",
+    "name": "G02-conflict | 기존 기준 비교",
+    "file": "index.html#screen=1448:3703",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3703"
+  },
+  {
+    "id": "1448:3785",
+    "name": "G01-language | 브랜드 가이드 · 언어·메시지",
+    "file": "index.html#screen=1448:3785",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3785"
+  },
+  {
+    "id": "1448:3862",
+    "name": "G02-unchanged | 추가 상태",
+    "file": "index.html#screen=1448:3862",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3862"
+  },
+  {
+    "id": "1448:3944",
+    "name": "G01-product | 브랜드 가이드 · 상품·고객",
+    "file": "index.html#screen=1448:3944",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-3944"
+  },
+  {
+    "id": "1448:4021",
+    "name": "G02-error | 기준 저장 실패",
+    "file": "index.html#screen=1448:4021",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4021"
+  },
+  {
+    "id": "1448:4101",
+    "name": "G01-empty | 아직 저장한 브랜드 기준이 없어요",
+    "file": "index.html#screen=1448:4101",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4101"
+  },
+  {
+    "id": "1448:4170",
+    "name": "R01 | 결과 보관함",
+    "file": "index.html#screen=1448:4170",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4170"
+  },
+  {
+    "id": "1448:4237",
+    "name": "R02 | 저장 결과 상세",
+    "file": "index.html#screen=1448:4237",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4237"
+  },
+  {
+    "id": "1448:4323",
+    "name": "R01-empty | 아직 저장한 결과가 없어요",
+    "file": "index.html#screen=1448:4323",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4323"
+  },
+  {
+    "id": "1448:4377",
+    "name": "R02-full | 저장 결과 상세",
+    "file": "index.html#screen=1448:4377",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4377"
+  },
+  {
+    "id": "1448:4454",
+    "name": "R01-filter | 조건에 맞는 결과가 없어요",
+    "file": "index.html#screen=1448:4454",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4454"
+  },
+  {
+    "id": "1448:4508",
+    "name": "R02-copied | 저장 결과 복사 완료",
+    "file": "index.html#screen=1448:4508",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4508"
+  },
+  {
+    "id": "1448:4585",
+    "name": "R01-error | 결과 목록을 불러오지 못했어요",
+    "file": "index.html#screen=1448:4585",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4585"
+  },
+  {
+    "id": "1448:4636",
+    "name": "R02-error | 저장 결과 조회 실패",
+    "file": "index.html#screen=1448:4636",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4636"
+  },
+  {
+    "id": "1448:4722",
+    "name": "R02-restricted | 원 세션 접근 제한",
+    "file": "index.html#screen=1448:4722",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4722"
+  },
+  {
+    "id": "1448:4809",
+    "name": "J01 | 어떤 목적으로 제안서를 만들까요?",
+    "file": "index.html#screen=1448:4809",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4809"
+  },
+  {
+    "id": "1448:4873",
+    "name": "J02 | 이미 있는 자료부터 골라주세요",
+    "file": "index.html#screen=1448:4873",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4873"
+  },
+  {
+    "id": "1448:4941",
+    "name": "J03 | 어떤 제안을 하고 싶으세요?",
+    "file": "index.html#screen=1448:4941",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-4941"
+  },
+  {
+    "id": "1448:5016",
+    "name": "J04 | 이번 협업에서 어떤 작업을 제공할 수 있나요?",
+    "file": "index.html#screen=1448:5016",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5016"
+  },
+  {
+    "id": "1448:5084",
+    "name": "J05 | 초안은 만들 수 있어요",
+    "file": "index.html#screen=1448:5084",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5084"
+  },
+  {
+    "id": "1448:5152",
+    "name": "J06 | 한 장으로 먼저 확인해보세요",
+    "file": "index.html#screen=1448:5152",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5152"
+  },
+  {
+    "id": "1448:5216",
+    "name": "J07 | 상세 제안서를 다듬어보세요",
+    "file": "index.html#screen=1448:5216",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5216"
+  },
+  {
+    "id": "1448:5289",
+    "name": "J08 | 공유하기 전에 확인해주세요",
+    "file": "index.html#screen=1448:5289",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5289"
+  },
+  {
+    "id": "1448:5372",
+    "name": "J09 | 제안서를 저장했어요",
+    "file": "index.html#screen=1448:5372",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5372"
+  },
+  {
+    "id": "1448:5433",
+    "name": "J01-selected | 브랜드 협업 선택",
+    "file": "index.html#screen=1448:5433",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5433"
+  },
+  {
+    "id": "1448:5497",
+    "name": "J02-IR | 투자용 자료 선택",
+    "file": "index.html#screen=1448:5497",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5497"
+  },
+  {
+    "id": "1448:5565",
+    "name": "J03-IR | 투자 제안 내용",
+    "file": "index.html#screen=1448:5565",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5565"
+  },
+  {
+    "id": "1448:5640",
+    "name": "J04-IR | 투자금은 어디에 사용할 계획인가요?",
+    "file": "index.html#screen=1448:5640",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5640"
+  },
+  {
+    "id": "1448:5706",
+    "name": "J05-IR | 초안은 만들 수 있어요",
+    "file": "index.html#screen=1448:5706",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5706"
+  },
+  {
+    "id": "1448:5774",
+    "name": "J06-IR | 한 장으로 먼저 확인해보세요",
+    "file": "index.html#screen=1448:5774",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5774"
+  },
+  {
+    "id": "1448:5838",
+    "name": "J07-IR | 상세 제안서를 다듬어보세요",
+    "file": "index.html#screen=1448:5838",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5838"
+  },
+  {
+    "id": "1448:5911",
+    "name": "J08-IR | 공유하기 전에 확인해주세요",
+    "file": "index.html#screen=1448:5911",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5911"
+  },
+  {
+    "id": "1448:5994",
+    "name": "J09-IR | 제안서를 저장했어요",
+    "file": "index.html#screen=1448:5994",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-5994"
+  },
+  {
+    "id": "1448:6055",
+    "name": "J01-IR-selected | 투자용 IR 선택",
+    "file": "index.html#screen=1448:6055",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6055"
+  },
+  {
+    "id": "1448:6119",
+    "name": "J04-selected | 협업 답변 선택",
+    "file": "index.html#screen=1448:6119",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6119"
+  },
+  {
+    "id": "1448:6187",
+    "name": "J05-empty | 판매 기록부터 함께 정리해요",
+    "file": "index.html#screen=1448:6187",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6187"
+  },
+  {
+    "id": "1448:6248",
+    "name": "J06-error | 초안을 만들지 못했어요",
+    "file": "index.html#screen=1448:6248",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6248"
+  },
+  {
+    "id": "1448:6311",
+    "name": "J08-pending | 공유 전 필수 확인 대기",
+    "file": "index.html#screen=1448:6311",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6311"
+  },
+  {
+    "id": "1448:6394",
+    "name": "J08-IR-pending | IR 필수 확인 대기",
+    "file": "index.html#screen=1448:6394",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6394"
+  },
+  {
+    "id": "1452:8510",
+    "name": "J02 | 이미 있는 자료부터 골라주세요 · 자료 사용 안 함",
+    "file": "index.html#screen=1452:8510",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1452-8510"
+  },
+  {
+    "id": "1452:8641",
+    "name": "J02-IR | 투자용 자료 선택 · 자료 사용 안 함",
+    "file": "index.html#screen=1452:8641",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1452-8641"
+  },
+  {
+    "id": "1448:6478",
+    "name": "S04 | 재고 현황",
+    "file": "index.html#screen=1448:6478",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6478"
+  },
+  {
+    "id": "1448:6633",
+    "name": "S01 | 품목 일괄 등록",
+    "file": "index.html#screen=1448:6633",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6633"
+  },
+  {
+    "id": "1448:6760",
+    "name": "S02 | 품목 등록·수정",
+    "file": "index.html#screen=1448:6760",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6760"
+  },
+  {
+    "id": "1448:6878",
+    "name": "S03 | 보충 기준 설정",
+    "file": "index.html#screen=1448:6878",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6878"
+  },
+  {
+    "id": "1448:6996",
+    "name": "S05 | 하루 마감 입력",
+    "file": "index.html#screen=1448:6996",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-6996"
+  },
+  {
+    "id": "1448:7122",
+    "name": "S06 | 부족 재고·주문 제안",
+    "file": "index.html#screen=1448:7122",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7122"
+  },
+  {
+    "id": "1448:7228",
+    "name": "S07 | 주문 확인",
+    "file": "index.html#screen=1448:7228",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7228"
+  },
+  {
+    "id": "1448:7336",
+    "name": "S11 | 주문·입고 관리",
+    "file": "index.html#screen=1448:7336",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7336"
+  },
+  {
+    "id": "1448:7442",
+    "name": "S05-check | 수량 조정",
+    "file": "index.html#screen=1448:7442",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7442"
+  },
+  {
+    "id": "1448:7557",
+    "name": "S08 | 자동 주문 설정",
+    "file": "index.html#screen=1448:7557",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7557"
+  },
+  {
+    "id": "1448:7677",
+    "name": "S09 | 자동 주문 현황",
+    "file": "index.html#screen=1448:7677",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7677"
+  },
+  {
+    "id": "1448:7832",
+    "name": "S10 | 보류·실패 내역",
+    "file": "index.html#screen=1448:7832",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7832"
+  },
+  {
+    "id": "1448:7939",
+    "name": "A01 | 작품·참고 자료",
+    "file": "index.html#screen=1448:7939",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7939"
+  },
+  {
+    "id": "1448:7998",
+    "name": "A01-select | 코칭에 사용할 자료 선택",
+    "file": "index.html#screen=1448:7998",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-7998"
+  },
+  {
+    "id": "1448:8054",
+    "name": "A02 | 작품·자료 등록",
+    "file": "index.html#screen=1448:8054",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8054"
+  },
+  {
+    "id": "1448:8114",
+    "name": "A01-brand | 소개·브랜드 자료",
+    "file": "index.html#screen=1448:8114",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8114"
+  },
+  {
+    "id": "1448:8172",
+    "name": "A02-coaching | 작품·자료 등록",
+    "file": "index.html#screen=1448:8172",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8172"
+  },
+  {
+    "id": "1448:8232",
+    "name": "A02-ready | 등록 정보 입력 예시",
+    "file": "index.html#screen=1448:8232",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8232"
+  },
+  {
+    "id": "1448:8292",
+    "name": "A01-empty | 아직 등록한 자료가 없어요",
+    "file": "index.html#screen=1448:8292",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8292"
+  },
+  {
+    "id": "1448:8343",
+    "name": "A01-selected | 참고 자료 선택 완료 전",
+    "file": "index.html#screen=1448:8343",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8343"
+  },
+  {
+    "id": "1448:8399",
+    "name": "A02-upload | 작품·자료 등록",
+    "file": "index.html#screen=1448:8399",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8399"
+  },
+  {
+    "id": "1448:8459",
+    "name": "A01-preview-error | 추가 상태",
+    "file": "index.html#screen=1448:8459",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8459"
+  },
+  {
+    "id": "1448:8518",
+    "name": "A02-error | 작품·자료 등록",
+    "file": "index.html#screen=1448:8518",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8518"
+  },
+  {
+    "id": "1448:8578",
+    "name": "A02-format | 작품·자료 등록",
+    "file": "index.html#screen=1448:8578",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8578"
+  },
+  {
+    "id": "1448:8638",
+    "name": "A02-size | 작품·자료 등록",
+    "file": "index.html#screen=1448:8638",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8638"
+  },
+  {
+    "id": "1448:8699",
+    "name": "M01 | 내보내기",
+    "file": "index.html#screen=1448:8699",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8699"
+  },
+  {
+    "id": "1448:8756",
+    "name": "M02 | 작성 중인 내용이 있어요",
+    "file": "index.html#screen=1448:8756",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8756"
+  },
+  {
+    "id": "1448:8810",
+    "name": "M01-ready | 공통 상태",
+    "file": "index.html#screen=1448:8810",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8810"
+  },
+  {
+    "id": "1448:8867",
+    "name": "M02-result | 답변 수정 취소 확인",
+    "file": "index.html#screen=1448:8867",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8867"
+  },
+  {
+    "id": "1448:8921",
+    "name": "M01-error | 공통 상태",
+    "file": "index.html#screen=1448:8921",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8921"
+  },
+  {
+    "id": "1448:8978",
+    "name": "M02-error | 공통 상태",
+    "file": "index.html#screen=1448:8978",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-8978"
+  },
+  {
+    "id": "1448:9031",
+    "name": "U00-tools | 내 계정 · 작업 도구",
+    "file": "index.html#screen=1448:9031",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9031"
+  },
+  {
+    "id": "1448:9091",
+    "name": "U00 | 내 계정 · 프로필",
+    "file": "index.html#screen=1448:9091",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9091"
+  },
+  {
+    "id": "1448:9151",
+    "name": "U01 | 코칭 선호 설정",
+    "file": "index.html#screen=1448:9151",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9151"
+  },
+  {
+    "id": "1448:9223",
+    "name": "U02 | 기억 정보 관리",
+    "file": "index.html#screen=1448:9223",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9223"
+  },
+  {
+    "id": "1448:9283",
+    "name": "U01-account | 계정 설정",
+    "file": "index.html#screen=1448:9283",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9283"
+  },
+  {
+    "id": "1448:9342",
+    "name": "U01-saved | 상태 안내",
+    "file": "index.html#screen=1448:9342",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9342"
+  },
+  {
+    "id": "1448:9411",
+    "name": "U02-requests | 저장한 요청",
+    "file": "index.html#screen=1448:9411",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9411"
+  },
+  {
+    "id": "1448:9470",
+    "name": "U01-error | 상태 안내",
+    "file": "index.html#screen=1448:9470",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9470"
+  },
+  {
+    "id": "1448:9539",
+    "name": "U02-confirm | 이 기억을 삭제할까요?",
+    "file": "index.html#screen=1448:9539",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9539"
+  },
+  {
+    "id": "1448:9596",
+    "name": "U02-empty | 저장된 기억이 없어요",
+    "file": "index.html#screen=1448:9596",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9596"
+  },
+  {
+    "id": "1448:9649",
+    "name": "U02-error | 상태 안내",
+    "file": "index.html#screen=1448:9649",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9649"
+  },
+  {
+    "id": "1448:9710",
+    "name": "X01-start | 시각 가이드 시작",
+    "file": "index.html#screen=1448:9710",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9710"
+  },
+  {
+    "id": "1448:9763",
+    "name": "X01 | 시각 가이드 · 참고 이미지",
+    "file": "index.html#screen=1448:9763",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9763"
+  },
+  {
+    "id": "1448:9827",
+    "name": "X01-type | 시각 가이드 · 색·글꼴",
+    "file": "index.html#screen=1448:9827",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9827"
+  },
+  {
+    "id": "1448:9891",
+    "name": "X01-preview | 시각 가이드 · 적용 예시",
+    "file": "index.html#screen=1448:9891",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9891"
+  },
+  {
+    "id": "1448:9951",
+    "name": "X01-error | 상태 안내",
+    "file": "index.html#screen=1448:9951",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-9951"
+  },
+  {
+    "id": "1448:10016",
+    "name": "X02-start | 활동·고객 반응 시작",
+    "file": "index.html#screen=1448:10016",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10016"
+  },
+  {
+    "id": "1448:10069",
+    "name": "X02 | 활동·운영 기록",
+    "file": "index.html#screen=1448:10069",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10069"
+  },
+  {
+    "id": "1448:10136",
+    "name": "X02-record | 활동 기록",
+    "file": "index.html#screen=1448:10136",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10136"
+  },
+  {
+    "id": "1448:10200",
+    "name": "X02-response | 고객 반응",
+    "file": "index.html#screen=1448:10200",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10200"
+  },
+  {
+    "id": "1448:10264",
+    "name": "X02-empty | 추가 상태",
+    "file": "index.html#screen=1448:10264",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10264"
+  },
+  {
+    "id": "1448:10331",
+    "name": "X02-saved | 상태 안내",
+    "file": "index.html#screen=1448:10331",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10331"
+  },
+  {
+    "id": "1448:10398",
+    "name": "X02-ready | 활동 입력 완료",
+    "file": "index.html#screen=1448:10398",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10398"
+  },
+  {
+    "id": "1448:10465",
+    "name": "X02-error | 상태 안내",
+    "file": "index.html#screen=1448:10465",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10465"
+  },
+  {
+    "id": "1448:10533",
+    "name": "X03-start | 스토어 연결 시작",
+    "file": "index.html#screen=1448:10533",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10533"
+  },
+  {
+    "id": "1448:10585",
+    "name": "X03 | 스토어 연결",
+    "file": "index.html#screen=1448:10585",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10585"
+  },
+  {
+    "id": "1448:10650",
+    "name": "X03-permission | 연결 권한 확인",
+    "file": "index.html#screen=1448:10650",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10650"
+  },
+  {
+    "id": "1448:10710",
+    "name": "X03-analysis | 스토어 데이터 분석",
+    "file": "index.html#screen=1448:10710",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10710"
+  },
+  {
+    "id": "1448:10775",
+    "name": "X03-manage | 스토어 관리 작업",
+    "file": "index.html#screen=1448:10775",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10775"
+  },
+  {
+    "id": "1448:10837",
+    "name": "X03-disconnect | 스토어 연결을 해제할까요?",
+    "file": "index.html#screen=1448:10837",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10837"
+  },
+  {
+    "id": "1448:10891",
+    "name": "X03-denied | 상태 안내",
+    "file": "index.html#screen=1448:10891",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10891"
+  },
+  {
+    "id": "1448:10956",
+    "name": "X03-error | 상태 안내",
+    "file": "index.html#screen=1448:10956",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-10956"
+  },
+  {
+    "id": "1448:11017",
+    "name": "X03-plan | 실행 계획 확인",
+    "file": "index.html#screen=1448:11017",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-11017"
+  },
+  {
+    "id": "1448:11077",
+    "name": "X03-publish | 콘텐츠 게시 계획",
+    "file": "index.html#screen=1448:11077",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-11077"
+  },
+  {
+    "id": "1448:11142",
+    "name": "X03-auto | 자동화 설정",
+    "file": "index.html#screen=1448:11142",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-11142"
+  },
+  {
+    "id": "1448:11210",
+    "name": "X03-done | 실행 결과",
+    "file": "index.html#screen=1448:11210",
+    "figma": "https://www.figma.com/design/sJkzLE7Ev3FRmZVr0gNp5Y?node-id=1448-11210"
+  }
+]

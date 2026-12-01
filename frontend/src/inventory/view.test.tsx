@@ -33,7 +33,11 @@ describe("StockScreen", () => {
   it("미입력은 0이 아니라 '미입력'으로 보인다", () => {
     const v = view([item("a", "원단", { on_hand: null, status: "uncounted" })]);
     const html = renderToString(<StockScreen model={stockModel(v, FILTER)} hasItems filter={FILTER} onFilter={noop} onStartClose={noop} onOpenItems={noop} busy={null} onOpenOrder={noop} />);
-    expect(html).toContain("미입력 1개");
+    expect(html).toContain("inv-summary");
+    expect(html).toContain("<dt>부족</dt><dd>0</dd>");
+    expect(html).toContain("<dt>미입력</dt><dd>1</dd>");
+    expect(html).toContain("마지막 마감");
+    expect(html).toContain("아직 없음");
     expect(html).toContain("미입력");
     expect(html).toContain(`data-label="보유" class="num">미입력`);
     expect(html).toContain("하루 마감 하기");

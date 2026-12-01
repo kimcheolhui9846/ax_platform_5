@@ -15,7 +15,6 @@ const ICONS: Record<NavKey, () => JSX.Element> = { home: HomeIcon, work: WorkIco
 export function Rail({ items, onNavigate, onGuide, guideDisabled = false }: RailProps) {
   return (
     <nav className="rail" aria-label="주 메뉴">
-      <div className="rail-logo">AX</div>
       {items.map(({ key, label, active, disabled }) => {
         const Icon = ICONS[key];
         return (

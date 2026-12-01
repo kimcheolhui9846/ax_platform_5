@@ -50,10 +50,22 @@ export function StockScreen({ model, hasItems, filter, onFilter, onStartClose, o
   }
   return (
     <div className="stack">
+      <dl className="inv-summary">
+        <div className="inv-stat">
+          <dt>부족</dt>
+          <dd>{model.shortCount}</dd>
+        </div>
+        <div className="inv-stat">
+          <dt>미입력</dt>
+          <dd>{model.uncountedCount}</dd>
+        </div>
+        <div className="inv-stat">
+          <dt>마지막 마감</dt>
+          <dd>{model.lastClose ?? "아직 없음"}</dd>
+        </div>
+      </dl>
       <div className="row">
-        <p className="grow">
-          {`부족 ${model.shortCount}개 · 미입력 ${model.uncountedCount}개 · 마지막 마감 ${model.lastClose ?? "아직 없음"}`}
-        </p>
+        <span className="grow" />
         <button type="button" className="btn primary" onClick={onStartClose}>
           하루 마감 하기
         </button>

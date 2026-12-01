@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * 디자인 V2의 뼈대. 왼쪽 메뉴 | 헤더 / 본문 + 오른쪽 패널. 내용은 props로만 받는다.
+ * 디자인 V3의 뼈대. 왼쪽 메뉴 | 위쪽 로고와 맥락 줄 / 본문 패널 + 오른쪽 패널 / 아래 안내. 내용은 props로만 받는다.
  * 바깥 app-viewport가 폭 기준 컨테이너라 창이 아니라 뼈대가 놓인 폭으로 배치가 바뀐다(미리보기 프레임도 같다).
  */
 export function AppShell({ rail, header, side = null, mainId = "main", children }: Props) {
@@ -42,6 +42,7 @@ export function AppShell({ rail, header, side = null, mainId = "main", children 
             </main>
             {side !== null && <aside className="app-side">{side}</aside>}
           </div>
+          <p className="app-note">AI는 제안하고, 선택과 적용은 작가님이 결정해요.</p>
         </div>
       </div>
     </div>

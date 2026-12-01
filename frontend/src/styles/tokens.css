@@ -1,23 +1,30 @@
-/* 디자인 V2(design/2026-10-16-ux-v2)의 원시 값. 디자이너가 피그마에서 바꾼 값은 여기 한 곳만 고친다. */
+/* 디자인 V3(design/2026-12-01-sihyeon-handoff, 시현 Figma 1448:28)의 원시 값. 디자이너가 피그마에서 바꾼 값은 여기 한 곳만 고친다. */
 :root {
   /* 색 */
-  --color-paper: #f7f7f7;
+  --color-paper: #fbfbfb;
   --color-surface: #ffffff;
-  --color-ink: #202020;
-  --color-muted: #707070;
-  --color-line: #bfbfbf;
-  --color-line-soft: #e0e0e0;
-  --color-accent: #800122;
-  --color-tint: #f5f5f5;
-  --color-soft: #f2f2f2;
-  --color-error: #a31b25;
+  --color-ink: #152238;
+  --color-muted: #475569;
+  --color-line: #d4dce8;
+  --color-line-soft: #e7ecf3;
+  --color-accent: #0056ff;
+  --color-tint: #f2f7ff;
+  --color-soft: #f4f6fb;
+  --color-error: #b33d35;
   --color-on-accent: #ffffff;
+  --color-disabled: #e7ecf3;
+  --color-on-disabled: #9aa8ba;
+  --color-nav-active: #2277ff;
   --color-backdrop: rgba(0, 0, 0, 0.16);
+  /* 디자인 'Soft Ambient' 배경: 오른쪽 아래(화면 밖)에 중심을 둔 원형 파랑. 원본(#a9c8ff·#e6eeff)보다 조금 진하고 넓게 — 흰 화면으로 보이지 않게 */
+  --gradient-ambient: radial-gradient(ellipse 130% 125% at 75% 115%, rgba(150, 188, 255, 0.6) 0%, rgba(169, 200, 255, 0.42) 35%, rgba(222, 233, 255, 0.55) 65%, rgba(255, 255, 255, 0) 100%);
+  --shadow-panel: 0 12px 40px rgba(21, 34, 56, 0.08);
   --shadow-raised: 0 24px 70px rgba(0, 0, 0, 0.13);
   --shadow-toast: 0 8px 28px rgba(0, 0, 0, 0.13);
 
   /* 글꼴 */
   --font-family: "Noto Sans KR", sans-serif;
+  --font-brand: "Sora", sans-serif;
   --font-regular: 400;
   --font-medium: 500;
   --font-bold: 700;
@@ -26,7 +33,7 @@
   --text-xs: 12px;
   --text-xs-line: 18px;
   --text-sm: 14px;
-  --text-sm-line: 21px;
+  --text-sm-line: 20px;
   --text-md: 16px;
   --text-md-line: 26px;
   --text-lg: 20px;
@@ -34,13 +41,13 @@
   --text-xl: 24px;
   --text-xl-line: 36px;
   --text-2xl: 28px;
-  --text-2xl-line: 42px;
-  --text-3xl: 36px;
-  --text-3xl-line: 54px;
+  --text-2xl-line: 40px;
+  --text-3xl: 30px;
+  --text-3xl-line: 36px;
   --text-2xs: 11px;
   --text-note: 13px;
   --text-image-symbol: 28px;
-  --text-brand-compact: 17px;
+  --text-brand-compact: 17.6px;
 
   /* 간격 */
   --space-1: 4px;
@@ -57,6 +64,7 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
+  --radius-xl: 24px;
   --radius-pill: 999px;
 
   /* 크기 */
@@ -71,19 +79,19 @@
 
   /* 레이아웃 */
   --page-min-width: 360px;
-  --rail-width: 80px;
-  --rail-item-width: 64px;
-  --header-height: 72px;
-  --header-brand-width: 216px;
+  --rail-width: 96px;
+  --rail-item-width: 72px;
+  --rail-item-height: 82px;
   --header-project-width: 280px;
   --header-action-width: 160px;
-  --side-width: 384px;
+  --side-width: 300px;
   --content-max: 1432px;
   --preview-desktop: 1512px;
   --preview-mobile: 390px;
-  --request-max: 960px;
+  --request-max: 936px;
   --send-width: 160px;
   --summary-label-width: 88px;
+  --inv-filter-query-min: 220px;
   --image-slot-min: 160px;
   --image-slot-max: 280px;
   --mode-card-height: 320px;

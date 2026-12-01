@@ -1,19 +1,18 @@
 /* 재고 화면: 탭 줄, 표(좁으면 카드 목록), 상태 배지. 값은 tokens.css의 토큰만 쓴다. */
 .inv-tabs {
   display: flex; flex-wrap: wrap; gap: var(--space-2);
-  border-bottom: var(--line-width) solid var(--color-line-soft);
   margin-bottom: var(--space-4);
 }
 .inv-tab {
-  min-height: var(--control-height-compact); padding: 0 var(--space-4);
-  border: 0; border-bottom: var(--current-mark) solid transparent; background: transparent;
-  color: var(--color-muted); font: inherit; font-size: var(--text-sm); cursor: pointer;
+  min-height: var(--control-height); padding: 0 var(--space-6);
+  border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface);
+  color: var(--color-ink); font: inherit; font-size: var(--text-sm); cursor: pointer;
 }
 .inv-tab[aria-current="page"], .inv-tab[aria-selected="true"] {
-  color: var(--color-ink); font-weight: var(--font-bold); border-bottom-color: var(--color-accent);
+  background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold);
 }
 
-.data-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); line-height: var(--text-sm-line); }
+.data-table { width: 100%; border-collapse: collapse; background: var(--color-surface); font-size: var(--text-sm); line-height: var(--text-sm-line); }
 .data-table caption {
   position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
@@ -47,12 +46,14 @@
   .data-table td::before { content: attr(data-label); color: var(--color-muted); text-align: start; }
 }
 
-/* 검색·분류: 좁으면 줄을 바꾸고 이름표는 한 줄로 둔다 */
-.inv-filter { flex-wrap: wrap; align-items: center; }
-.inv-filter > label { flex: none; white-space: nowrap; }
+/* 검색·분류: 이름표는 입력 위에 굵게, 좁으면 줄을 바꾼다 */
+.inv-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.inv-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.inv-field-query { flex: 1 1 var(--inv-filter-query-min); }
+.inv-field > label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-bold); white-space: nowrap; }
 /* 검색 칸은 옆 분류 선택 칸(base.css의 select)과 같은 높이·테두리로 맞춘다 */
-.inv-filter > input {
-  flex: 1 1 0;
+.inv-field > input {
+  width: 100%;
   min-width: 0;
   padding: 10px var(--space-3);
   border: var(--line-width) solid var(--color-line);
@@ -95,4 +96,20 @@
 @container app (max-width: 719px) {
   .inv-line > *, .inv-order-line > * { flex: 1 1 100%; }
   .inv-order-line > input[inputmode] { max-width: none; }
+}
+
+/* 현황 요약: 숫자 카드 줄(좁으면 2열, 더 좁으면 1열) */
+.inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.inv-stat {
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-5);
+  background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
+}
+.inv-stat dt { margin: 0; font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-muted); }
+.inv-stat dd { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl-line); font-weight: var(--font-bold); overflow-wrap: anywhere; }
+@container app (max-width: 719px) {
+  .inv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .inv-stat { padding: var(--space-4); }
+}
+@container app (max-width: 419px) {
+  .inv-summary { grid-template-columns: minmax(0, 1fr); }
 }

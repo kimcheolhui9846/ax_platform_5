@@ -14,20 +14,25 @@ export function Header({ project, phase, onPickTask, pickDisabled = false, hint 
   const steps = headerSteps(phase);
   return (
     <header className="app-header">
-      <div className="header-brand">◈ 창작자 AX</div>
-      <div className="header-project">{project ?? "내 창작 작업 공간"}</div>
-      <div className="header-steps">
-        {steps.length === 0
-          ? hint
-          : steps.map(({ label, current }, i) => (
-              <span key={label} className={current ? "header-step is-current" : "header-step"}>
-                {`${i + 1} ${label}`}
-              </span>
-            ))}
+      <div className="header-logo">
+        <div className="header-brand">창작자 AX</div>
+        <div className="header-tagline">창작자를 위한 AI 코칭</div>
       </div>
-      <button type="button" className="btn" disabled={pickDisabled} onClick={onPickTask}>
-        과제 선택
-      </button>
+      <div className="header-context">
+        <div className="header-project">{project ?? "내 창작 작업 공간"}</div>
+        <div className="header-steps">
+          {steps.length === 0
+            ? hint
+            : steps.map(({ label, current }, i) => (
+                <span key={label} className={current ? "header-step is-current" : "header-step"}>
+                  {`${i + 1} ${label}`}
+                </span>
+              ))}
+        </div>
+        <button type="button" className="btn" disabled={pickDisabled} onClick={onPickTask}>
+          과제 선택
+        </button>
+      </div>
     </header>
   );
 }
