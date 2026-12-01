@@ -117,7 +117,6 @@ function partFrame(id: string, title: string, content: JSX.Element): Frame {
 
 const SESSION_ID = SESSION_QUESTION.session_id;
 const request: Route = { name: "request", task: PRODUCT.task_type, from: null };
-const mode: Route = { name: "mode", task: PRODUCT.task_type, from: null };
 const question: Route = { name: "question", sessionId: SESSION_ID };
 const confirm: Route = { name: "confirm", sessionId: SESSION_ID };
 const failed: Route = { name: "failed", sessionId: SESSION_ID };
@@ -170,7 +169,6 @@ export const FRAMES: Frame[] = [
     noticeAcknowledged: false,
     guideAutoOpen: false,
   }),
-  frame("mode", "02 코칭 모드 선택", mode, { kind: "mode", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true }),
   frame("question", "질문 · 기본", question, { kind: "question", task: PRODUCT, session: SESSION_QUESTION, question: QUESTION, draft: "", draftKey: PREVIEW_KEY, helpOpen: false }),
   frame("question-help", "질문 · 왜 묻나요? 펼침", question, {
     kind: "question",

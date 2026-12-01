@@ -28,7 +28,6 @@ export type ScreenModel =
   | { kind: "work"; sessions: SessionSummary[] }
   | { kind: "documents"; sessions: SessionSummary[] }
   | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean; guideAutoOpen: boolean }
-  | { kind: "mode"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
   | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string; helpOpen: boolean }
   | { kind: "revise"; task: TaskSummary; session: SessionView; item: EditableFlowItem; draft: string; draftKey: string }
   | { kind: "generating"; task: TaskSummary; session: SessionView }
@@ -71,8 +70,7 @@ function resolve(state: AppState): ScreenModel {
     case "documents":
       if (state.sessions === null) return LOADING;
       return route.name === "work" ? { kind: "work", sessions: state.sessions } : { kind: "documents", sessions: state.sessions };
-    case "request":
-    case "mode": {
+    case "request": {
       const task = findTask(state.tasks, route.task);
       if (task === null || state.form === null || state.form.task_type !== route.task) return LOADING;
       // 이어 가는 화면은 가져올 내용 미리보기가 올 때까지 기다린다. 못 받았으면 가져오지 않고 계속할 수 있게 연다
@@ -83,7 +81,7 @@ function resolve(state: AppState): ScreenModel {
       if (key !== null && !loaded && !carryFailed) return LOADING;
       const context = loaded ? (state.carry?.context ?? null) : null;
       const data = { task, form: state.form, draft: state.drafts[route.task] ?? "", context, carryFailed, noticeAcknowledged: state.notices[route.task] === true };
-      return route.name === "request" ? { kind: "request", ...data, guideAutoOpen: state.guideSeen[route.task] === false } : { kind: "mode", ...data };
+      return { kind: "request", ...data, guideAutoOpen: state.guideSeen[route.task] === false };
     }
     default: {
       const session = state.session;

@@ -12,12 +12,12 @@ export type AppState = {
   tasks: TaskSummary[] | null; // 아직 받지 않았으면 null
   glossary: GlossaryTerm[]; // 용어 풀이. 화면 불러오기와 따로 받고, 못 받으면 비어 있다(표시만 빠진다)
   sessions: SessionSummary[] | null; // 내 세션 목록. 목록 화면(홈·내 작업·결과물)에 새로 들어올 때마다 다시 받는다
-  form: TaskForm | null; // 지금 과제의 입력 양식(요청·모드 화면)
+  form: TaskForm | null; // 지금 과제의 입력 양식(요청 화면)
   session: SessionView | null;
   sessionOutdated: boolean; // 결과를 만들었거나 생성이 실패해 서버 세션이 바뀌었다. 다시 받아야 한다
   result: ResultView | null;
   version: VersionView | null; // 버전 보기·저장 완료 화면의 버전
-  carry: { task: string; key: string; context: SessionContext } | null; // 이어 갈 이전 작업에서 가져올 내용 미리보기(요청·모드 화면)
+  carry: { task: string; key: string; context: SessionContext } | null; // 이어 갈 이전 작업에서 가져올 내용 미리보기(요청 화면)
   evidence: { sessionId: string; items: EvidenceItem[] } | null; // 근거 검토 화면의 자료
   nextTasks: { sessionId: string; version: number; items: NextTaskItem[] } | null; // 과제 고르기 목록(그 결과 버전에서 이어 갈 과제)
   assets: Images; // 결과 이미지(asset_id → data URL). 화면 불러오기와 따로 받는다
@@ -158,7 +158,7 @@ function navigate(state: AppState, route: Route): AppState {
   };
 }
 
-/** 같은 과제의 요청·모드 화면으로 옮기면 미리보기를 둔다. */
+/** 같은 과제의 요청 화면으로 옮기면 미리보기를 둔다. */
 function keepCarry(carry: AppState["carry"], route: Route): AppState["carry"] {
   const task = taskOf(route);
   return carry !== null && carry.task === task ? carry : null;

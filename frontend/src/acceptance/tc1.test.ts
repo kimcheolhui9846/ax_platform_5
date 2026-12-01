@@ -79,7 +79,6 @@ const SAVED_VERSION = makeVersionView({
 
 const SID = ASKING.session_id;
 const REQUEST: Route = { name: "request", task: "product_planning", from: null };
-const MODE: Route = { name: "mode", task: "product_planning", from: null };
 const QUESTION: Route = { name: "question", sessionId: SID };
 const CONFIRM: Route = { name: "confirm", sessionId: SID };
 const RESULT_ROUTE: Route = { name: "result", sessionId: SID };
@@ -132,10 +131,9 @@ const QUESTION_FLOW: Transition[] = [
     actions: [{ type: "navigated", route: REQUEST }, requested(1, "form:product_planning"), { type: "formLoaded", seq: 1, form: FORM }],
     screen: "request",
   },
-  { name: "요청 → 모드(다음)", from: at(REQUEST, { form: FORM }), actions: [{ type: "navigated", route: MODE }], screen: "mode" },
   {
-    name: "모드 → 첫 질문(모드 선택, 세션 만들기 응답)",
-    from: at(MODE, { form: FORM }),
+    name: "요청 → 첫 질문(코칭 시작, 세션 만들기 응답)",
+    from: at(REQUEST, { form: FORM }),
     actions: [requested(1, null), { type: "sessionLoaded", seq: 1, session: ASKING, next: QUESTION, noticeConsumed: "product_planning", notice: null }],
     screen: "question:q_next",
   },
@@ -228,7 +226,7 @@ const LIST_FLOW: Transition[] = [
 ];
 
 describe("TC1 화면 전환 계산 시간", () => {
-  it("TC1-1 질문 흐름의 화면 전환(홈→요청→모드→질문→확인·답 고치기)은 0.5ms 이하", () => {
+  it("TC1-1 질문 흐름의 화면 전환(홈→요청→질문→확인·답 고치기)은 0.5ms 이하", () => {
     check(QUESTION_FLOW);
   });
 

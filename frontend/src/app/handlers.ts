@@ -71,7 +71,7 @@ const NAV_ROUTES: Record<NavKey, Route> = {
 
 type Deps = {
   state: Pick<AppState, "session" | "drafts" | "result" | "notices" | "exporting">;
-  /** 요청·모드 화면이면 그 화면(과제·이어 가는 출처). 아니면 null. */
+  /** 요청 화면이면 그 화면(과제·이어 가는 출처). 아니면 null. */
   carryScreen: CarryScreen | null;
   run: Runner;
   dispatch: (action: Action) => void;
@@ -138,13 +138,11 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, mar
     },
     // 입력 초안은 상태만 바꾼다. 저장소에는 App이 상태 변화를 따라 쓴다(지울 때도 같다)
     changeInput: (key, text) => dispatch({ type: "draftChanged", key, text }),
-    submitRequest: (task) => go({ name: "mode", task, from }),
-    editRequest: (task) => go({ name: "request", task, from }),
     // 안내 확인 여부는 그대로 보낸다. 확인하지 않았으면 서버가 거절한다(판정은 서버 한 곳)
     pickMode: (task, mode) => moveOn(() => createSession(task, state.drafts[task] ?? "", mode, from, state.notices[task] === true), task),
     acknowledgeNotice: (task, acknowledged) => dispatch({ type: "noticeChanged", task, acknowledged }),
     dropCarry: (task) => {
-      if (carryScreen !== null && carryScreen.task === task) go({ name: carryScreen.screen, task, from: null });
+      if (carryScreen !== null && carryScreen.task === task) go({ name: "request", task, from: null });
     },
     clearContext: () => {
       if (!session) return;

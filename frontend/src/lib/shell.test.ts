@@ -75,11 +75,10 @@ describe("묶음 2 주소의 단계와 메뉴", () => {
 });
 
 describe("routePhase", () => {
-  it("요청은 1단계, 모드·질문·고치기·확인은 2단계, 결과는 3단계, 홈·안내는 과제 밖이다", () => {
+  it("요청은 1단계, 질문·고치기·확인은 2단계, 결과는 3단계, 홈·안내는 과제 밖이다", () => {
     expect(routePhase({ name: "home" })).toBeNull();
     expect(routePhase({ name: "guide" })).toBeNull();
     expect(routePhase({ name: "request", task: "t", from: null })).toBe(0);
-    expect(routePhase({ name: "mode", task: "t", from: null })).toBe(1);
     expect(routePhase({ name: "question", sessionId: "s" })).toBe(1);
     expect(routePhase({ name: "revise", sessionId: "s", questionId: "q" })).toBe(1);
     expect(routePhase({ name: "confirm", sessionId: "s" })).toBe(1);

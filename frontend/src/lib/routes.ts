@@ -14,7 +14,6 @@ export type Route =
   | { name: "documents" }
   | { name: "inventory"; tab: InventoryTab }
   | { name: "request"; task: string; from: CarrySource | null }
-  | { name: "mode"; task: string; from: CarrySource | null }
   | { name: "question"; sessionId: string }
   | { name: "revise"; sessionId: string; questionId: string }
   | { name: "confirm"; sessionId: string }
@@ -29,6 +28,7 @@ export type Route =
 
 export const HOME: Route = { name: "home" };
 
+// "mode"는 예전 주소(모드 화면이 있던 때). 요청 화면으로 읽는다
 const TASK_VIEWS = new Set(["request", "mode"]);
 const VERSION_NUMBER = /^[1-9]\d*$/;
 const SECTION_ORDER = /^\d+$/;
@@ -82,9 +82,9 @@ function sessionView(sessionId: string, view: string): Route | null {
   }
 }
 
-/** 과제 화면(요청·모드). */
-function taskView(view: string, task: string, from: CarrySource | null): Route {
-  return view === "request" ? { name: "request", task, from } : { name: "mode", task, from };
+/** 과제 화면(요청). 세션 전이라 과제 이름으로 연다. */
+function taskView(task: string, from: CarrySource | null): Route {
+  return { name: "request", task, from };
 }
 
 /** [순수] 해시를 주소로. 모르는 모양은 홈이다. */
@@ -94,10 +94,10 @@ export function parseRoute(hash: string): Route {
   if (first === "inventory" && parts.length <= 2) return inventoryView(second) ?? HOME;
   if (parts.length === 1) return page(first) ?? HOME;
   if (parts.length === 2 && first !== "s" && TASK_VIEWS.has(second)) {
-    return taskView(second, first, null);
+    return taskView(first, null);
   }
   if (parts.length === 5 && first !== "s" && TASK_VIEWS.has(second) && third === "from" && VERSION_NUMBER.test(parts[4])) {
-    return taskView(second, first, { sessionId: fourth, version: Number(parts[4]) });
+    return taskView(first, { sessionId: fourth, version: Number(parts[4]) });
   }
   if (first === "s" && parts.length === 3) return sessionView(second, third) ?? HOME;
   if (first === "s" && parts.length === 4 && third === "question") {
@@ -132,7 +132,6 @@ export function toHash(route: Route): string {
     case "inventory":
       return route.tab === "stock" ? "#/inventory" : `#/inventory/${route.tab}`;
     case "request":
-    case "mode":
       return `#/${e(route.task)}/${route.name}${route.from ? `/from/${e(route.from.sessionId)}/${route.from.version}` : ""}`;
     case "revise":
       return `#/s/${e(route.sessionId)}/question/${e(route.questionId)}`;
@@ -159,7 +158,6 @@ export function contextOf(route: Route): string {
     case "inventory":
       return route.name;
     case "request":
-    case "mode":
       return `task:${route.task}`;
     default:
       return `session:${route.sessionId}`;
@@ -172,22 +170,22 @@ export function isListRoute(route: Route): boolean {
 }
 
 export function taskOf(route: Route): string | null {
-  return route.name === "request" || route.name === "mode" ? route.task : null;
+  return route.name === "request" ? route.task : null;
 }
 
 export function sessionIdOf(route: Route): string | null {
   return "sessionId" in route ? route.sessionId : null;
 }
 
-/** [순수] 요청·모드 주소가 이어 가는 이전 작업. 다른 주소나 출처가 없으면 null. */
+/** [순수] 요청 주소가 이어 가는 이전 작업. 다른 주소나 출처가 없으면 null. */
 export function carryOf(route: Route): CarrySource | null {
-  return route.name === "request" || route.name === "mode" ? route.from : null;
+  return route.name === "request" ? route.from : null;
 }
 
-/** 요청·모드 화면에 있다는 사실과 그 화면의 과제·이어 가는 출처. 다른 화면이면 null이다. */
-export type CarryScreen = { screen: "request" | "mode"; task: string; from: CarrySource | null };
+/** 요청 화면에 있다는 사실과 그 화면의 과제·이어 가는 출처. 다른 화면이면 null이다. */
+export type CarryScreen = { task: string; from: CarrySource | null };
 
-/** [순수] 지금 주소가 요청·모드 화면이면 그 화면을 이동할 때 필요한 값만 꺼낸다. */
+/** [순수] 지금 주소가 요청 화면이면 그 화면을 이동할 때 필요한 값만 꺼낸다. */
 export function carryScreenOf(route: Route): CarryScreen | null {
-  return route.name === "request" || route.name === "mode" ? { screen: route.name, task: route.task, from: route.from } : null;
+  return route.name === "request" ? { task: route.task, from: route.from } : null;
 }
