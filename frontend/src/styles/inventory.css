@@ -12,16 +12,22 @@
   background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold);
 }
 
-.data-table { width: 100%; border-collapse: collapse; background: var(--color-surface); font-size: var(--text-sm); line-height: var(--text-sm-line); }
+.data-table {
+  width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface);
+  font-size: var(--text-sm); line-height: var(--text-sm-line);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-panel); overflow: hidden;
+}
 .data-table caption {
   position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
 .data-table th, .data-table td {
-  padding: var(--space-3) var(--space-4); text-align: start;
+  padding: var(--space-4) var(--space-5); text-align: start;
   border-bottom: var(--line-width) solid var(--color-line-soft);
 }
-.data-table th { color: var(--color-muted); font-weight: var(--font-medium); background: var(--color-tint); }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table th { color: var(--color-ink); font-weight: var(--font-bold); background: var(--color-soft); }
+.data-table td input, .data-table td select { background: var(--color-surface); border-radius: var(--radius-md); }
 .data-table .num { text-align: end; font-variant-numeric: tabular-nums; }
 .data-table-empty { color: var(--color-muted); padding: var(--space-6) var(--space-4); text-align: center; }
 
@@ -38,8 +44,9 @@
   .data-table thead { position: absolute; clip-path: inset(50%); overflow: hidden; width: var(--line-width); height: var(--line-width); }
   .data-table tr {
     display: block; margin-bottom: var(--space-3); background: var(--color-surface);
-    border: var(--line-width) solid var(--color-line-soft); border-radius: var(--radius-md);
+    border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
   }
+  .data-table { box-shadow: none; background: none; border-radius: 0; }
   .data-table td, .data-table .num {
     display: flex; justify-content: space-between; gap: var(--space-3); text-align: end;
   }
@@ -66,7 +73,16 @@
 .inv-count { display: flex; align-items: center; gap: var(--space-3); }
 .inv-count > label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
 .inv-count > input { flex: 0 1 auto; min-width: 0; }
-.inv-count-list { list-style: none; margin: 0; padding: 0; }
+.inv-count-list {
+  list-style: none; margin: 0; padding: 0; background: var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-panel); overflow: hidden;
+}
+.inv-count-list > li { padding: var(--space-4) var(--space-5); border-bottom: var(--line-width) solid var(--color-line-soft); }
+.inv-count-list > li:last-child { border-bottom: 0; }
+.inv-count > label > span:first-child { font-weight: var(--font-bold); }
+.inv-count > input { background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-md); padding: 10px var(--space-3); }
+/* 하루 마감 아래 버튼 줄은 오른쪽 정렬 */
+.inv-close-actions { justify-content: flex-end; }
 
 /* 품목 일괄 등록 줄: 넓으면 한 줄, 좁으면 두 칸씩(이름과 줄 빼기는 한 줄 전체) */
 .inv-bulk-row {
@@ -97,6 +113,10 @@
   .inv-line > *, .inv-order-line > * { flex: 1 1 100%; }
   .inv-order-line > input[inputmode] { max-width: none; }
 }
+
+/* 목록 항목·카드: 굵은 제목 + muted 한 줄 */
+.inv-list > li, .inv-lines > li { background: var(--color-surface); }
+.inv-line-name { font-weight: var(--font-bold); }
 
 /* 현황 요약: 숫자 카드 줄(좁으면 2열, 더 좁으면 1열) */
 .inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
