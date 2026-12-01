@@ -11,7 +11,7 @@ from tests.conftest import api_client
 BASE = "/api/v1/inventory"
 ADDRESS = "서울시 어딘가 1"
 POLICY = {"min_stock": "20", "target_stock": "50", "purchase_unit": "10", "lead_days": 3, "unit_price": "1000"}
-AUTO_ON = {"enabled": True, "consent": True, "per_order_limit": "100000", "monthly_limit": "500000"}
+AUTO_ON = {"enabled": True, "consent": True, "per_order_limit": "100000", "monthly_limit": "500000", "method": "auto"}
 CLOSE_DAY = "2026-11-08"
 
 
@@ -157,3 +157,23 @@ def test_tc9_6_한도를_넘는_자동_주문은_줄이지_않고_보류(client)
     assert (outcome["order_id"], outcome["status"], outcome["hold_reason"]) == (None, None, "limit_exceeded")
     assert closed["inventory"]["orders"] == []
     assert [h["reason"] for h in closed["inventory"]["holds"]] == ["limit_exceeded"]
+
+
+def test_tc9_7_알림_후_확인으로_둔_품목은_주문하지_않고_확인_대기를_남기고_주문하기로_주문(client):
+    set_address(client)
+    item = add_item(client, "원단", add_supplier(client))
+    confirm_on = AUTO_ON | {"method": "confirm"}
+    assert client.put(f"{BASE}/items/{item}/auto-order", json=confirm_on).status_code == 200
+
+    closed = close(client, {item: "5"}, confirmed=[item])
+
+    assert closed["inventory"]["orders"] == []
+    [pending] = closed["inventory"]["pending_orders"]
+    assert (pending["status"], D(pending["quantity"])) == ("pending", D(50))
+    assert [a["kind"] for a in closed["inventory"]["alerts"]] == ["needs_confirm"]
+
+    ordered = client.post(f"{BASE}/pending-orders/{pending['pending_id']}/confirm").json()
+
+    assert ordered["order"]["status"] == "accepted" and ordered["order"]["origin"] == "auto"
+    assert [p["status"] for p in ordered["inventory"]["pending_orders"]] == ["ordered"]
+    assert D(row_of(ordered["inventory"], item)["in_transit"]) == D(50)

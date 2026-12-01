@@ -19,6 +19,8 @@ from app.core.messages import (
     INVENTORY_NEGATIVE_STOCK_MESSAGE,
     INVENTORY_NOT_ORDERABLE_MESSAGE,
     INVENTORY_ORDER_NOT_FOUND_MESSAGE,
+    INVENTORY_PENDING_CLOSED_MESSAGE,
+    INVENTORY_PENDING_NOT_FOUND_MESSAGE,
     INVENTORY_ORDER_NOT_RECEIVABLE_MESSAGE,
     INVENTORY_OVER_RECEIPT_MESSAGE,
     INVENTORY_POLICY_REQUIRED_MESSAGE,
@@ -37,11 +39,14 @@ from app.inventory import advisor
 from app.inventory.errors import InventoryError, InventoryNotFound
 from app.inventory.models import (
     AdjustEntry,
+    AlertKind,
+    AutoMethod,
     AutoOrderSetting,
     Close,
     CountEntry,
     Hold,
     HoldReason,
+    InventoryAlert,
     InventorySettings,
     InventoryState,
     Item,
@@ -49,6 +54,8 @@ from app.inventory.models import (
     OrderLine,
     OrderOrigin,
     OrderStatus,
+    PendingAutoOrder,
+    PendingStatus,
     PolicySuggestion,
     Procurement,
     ReceiptEntry,
@@ -60,6 +67,7 @@ from app.inventory.rules import (
     OPEN_STATUSES,
     Anomaly,
     AutoAction,
+    confirm_blocker,
     daily_usage,
     find_anomalies,
     has_unknown_order,
@@ -82,6 +90,8 @@ from app.schemas.inventory import (
 )
 
 logger = logging.getLogger(__name__)
+
+ALERT_LIMIT = 100  # 알림은 최근 100개만 남긴다(오래된 것부터 버림)
 
 _KEEP_WHEN_NULL = ("name", "kind", "unit", "procurement", "archived")
 
@@ -241,12 +251,55 @@ def _replace_order(state: InventoryState, order: Order) -> None:
 
 def _hold(
     state: InventoryState, item_id: str, reason: HoldReason, order_id: str | None = None, current_unit_price: Decimal | None = None
-) -> None:
-    """같은 품목·같은 사유·같은 주문의 미해결 보류가 있으면 새로 만들지 않는다.
-    주문 없는 보류(자동 주문 계획의 보류)는 품목·사유마다 하나다."""
+) -> bool:
+    """같은 품목·같은 사유·같은 주문의 미해결 보류가 있으면 새로 만들지 않는다(False).
+    주문 없는 보류(자동 주문 계획의 보류)는 품목·사유마다 하나다. 새로 만들었으면 True."""
     if any(h.item_id == item_id and h.reason is reason and h.order_id == order_id and not h.resolved for h in state.holds):
-        return
+        return False
     state.holds.append(Hold(item_id=item_id, reason=reason, order_id=order_id, current_unit_price=current_unit_price))
+    return True
+
+
+def _alert(state: InventoryState, alert: InventoryAlert) -> None:
+    """알림을 끝에 붙이고 ALERT_LIMIT을 넘으면 오래된 것부터 버린다."""
+    state.alerts.append(alert)
+    del state.alerts[: max(0, len(state.alerts) - ALERT_LIMIT)]
+
+
+def _alert_order_result(state: InventoryState, order: Order, new_holds: Sequence[Hold]) -> None:
+    """방금 낸 주문의 결과 알림. 보류가 새로 생겼으면 실패, 접수됐으면 접수 알림(이미 있던 보류는 알리지 않는다)."""
+    item_id = order.lines[0].item_id
+    if new_holds:
+        _alert(
+            state,
+            InventoryAlert(
+                kind=AlertKind.FAILED, item_id=item_id, quantity=order.lines[0].quantity, amount=order.total,
+                order_id=order.order_id, hold_reason=new_holds[0].reason,
+            ),
+        )
+    elif order.status not in (OrderStatus.REJECTED, OrderStatus.UNKNOWN):
+        _alert(
+            state,
+            InventoryAlert(
+                kind=AlertKind.ORDERED, item_id=item_id, quantity=order.lines[0].quantity, amount=order.total, order_id=order.order_id
+            ),
+        )
+
+
+def _upsert_pending(
+    state: InventoryState, item_id: str, close_id: str, quantity: Decimal, unit_price: Decimal, amount: Decimal
+) -> PendingAutoOrder:
+    """품목마다 대기 중인 제안은 하나다. 있으면 새 값으로 바꾸고 없으면 만든다."""
+    existing = next((p for p in state.pending_orders if p.item_id == item_id and p.status is PendingStatus.PENDING), None)
+    if existing is None:
+        pending = PendingAutoOrder(item_id=item_id, close_id=close_id, quantity=quantity, unit_price=unit_price, amount=amount)
+        state.pending_orders.append(pending)
+        return pending
+    updated = existing.model_copy(
+        update={"close_id": close_id, "quantity": quantity, "unit_price": unit_price, "amount": amount, "updated_at": utcnow()}
+    )
+    state.pending_orders = [updated if p.pending_id == existing.pending_id else p for p in state.pending_orders]
+    return updated
 
 
 def _hold_for_reply(state: InventoryState, order: Order) -> None:
@@ -428,6 +481,8 @@ def set_auto_order(state: InventoryState, item_id: str, request: AutoOrderReques
         consented_at=consented_at,
         per_order_limit=request.per_order_limit,
         monthly_limit=request.monthly_limit,
+        method=request.method,
+        notify_before=request.notify_before,
     )
     state.auto_orders[item_id] = setting
     return setting
@@ -441,23 +496,105 @@ def run_auto_orders(state: InventoryState, close: Close, supplier: SupplierProvi
     접수 불명 보류 덕분이다(거절된 품목은 보류를 풀면 다음 마감에 다시 주문한다)."""
     outcomes: list[AutoOrderOutcome] = []
     for decision in plan_auto_orders(state, utcnow()):
+        item = find_item(state, decision.item_id)
         if decision.action is AutoAction.HOLD:
-            _hold(state, decision.item_id, decision.reason)
-            outcomes.append(AutoOrderOutcome(item_id=decision.item_id, order_id=None, status=None, hold_reason=decision.reason))
+            if _hold(state, item.item_id, decision.reason):
+                _alert(
+                    state,
+                    InventoryAlert(
+                        kind=AlertKind.FAILED, item_id=item.item_id, quantity=decision.quantity, amount=decision.amount,
+                        hold_reason=decision.reason,
+                    ),
+                )
+            outcomes.append(
+                AutoOrderOutcome(item_id=item.item_id, order_id=None, status=None, hold_reason=decision.reason, pending_id=None)
+            )
             continue
-        request_id = f"auto:{close.close_id}:{decision.item_id}"
+        setting = state.auto_orders[item.item_id]
+        unit_price = state.policies[item.item_id].unit_price
+        if setting.method is AutoMethod.CONFIRM:
+            # 알림 후 확인: 거래처를 부르지 않고 확인 대기를 남긴다(주문은 사용자가 확인할 때 낸다)
+            pending = _upsert_pending(state, item.item_id, close.close_id, decision.quantity, unit_price, decision.amount)
+            _alert(
+                state,
+                InventoryAlert(
+                    kind=AlertKind.NEEDS_CONFIRM, item_id=item.item_id, quantity=decision.quantity, amount=decision.amount,
+                    pending_id=pending.pending_id,
+                ),
+            )
+            outcomes.append(
+                AutoOrderOutcome(item_id=item.item_id, order_id=None, status=None, hold_reason=None, pending_id=pending.pending_id)
+            )
+            continue
+        # 알림 후 확인일 때 남은 확인 대기는 이 주문과 겹치므로 넘김으로 닫는다(두 번 주문되지 않게)
+        waiting = next((p for p in state.pending_orders if p.item_id == item.item_id and p.status is PendingStatus.PENDING), None)
+        if waiting is not None:
+            _close_pending(state, waiting, status=PendingStatus.DISMISSED)
+        request_id = f"auto:{close.close_id}:{item.item_id}"
         order = next((o for o in state.orders if o.request_id == request_id), None)
         if order is None:
-            item = find_item(state, decision.item_id)
-            line = OrderLine(item_id=item.item_id, quantity=decision.quantity, unit_price=state.policies[item.item_id].unit_price)
+            if setting.notify_before:
+                _alert(
+                    state,
+                    InventoryAlert(
+                        kind=AlertKind.BEFORE_ORDER, item_id=item.item_id, quantity=decision.quantity, amount=decision.amount
+                    ),
+                )
+            holds_before = len(state.holds)
+            line = OrderLine(item_id=item.item_id, quantity=decision.quantity, unit_price=unit_price)
             order = _submit(
                 state, request_id=request_id, supplier_id=item.supplier_id, lines=[line], origin=OrderOrigin.AUTO, supplier=supplier
             )
+            _alert_order_result(state, order, state.holds[holds_before:])
         hold = next((h for h in state.holds if h.order_id == order.order_id and not h.resolved), None)
         outcomes.append(
-            AutoOrderOutcome(item_id=decision.item_id, order_id=order.order_id, status=order.status, hold_reason=hold.reason if hold else None)
+            AutoOrderOutcome(
+                item_id=item.item_id, order_id=order.order_id, status=order.status, hold_reason=hold.reason if hold else None,
+                pending_id=None,
+            )
         )
     return outcomes
+
+
+def _find_pending(state: InventoryState, pending_id: str) -> PendingAutoOrder:
+    """대기 중인 확인 대기를 찾는다. 없으면 404, 이미 주문했거나 넘겼으면 422."""
+    pending = next((p for p in state.pending_orders if p.pending_id == pending_id), None)
+    if pending is None:
+        raise InventoryNotFound(INVENTORY_PENDING_NOT_FOUND_MESSAGE)
+    if pending.status is not PendingStatus.PENDING:
+        raise InventoryError(INVENTORY_PENDING_CLOSED_MESSAGE)
+    return pending
+
+
+def _close_pending(state: InventoryState, pending: PendingAutoOrder, **changes) -> PendingAutoOrder:
+    closed = pending.model_copy(update={**changes, "updated_at": utcnow()})
+    state.pending_orders = [closed if p.pending_id == pending.pending_id else p for p in state.pending_orders]
+    return closed
+
+
+def confirm_pending(state: InventoryState, pending_id: str, supplier: SupplierProvider) -> Order:
+    """알림 후 확인: 확인 대기를 그때 다시 검사하고 주문한다. 막히면 InventoryError(state는 그대로)."""
+    pending = _find_pending(state, pending_id)
+    request_id = f"auto:{pending.close_id}:{pending.item_id}"
+    order = next((o for o in state.orders if o.request_id == request_id), None)
+    if order is None:
+        blocker = confirm_blocker(state, pending, utcnow())
+        if blocker is not None:
+            raise InventoryError(blocker)
+        item = find_item(state, pending.item_id)
+        line = OrderLine(item_id=item.item_id, quantity=pending.quantity, unit_price=pending.unit_price)
+        holds_before = len(state.holds)
+        order = _submit(
+            state, request_id=request_id, supplier_id=item.supplier_id, lines=[line], origin=OrderOrigin.AUTO, supplier=supplier
+        )
+        _alert_order_result(state, order, state.holds[holds_before:])
+    _close_pending(state, pending, status=PendingStatus.ORDERED, order_id=order.order_id)
+    return order
+
+
+def dismiss_pending(state: InventoryState, pending_id: str) -> PendingAutoOrder:
+    """확인 대기를 주문하지 않고 넘긴다. 알림은 남기지 않는다."""
+    return _close_pending(state, _find_pending(state, pending_id), status=PendingStatus.DISMISSED)
 
 
 def suggest_policy(state: InventoryState, item_id: str, llm: LLMProvider) -> PolicySuggestion:

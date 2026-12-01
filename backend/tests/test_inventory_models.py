@@ -146,3 +146,10 @@ def test_empty_names_units_and_reasons_are_rejected():
         Supplier(name="")
     with pytest.raises(ValidationError):
         AdjustEntry(item_id="it_x", delta=Decimal(1), reason="")
+
+
+def test_old_auto_setting_and_state_without_new_fields_load_with_defaults():
+    setting = AutoOrderSetting.model_validate({"enabled": True, "per_order_limit": "1", "monthly_limit": "2"})
+    assert setting.method.value == "confirm" and setting.notify_before is True
+    state = InventoryState.model_validate({"owner_id": "client-aaaa"})
+    assert state.pending_orders == [] and state.alerts == []

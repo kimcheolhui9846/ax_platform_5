@@ -26,6 +26,8 @@ function view(items: ItemView[], over: Partial<InventoryView> = {}): InventoryVi
     last_close: null,
     orders: [],
     holds: [],
+    pending_orders: [],
+    alerts: [],
     ...over,
   };
 }
@@ -145,10 +147,16 @@ describe("closeModel", () => {
   });
   it("주문과 보류가 함께 있는 결과는 보류 한 건으로만 센다", () => {
     const auto: AutoOrderOutcome[] = [
-      { item_id: "a", order_id: "o1", status: "rejected", hold_reason: "out_of_stock" },
-      { item_id: "b", order_id: "o2", status: "accepted", hold_reason: null },
+      { item_id: "a", order_id: "o1", status: "rejected", hold_reason: "out_of_stock", pending_id: null },
+      { item_id: "b", order_id: "o2", status: "accepted", hold_reason: null, pending_id: null },
     ];
     expect(autoOrderSummary(auto)).toBe("주문 1건·보류 1건");
+  });
+  it("알림 후 확인으로 남은 확인 대기는 따로 센다", () => {
+    const auto: AutoOrderOutcome[] = [{ item_id: "a", order_id: null, status: null, hold_reason: null, pending_id: "pa-1" }];
+    expect(autoOrderSummary(auto)).toBe("주문 0건·보류 0건·확인 대기 1건");
+    const result = { close: {}, inventory: v, auto_orders: auto } as unknown as CloseView;
+    expect(closeModel(v, base({ result }), NO_FILTER).result?.rows[0].text).toBe("확인 대기");
   });
   it("없는 품목은 알 수 없는 품목으로 보인다", () => {
     const result = { close: {}, inventory: v, auto_orders: [{ item_id: "zzz", order_id: null, status: null, hold_reason: null }] } as unknown as CloseView;
@@ -156,8 +164,8 @@ describe("closeModel", () => {
   });
   it("저장 결과는 자동 주문 요약 문장과 행", () => {
     const auto: AutoOrderOutcome[] = [
-      { item_id: "a", order_id: "o1", status: "accepted", hold_reason: null },
-      { item_id: "b", order_id: null, status: null, hold_reason: "limit_exceeded" },
+      { item_id: "a", order_id: "o1", status: "accepted", hold_reason: null, pending_id: null },
+      { item_id: "b", order_id: null, status: null, hold_reason: "limit_exceeded", pending_id: null },
     ];
     const result = { close: {}, inventory: v, auto_orders: auto } as unknown as CloseView;
     const m = closeModel(v, base({ result }), NO_FILTER);

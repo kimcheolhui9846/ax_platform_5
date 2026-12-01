@@ -3,18 +3,20 @@ import type { FormEvent } from "react";
 
 import { receiptFormKey, receiptRequest, receiptStart } from "../../inventory/forms";
 import type { ReceiptFieldLine } from "../../inventory/forms";
-import type { HoldRow, OrderCard } from "../../inventory/orderModel";
+import type { HoldRow, OrderCard, PendingRow } from "../../inventory/orderModel";
 import type { InventoryCall } from "../../inventory/state";
 
 export type OrdersHandlers = {
   onRefreshOrder: (orderId: string) => void;
   onReceive: (orderId: string, lines: { item_id: string; quantity: string; already_counted: boolean }[]) => void;
   onResolveHold: (holdId: string) => void;
+  onConfirmPending: (pendingId: string) => void;
+  onDismissPending: (pendingId: string) => void;
   onReviewHold: (holdId: string) => void;
   onEdited: (form: "receipt") => void;
 };
 
-type Props = { orders: OrderCard[]; holds: HoldRow[]; saved: number; busy: InventoryCall | null; on: OrdersHandlers };
+type Props = { orders: OrderCard[]; holds: HoldRow[]; pending: PendingRow[]; saved: number; busy: InventoryCall | null; on: OrdersHandlers };
 
 /** 입고 양식: 줄마다 입고 수량(남은 수량으로 시작)과 이미 마감에서 셌어요. 판단은 forms.ts의 receiptRequest. */
 function ReceiptForm({ card, busy, onReceive, onEdited }: { card: OrderCard; busy: InventoryCall | null; onReceive: OrdersHandlers["onReceive"]; onEdited: () => void }) {
@@ -51,6 +53,28 @@ function ReceiptForm({ card, busy, onReceive, onEdited }: { card: OrderCard; bus
         </button>
       </div>
     </form>
+  );
+}
+
+function PendingItem({ row, busy, on }: { row: PendingRow; busy: InventoryCall | null; on: OrdersHandlers }) {
+  return (
+    <li className="card stack">
+      <div className="inv-line inv-wrap">
+        <strong className="inv-line-name">{row.name}</strong>
+        <span>{row.quantityText}</span>
+        <span>{`단가 ${row.unitPriceText}`}</span>
+        <span>{`금액 ${row.amountText}`}</span>
+        <span className="muted">{row.createdText}</span>
+      </div>
+      <div className="row inv-wrap">
+        <button type="button" className="btn primary" aria-label={`${row.name} 주문하기`} disabled={busy !== null} onClick={() => on.onConfirmPending(row.pendingId)}>
+          {busy === "order" ? "주문 중…" : "주문하기"}
+        </button>
+        <button type="button" className="btn" aria-label={`${row.name} 넘기기`} disabled={busy !== null} onClick={() => on.onDismissPending(row.pendingId)}>
+          {busy === "resolve" ? "처리 중…" : "넘기기"}
+        </button>
+      </div>
+    </li>
   );
 }
 
@@ -123,10 +147,20 @@ function OrderItem({ card, saved, busy, on }: { card: OrderCard; saved: number; 
   );
 }
 
-/** S10·S11 주문·입고 탭: 위에 보류, 아래에 주문 목록. */
-export function OrdersScreen({ orders, holds, saved, busy, on }: Props) {
+/** S10·S11 주문·입고 탭: 위에 확인 대기, 보류, 아래에 주문 목록. */
+export function OrdersScreen({ orders, holds, pending, saved, busy, on }: Props) {
   return (
     <div className="stack">
+      {pending.length > 0 && (
+        <section className="stack" aria-label="확인을 기다리는 자동 주문">
+          <h2>확인을 기다리는 자동 주문</h2>
+          <ul className="inv-list">
+            {pending.map((p) => (
+              <PendingItem key={p.pendingId} row={p} busy={busy} on={on} />
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="stack" aria-label="보류">
         <h2>보류</h2>
         {holds.length === 0 ? (

@@ -539,6 +539,8 @@ export const INVENTORY: InventoryView = {
   last_close: { close_id: "cl-1", close_date: "2026-11-07", counts: { "it-1": "4", "it-4": "26" }, at: "2026-11-07T18:00:00Z" },
   orders: [],
   holds: [],
+  pending_orders: [],
+  alerts: [],
 };
 
 export const INVENTORY_EMPTY: InventoryView = { ...INVENTORY, items: [], suppliers: [], last_close: null };
@@ -562,8 +564,8 @@ export const CLOSE_RESULT: CloseView = {
   close: { close_id: "cl-2", close_date: "2026-11-08", counts: CLOSE_INPUT.counts, at: "2026-11-08T18:00:00Z" },
   inventory: INVENTORY,
   auto_orders: [
-    { item_id: "it-1", order_id: "ord-1", status: "accepted", hold_reason: null },
-    { item_id: "it-2", order_id: null, status: null, hold_reason: "price_changed" },
+    { item_id: "it-1", order_id: "ord-1", status: "accepted", hold_reason: null, pending_id: null },
+    { item_id: "it-2", order_id: null, status: null, hold_reason: "price_changed", pending_id: null },
   ],
 };
 export const CLOSE_DONE: InventoryState["close"] = { ...initialInventoryState("2026-11-08").close, result: CLOSE_RESULT };
@@ -584,20 +586,22 @@ const order = (patch: Partial<Order> & Pick<Order, "order_id" | "lines" | "total
   ...patch,
 });
 
-const AUTO_ON: AutoOrderSetting = { enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "200000", monthly_limit: "600000" };
-const AUTO_OFF: AutoOrderSetting = { enabled: false, consented_at: null, per_order_limit: "100000", monthly_limit: "300000" };
+const AUTO_ON: AutoOrderSetting = { enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "200000", monthly_limit: "600000", method: "auto", notify_before: true };
+const AUTO_CONFIRM: AutoOrderSetting = { ...AUTO_ON, method: "confirm" };
+const AUTO_OFF: AutoOrderSetting = { enabled: false, consented_at: null, per_order_limit: "100000", monthly_limit: "300000", method: "confirm", notify_before: true };
 
 /** 주문 샘플 재고: 부족 품목 셋(거래처 둘), 자동 주문 켜짐·꺼짐·주문 불가, 주문 4건(접수·일부 입고·불명·거절), 보류 3건. */
 export const INVENTORY_ORDERS: InventoryView = {
   ...INVENTORY,
   items: [
     itemView(item("it-1", "국산 밀가루", { option: "강력분 20kg" }), { on_hand: "4", status: "short", suggested_quantity: "40", auto_order: AUTO_ON }),
-    itemView(item("it-2", "설탕"), { on_hand: "6", status: "short", suggested_quantity: "30", auto_order: AUTO_OFF }),
+    itemView(item("it-2", "설탕"), { on_hand: "6", status: "short", suggested_quantity: "30", auto_order: AUTO_CONFIRM }),
     itemView(item("it-3", "포장 박스", { kind: "packaging", unit: "개", supplier_id: "sup-2" }), {
       on_hand: "3",
       status: "short",
       suggested_quantity: "100",
       policy: { ...POLICY, min_stock: "20", target_stock: "120", purchase_unit: "50", unit_price: "300" },
+      auto_order: AUTO_OFF,
     }),
     itemView(item("it-4", "유기농 버터", { option: "무염" }), { on_hand: "26", status: "in_transit", in_transit: "20" }),
     itemView(item("it-7", "리본 끈", { kind: "packaging", unit: "롤", supplier_id: null }), { on_hand: "9", policy: null }),
@@ -629,6 +633,16 @@ export const INVENTORY_ORDERS: InventoryView = {
     { hold_id: "h-1", item_id: "it-1", order_id: "ord-4", reason: "price_changed", current_unit_price: "4800", created_at: "2026-11-07T09:00:00Z", resolved: false },
     { hold_id: "h-2", item_id: "it-3", order_id: null, reason: "limit_exceeded", current_unit_price: null, created_at: "2026-11-08T09:00:00Z", resolved: false },
     { hold_id: "h-3", item_id: "it-2", order_id: "ord-3", reason: "unknown", current_unit_price: null, created_at: "2026-11-08T02:00:00Z", resolved: false },
+  ],
+  pending_orders: [
+    { pending_id: "pa-1", item_id: "it-2", close_id: "cl-1", quantity: "30", unit_price: "1800", amount: "54000", status: "pending", order_id: null, created_at: "2026-11-08T18:00:00Z", updated_at: "2026-11-08T18:00:00Z" },
+    { pending_id: "pa-0", item_id: "it-1", close_id: "cl-0", quantity: "40", unit_price: "4500", amount: "180000", status: "pending", order_id: null, created_at: "2026-11-07T18:00:00Z", updated_at: "2026-11-07T18:00:00Z" },
+  ],
+  alerts: [
+    { alert_id: "al-4", kind: "needs_confirm", item_id: "it-2", quantity: "30", amount: "54000", order_id: null, pending_id: "pa-1", hold_reason: null, created_at: "2026-11-08T18:00:00Z" },
+    { alert_id: "al-3", kind: "before_order", item_id: "it-1", quantity: "40", amount: null, order_id: null, pending_id: null, hold_reason: null, created_at: "2026-11-08T18:00:00Z" },
+    { alert_id: "al-2", kind: "failed", item_id: "it-1", quantity: null, amount: null, order_id: "ord-4", pending_id: null, hold_reason: "price_changed", created_at: "2026-11-07T18:00:00Z" },
+    { alert_id: "al-1", kind: "ordered", item_id: "it-4", quantity: "20", amount: "180000", order_id: "ord-1", pending_id: null, hold_reason: null, created_at: "2026-11-06T18:00:00Z" },
   ],
 };
 

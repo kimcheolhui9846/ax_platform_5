@@ -106,6 +106,18 @@ export function resolveHold(holdId: string): Promise<ApiResult<InventoryView>> {
   });
 }
 
+export function confirmPendingOrder(pendingId: string): Promise<ApiResult<OrderView>> {
+  return api.POST(`${BASE}/pending-orders/{pending_id}/confirm`, {
+    params: { path: { pending_id: pendingId } },
+  });
+}
+
+export function dismissPendingOrder(pendingId: string): Promise<ApiResult<InventoryView>> {
+  return api.POST(`${BASE}/pending-orders/{pending_id}/dismiss`, {
+    params: { path: { pending_id: pendingId } },
+  });
+}
+
 export function setAutoOrder(itemId: string, body: AutoOrderRequest): Promise<ApiResult<InventoryView>> {
   return api.PUT(`${BASE}/items/{item_id}/auto-order`, {
     params: { path: { item_id: itemId } },

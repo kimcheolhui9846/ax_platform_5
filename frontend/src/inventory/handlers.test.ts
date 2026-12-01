@@ -16,10 +16,12 @@ vi.mock("../api/inventory", () => ({
   refreshOrder: vi.fn(),
   receive: vi.fn(),
   resolveHold: vi.fn(),
+  confirmPendingOrder: vi.fn(),
+  dismissPendingOrder: vi.fn(),
   setAutoOrder: vi.fn(),
 }));
 
-import { addItems, applySuggestion, checkClose, getInventory, placeOrder, receive, recordClose, refreshOrder, resolveHold, setAutoOrder, setPolicy, suggestPolicy } from "../api/inventory";
+import { addItems, applySuggestion, checkClose, confirmPendingOrder, dismissPendingOrder, getInventory, placeOrder, receive, recordClose, refreshOrder, resolveHold, setAutoOrder, setPolicy, suggestPolicy } from "../api/inventory";
 import { INVENTORY } from "../preview/fixtures";
 import { makeInventoryHandlers } from "./handlers";
 import type { InventoryRequest } from "./requests";
@@ -265,12 +267,29 @@ describe("주문·입고·보류·자동 주문", () => {
     expect(none.calls).toEqual([]);
     expect(bad.calls).toEqual([]);
   });
+  it("확인 대기: 주문하기는 응답을 pendingConfirmed로, 넘기기는 loaded로 보낸다", async () => {
+    const t = setup(withView);
+    const view = { ...INVENTORY, alerts: [] };
+    const placed = { order: { order_id: "o-9", supplier_id: "sup-1", status: "accepted" }, inventory: view };
+    vi.mocked(confirmPendingOrder).mockResolvedValue({ data: placed } as never);
+    t.on.onConfirmPending("pa-1");
+    t.on.onDismissPending("pa-2");
+    expect(t.calls.map((c) => [c.kind, "form" in c ? c.form : undefined])).toEqual([
+      ["resolve", undefined],
+      ["resolve", undefined],
+    ]);
+    for (const c of t.calls) await c.request();
+    expect(confirmPendingOrder).toHaveBeenCalledWith("pa-1");
+    expect(dismissPendingOrder).toHaveBeenCalledWith("pa-2");
+    expect(t.calls[0].done(placed, 3)).toEqual({ type: "pendingConfirmed", seq: 3, order: placed.order, view });
+    expect(t.calls[1].done(view, 4)).toEqual({ type: "loaded", seq: 4, view });
+  });
   it("다시 확인·입고·보류 해결·자동 주문 저장 요청", async () => {
     const t = setup(withView);
     t.on.onRefreshOrder("o-1");
     t.on.onReceive("o-1", [{ item_id: "it-1", quantity: "3", already_counted: true }]);
     t.on.onResolveHold("h-1");
-    const auto = { enabled: true, consent: true, per_order_limit: "10", monthly_limit: "20" };
+    const auto = { enabled: true, consent: true, per_order_limit: "10", monthly_limit: "20", method: "auto" as const, notify_before: true };
     t.on.onSaveAutoOrder("it-1", auto);
     expect(t.calls.map((c) => [c.kind, "form" in c ? c.form : undefined])).toEqual([
       ["refresh", undefined],

@@ -457,6 +457,18 @@ cases:
   method: 자동
   tests:
   - backend:tests/acceptance/test_tc9_inventory.py::test_tc9_6_한도를_넘는_자동_주문은_줄이지_않고_보류
+- id: TC9-7
+  group: TC9
+  item: 재고 관리(주문·입고·자동 주문)
+  title: 알림 후 확인으로 둔 품목은 마감 뒤 주문하지 않고 확인 대기를 남기고, 주문하기로 주문한다
+  precondition: 주문 방식이 알림 후 확인인 자동 주문 품목
+  steps:
+  - 마감으로 부족하게 만든다
+  - 확인 대기 주문의 '주문하기'를 누른다
+  expected: 마감 직후에는 주문이 없고 확인 대기 하나와 알림이 남는다. 주문하기를 누르면 주문이 접수되고 확인 대기가 주문됨으로 바뀐다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc9_inventory.py::test_tc9_7_알림_후_확인으로_둔_품목은_주문하지_않고_확인_대기를_남기고_주문하기로_주문
 - id: TC10-1
   group: TC10
   item: 과제 단위 흐름(마무리·보완·이어가기)

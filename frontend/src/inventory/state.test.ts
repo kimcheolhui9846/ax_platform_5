@@ -332,6 +332,21 @@ describe("inventoryReducer 주문 초안", () => {
     const accepted = run([{ type: "requested", seq: 1, kind: "order" }, { type: "ordered", seq: 1, order: order("accepted"), view: viewWithHolds([]) }], opened());
     expect(accepted.orderResult).toEqual({ status: "accepted", holdReason: null });
   });
+  it("확인 대기 주문하기 응답은 결과 안내만 싣고, 열어 둔 초안과 응답 못 받은 주문 번호는 그대로 둔다", () => {
+    const remembered = { ...opened(), pendingOrderIds: { sup_1: "manual:1" } };
+    const hold = { order_id: "ord_1", reason: "out_of_stock" };
+    const s = run(
+      [{ type: "requested", seq: 1, kind: "resolve" }, { type: "pendingConfirmed", seq: 1, order: { ...order("rejected"), supplier_id: "sup_1" } as Order, view: viewWithHolds([hold]) }],
+      remembered,
+    );
+    expect(s.order).toEqual(draft);
+    expect(s.pendingOrderIds).toEqual({ sup_1: "manual:1" });
+    expect(s.inflight).toBeNull();
+    expect(s.view).toEqual(viewWithHolds([hold]));
+    expect(s.orderResult).toEqual({ status: "rejected", holdReason: "out_of_stock" });
+    const late = run([{ type: "requested", seq: 2, kind: "resolve" }, { type: "pendingConfirmed", seq: 1, order: order("accepted"), view: viewWithHolds([]) }], remembered);
+    expect(late.view).toBeNull();
+  });
   it("늦은 ordered는 버린다", () => {
     const s = run([{ type: "requested", seq: 2, kind: "order" }, { type: "ordered", seq: 1, order: order("accepted"), view: viewWithHolds([]) }], opened());
     expect(s.order).toEqual(draft);

@@ -13,6 +13,8 @@ from app.core.messages import (
     INVENTORY_HOLD_NOT_FOUND_MESSAGE,
     INVENTORY_ITEM_NOT_FOUND_MESSAGE,
     INVENTORY_ORDER_NOT_FOUND_MESSAGE,
+    INVENTORY_PENDING_CLOSED_MESSAGE,
+    INVENTORY_PENDING_NOT_FOUND_MESSAGE,
     INVENTORY_SUGGESTION_NOT_FOUND_MESSAGE,
     INVENTORY_SUPPLIER_NOT_FOUND_MESSAGE,
     INVENTORY_UNKNOWN_ITEM_MESSAGE,
@@ -86,6 +88,8 @@ def test_empty_inventory_for_new_owner(client):
         "last_close": None,
         "orders": [],
         "holds": [],
+        "pending_orders": [],
+        "alerts": [],
     }
 
 
@@ -288,7 +292,7 @@ def test_hold_resolve_and_404s(client):
 
 def test_auto_order_runs_after_close_once(client):
     item = _shop(client)
-    on = {"enabled": True, "consent": True, "per_order_limit": "100000", "monthly_limit": "500000"}
+    on = {"enabled": True, "consent": True, "per_order_limit": "100000", "monthly_limit": "500000", "method": "auto"}
     view = client.put(f"{BASE}/items/{item}/auto-order", json=on)
     assert view.status_code == 200 and _row(view.json(), item)["auto_order"]["enabled"] is True
     assert client.put(f"{BASE}/items/{item}/auto-order", json=on | {"consent": False}).status_code == 422
@@ -369,7 +373,7 @@ def test_policy_suggestion_busy_is_503_with_retry_after_and_changes_nothing():
 
 
 def _auto_on(client, item, per_order="100000"):
-    on = {"enabled": True, "consent": True, "per_order_limit": per_order, "monthly_limit": "500000"}
+    on = {"enabled": True, "consent": True, "per_order_limit": per_order, "monthly_limit": "500000", "method": "auto"}
     assert client.put(f"{BASE}/items/{item}/auto-order", json=on).status_code == 200
 
 
@@ -425,3 +429,63 @@ def test_auto_order_needs_address(client):
     client.put(f"{BASE}/settings", json={"address": "", "anomaly_drop_ratio": "0.5", "stale_days": 7})
     on = {"enabled": True, "consent": True, "per_order_limit": "1", "monthly_limit": "1"}
     assert client.put(f"{BASE}/items/{item}/auto-order", json=on).status_code == 422
+
+
+def _pending(client):
+    """알림 후 확인으로 켠 품목을 마감해 확인 대기 하나를 만든다."""
+    item = _shop(client)
+    on = {"enabled": True, "consent": True, "per_order_limit": "100000", "monthly_limit": "500000"}
+    assert client.put(f"{BASE}/items/{item}/auto-order", json=on).status_code == 200
+    closed = client.post(f"{BASE}/closes", json={"close_date": "2026-11-08", "counts": {item: "5"}, "confirmed": [item]}).json()
+    return item, closed
+
+
+def test_confirm_method_close_leaves_pending_and_alert_without_order(client):
+    item, closed = _pending(client)
+    assert closed["inventory"]["orders"] == []
+    [pending] = closed["inventory"]["pending_orders"]
+    assert closed["auto_orders"][0]["pending_id"] == pending["pending_id"] and pending["status"] == "pending"
+    assert [a["kind"] for a in closed["inventory"]["alerts"]] == ["needs_confirm"]
+    assert _row(closed["inventory"], item)["auto_order"]["method"] == "confirm"
+
+
+def test_confirm_pending_order_then_closed_and_unknown_ids(client):
+    item, closed = _pending(client)
+    pending_id = closed["inventory"]["pending_orders"][0]["pending_id"]
+
+    confirmed = client.post(f"{BASE}/pending-orders/{pending_id}/confirm")
+
+    assert confirmed.status_code == 200
+    body = confirmed.json()
+    assert body["order"]["status"] == "accepted" and body["order"]["origin"] == "auto"
+    assert body["inventory"]["pending_orders"][0]["status"] == "ordered"
+    assert body["inventory"]["pending_orders"][0]["order_id"] == body["order"]["order_id"]
+    assert [a["kind"] for a in body["inventory"]["alerts"]] == ["ordered", "needs_confirm"]
+    again = client.post(f"{BASE}/pending-orders/{pending_id}/confirm")
+    assert (again.status_code, again.json()) == (422, {"detail": INVENTORY_PENDING_CLOSED_MESSAGE})
+    missing = client.post(f"{BASE}/pending-orders/pa_none/confirm")
+    assert (missing.status_code, missing.json()) == (404, {"detail": INVENTORY_PENDING_NOT_FOUND_MESSAGE})
+
+
+def test_blocked_confirm_is_422_and_not_saved(client):
+    item, closed = _pending(client)
+    pending_id = closed["inventory"]["pending_orders"][0]["pending_id"]
+    client.put(f"{BASE}/settings", json={"address": "", "anomaly_drop_ratio": "0.5", "stale_days": 7})
+    before = client.get(BASE).json()
+
+    blocked = client.post(f"{BASE}/pending-orders/{pending_id}/confirm")
+
+    assert blocked.status_code == 422
+    assert client.get(BASE).json() == before
+
+
+def test_dismiss_pending_order(client):
+    item, closed = _pending(client)
+    pending_id = closed["inventory"]["pending_orders"][0]["pending_id"]
+
+    dismissed = client.post(f"{BASE}/pending-orders/{pending_id}/dismiss")
+
+    assert dismissed.status_code == 200
+    assert dismissed.json()["pending_orders"][0]["status"] == "dismissed" and dismissed.json()["orders"] == []
+    assert client.post(f"{BASE}/pending-orders/{pending_id}/dismiss").status_code == 422
+    assert client.post(f"{BASE}/pending-orders/pa_none/dismiss").status_code == 404

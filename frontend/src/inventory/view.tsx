@@ -11,7 +11,7 @@ import type { ItemsHandlers } from "../screens/inventory/ItemsScreen";
 import { OrderConfirm, OrderResultNotice } from "../screens/inventory/OrderConfirm";
 import { OrdersScreen } from "../screens/inventory/OrdersScreen";
 import { StockScreen } from "../screens/inventory/StockScreen";
-import type { AutoModel, HoldRow, OrderCard, OrderPanel } from "./orderModel";
+import type { AutoModel, HoldRow, OrderCard, OrderPanel, PendingRow } from "./orderModel";
 import type { CloseModel, ItemsModel, StockModel } from "./screenModel";
 import type { InventoryCall } from "./state";
 
@@ -26,7 +26,7 @@ export type InventoryScreenModel =
   | { kind: "unavailable" }
   | { kind: "stock"; model: StockModel; hasItems: boolean; filter: Filter }
   | { kind: "close"; model: CloseModel; filter: Filter }
-  | { kind: "orders"; orders: OrderCard[]; holds: HoldRow[]; saved: number }
+  | { kind: "orders"; orders: OrderCard[]; holds: HoldRow[]; pending: PendingRow[]; saved: number }
   | { kind: "auto"; model: AutoModel; items: ItemView[]; saved: number; initialSelected?: string }
   | { kind: "items"; model: ItemsModel; initialSelected?: string };
 
@@ -46,6 +46,8 @@ export type InventoryHandlers = CloseHandlers &
     onRefreshOrder: (orderId: string) => void;
     onReceive: (orderId: string, lines: { item_id: string; quantity: string; already_counted: boolean }[]) => void;
     onResolveHold: (holdId: string) => void;
+    onConfirmPending: (pendingId: string) => void;
+    onDismissPending: (pendingId: string) => void;
     onReviewHold: (holdId: string) => void;
     onSaveAutoOrder: (itemId: string, request: AutoOrderRequest) => void;
     onOpenOrders: () => void;
@@ -128,7 +130,7 @@ function TabScreen({ tab, model, busy, on }: Pick<ViewProps, "tab" | "model" | "
       />
     );
   }
-  if (model.kind === "orders") return <OrdersScreen orders={model.orders} holds={model.holds} saved={model.saved} busy={busy} on={on} />;
+  if (model.kind === "orders") return <OrdersScreen orders={model.orders} holds={model.holds} pending={model.pending} saved={model.saved} busy={busy} on={on} />;
   if (model.kind === "auto") return <AutoOrderScreen model={model.model} items={model.items} saved={model.saved} busy={busy} on={on} initialSelected={model.initialSelected} />;
   return <ItemsScreen model={model.model} busy={busy} on={on} initialSelected={model.initialSelected} />;
 }

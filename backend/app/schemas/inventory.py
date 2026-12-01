@@ -8,10 +8,12 @@ from pydantic import BaseModel, Field, StringConstraints, field_validator
 from app.core.contract import ContractModel
 from app.core.messages import INVENTORY_ZERO_ADJUST_MESSAGE
 from app.inventory.models import (
+    AutoMethod,
     AutoOrderSetting,
     Close,
     Hold,
     HoldReason,
+    InventoryAlert,
     InventorySettings,
     Item,
     ItemKind,
@@ -19,6 +21,7 @@ from app.inventory.models import (
     Money,
     Order,
     OrderStatus,
+    PendingAutoOrder,
     PolicySuggestion,
     PositiveQuantity,
     Procurement,
@@ -132,6 +135,8 @@ class InventoryView(ContractModel):
     last_close: Close | None
     orders: list[Order]  # 최근 것 먼저
     holds: list[Hold]  # 미해결 먼저, 그 안에서 최근 것 먼저
+    pending_orders: list[PendingAutoOrder]  # 대기 중 먼저(최근 것 먼저), 끝난 것은 최근 20개만
+    alerts: list[InventoryAlert]  # 앱 안 알림, 최근 것 먼저(저장은 100개 상한)
 
 
 class CloseCheckView(ContractModel):
@@ -171,6 +176,8 @@ class AutoOrderRequest(BaseModel):
     consent: bool = False
     per_order_limit: Money
     monthly_limit: Money
+    method: AutoMethod = AutoMethod.CONFIRM
+    notify_before: bool = True
 
 
 class AutoOrderOutcome(ContractModel):
@@ -178,6 +185,7 @@ class AutoOrderOutcome(ContractModel):
     order_id: str | None  # 주문했으면 그 주문
     status: OrderStatus | None
     hold_reason: HoldReason | None  # 계획 단계 보류이거나 거래처 거절·불명으로 생긴 보류
+    pending_id: str | None  # 알림 후 확인이면 남긴 확인 대기
 
 
 class CloseView(ContractModel):

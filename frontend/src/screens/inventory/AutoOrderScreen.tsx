@@ -1,7 +1,8 @@
 import { useId, useState } from "react";
 import type { FormEvent } from "react";
 
-import type { AutoOrderRequest, ItemView } from "../../api/types";
+import type { AutoMethod, AutoOrderRequest, ItemView } from "../../api/types";
+import { ChoiceCards } from "../../components/ChoiceCards";
 import { DataTable } from "../../components/DataTable";
 import type { DataColumn } from "../../components/DataTable";
 import { autoFormKey, autoOrderRequest, autoOrderStart } from "../../inventory/forms";
@@ -23,6 +24,19 @@ type Props = {
   /** 처음에 골라 둘 품목(미리보기·테스트용, 없으면 고르지 않음). */
   initialSelected?: string;
 };
+
+const METHOD_OPTIONS: { value: AutoMethod; label: string }[] = [
+  { value: "confirm", label: "알림 후 확인" },
+  { value: "auto", label: "자동 주문" },
+];
+const METHOD_HINTS: Record<AutoMethod, string> = {
+  confirm: "마감 뒤 주문할 내용을 알려 드리고, 확인하면 주문해요.",
+  auto: "자동 주문을 켜면 설정한 한도 안에서 별도 확인 없이 결제돼요.",
+};
+const NOTIFY_OPTIONS: { value: "on" | "off"; label: string }[] = [
+  { value: "on", label: "받기" },
+  { value: "off", label: "받지 않기" },
+];
 
 const CONSENT_TEXT = "부족할 때 하루 마감 직후 이 한도 안에서 자동으로 주문하는 데 동의해요";
 
@@ -46,6 +60,20 @@ function AutoEditForm({ item, busy, onSave, onEdited }: { item: ItemView; busy: 
         <input type="checkbox" disabled={busy !== null} checked={f.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
         자동 주문 켜기
       </label>
+      <ChoiceCards legend="주문 방식" options={METHOD_OPTIONS} value={f.method} disabled={busy !== null} onChange={(method) => set({ method })} />
+      <p className="small muted">{METHOD_HINTS[f.method]}</p>
+      {f.method === "auto" && (
+        <>
+          <ChoiceCards
+            legend="주문 전 알림"
+            options={NOTIFY_OPTIONS}
+            value={f.notifyBefore ? "on" : "off"}
+            disabled={busy !== null}
+            onChange={(value) => set({ notifyBefore: value === "on" })}
+          />
+          <p className="small muted">주문 전에 알림을 보내요. 주문 결과와 실패 알림은 계속 받아요.</p>
+        </>
+      )}
       {f.enabled && (
         <label className="row">
           <input type="checkbox" disabled={busy !== null} checked={f.consent} onChange={(e) => set({ consent: e.target.checked })} />
@@ -76,6 +104,7 @@ export function AutoOrderScreen({ model, items, saved, busy, on, initialSelected
   const columns: DataColumn<AutoRow>[] = [
     { key: "name", header: "품목", cell: (r) => r.name },
     { key: "enabled", header: "자동 주문", cell: (r) => (r.enabled ? "켜짐" : "꺼짐") },
+    { key: "method", header: "주문 방식", cell: (r) => r.methodText },
     { key: "limits", header: "한도", cell: (r) => r.limitsText },
     { key: "last", header: "최근 결과", cell: (r) => r.lastResult },
     {
@@ -92,27 +121,44 @@ export function AutoOrderScreen({ model, items, saved, busy, on, initialSelected
     },
   ];
   return (
-    <div className={selected !== null ? "inv-split two" : "inv-split"}>
-      <div className="stack inv-split-main">
-        {model.addressMissing && <p className="notice">배송지를 먼저 설정해 주세요</p>}
-        <DataTable
-          caption="자동 주문"
-          columns={columns}
-          rows={model.rows}
-          rowKey={(r) => r.itemId}
-          empty="구매하는 품목이 없어요."
-          rowClass={(r) => (r.itemId === selectedId ? "is-selected" : undefined)}
-        />
+    <div className="stack">
+      <div className={selected !== null ? "inv-split two" : "inv-split"}>
+        <div className="stack inv-split-main">
+          {model.addressMissing && <p className="notice">배송지를 먼저 설정해 주세요</p>}
+          <DataTable
+            caption="자동 주문"
+            columns={columns}
+            rows={model.rows}
+            rowKey={(r) => r.itemId}
+            empty="구매하는 품목이 없어요."
+            rowClass={(r) => (r.itemId === selectedId ? "is-selected" : undefined)}
+          />
+        </div>
+        {selected !== null && (
+          <AutoEditForm
+            key={autoFormKey(saved, selected)}
+            item={selected}
+            busy={busy}
+            onSave={on.onSaveAutoOrder}
+            onEdited={() => on.onEdited("auto")}
+          />
+        )}
       </div>
-      {selected !== null && (
-        <AutoEditForm
-          key={autoFormKey(saved, selected)}
-          item={selected}
-          busy={busy}
-          onSave={on.onSaveAutoOrder}
-          onEdited={() => on.onEdited("auto")}
-        />
-      )}
+      <section className="stack8" aria-label="알림">
+        <h2>알림</h2>
+        {model.alerts.length === 0 ? (
+          <p className="muted">아직 알림이 없어요.</p>
+        ) : (
+          <ul className="inv-list">
+            {model.alerts.map((a) => (
+              <li key={a.alertId} className="card stack8">
+                <span>{a.text}</span>
+                <span className="small muted">{a.at}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

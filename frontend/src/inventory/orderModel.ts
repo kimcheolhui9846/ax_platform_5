@@ -1,6 +1,7 @@
 // 주문 관련 화면 모델(순수): 제안·주문 초안·주문 확인·주문 카드·보류·자동 주문.
-import type { Hold, InventoryView, ItemView, Order, OrderStatus } from "../api/types";
+import type { AutoMethod, Hold, InventoryView, ItemView, Order, OrderStatus } from "../api/types";
 import {
+  dateText,
   HOLD_LABELS,
   lineAmount,
   moneyText,
@@ -10,16 +11,11 @@ import {
   remainingQuantity,
   sumAmounts,
 } from "../lib/inventory/format";
+import { alertRows } from "./alertModel";
+import type { AlertRow } from "./alertModel";
 import type { OrderDraft, OrderResultNotice } from "./state";
 
 const byName = (a: string, b: string) => a.localeCompare(b, "ko");
-
-/** 한국 시간 기준 YYYY-MM-DD. */
-function dateText(iso: string): string {
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) return iso.slice(0, 10);
-  return new Date(time).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
-}
 
 /** 주문할 수 있는 품목(숨기지 않은 구매 품목 + 거래처 + 보충 기준). */
 function orderable(v: ItemView): boolean {
@@ -219,10 +215,39 @@ export function holdRows(view: InventoryView): HoldRow[] {
     }));
 }
 
+// ---- 확인을 기다리는 자동 주문 ----
+
+export type PendingRow = { pendingId: string; name: string; quantityText: string; unitPriceText: string; amountText: string; createdText: string };
+
+/** 대기 중인 것만, 최근 것 먼저. */
+export function pendingRows(view: InventoryView): PendingRow[] {
+  return view.pending_orders
+    .filter((p) => p.status === "pending")
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .map((p) => {
+      const item = itemOf(view, p.item_id)?.item;
+      return {
+        pendingId: p.pending_id,
+        name: item?.name ?? "알 수 없는 품목",
+        quantityText: quantityText(p.quantity, item?.unit ?? ""),
+        unitPriceText: moneyText(p.unit_price),
+        amountText: moneyText(p.amount),
+        createdText: dateText(p.created_at),
+      };
+    });
+}
+
 // ---- 자동 주문 탭 ----
 
-export type AutoRow = { itemId: string; name: string; orderable: boolean; reason: string; enabled: boolean; limitsText: string; lastResult: string };
-export type AutoModel = { rows: AutoRow[]; addressMissing: boolean };
+export type AutoRow = { itemId: string; name: string; orderable: boolean; reason: string; enabled: boolean; methodText: string; limitsText: string; lastResult: string };
+export type AutoModel = { rows: AutoRow[]; addressMissing: boolean; alerts: AlertRow[] };
+
+const METHOD_LABELS: Record<AutoMethod, string> = { confirm: "알림 후 확인", auto: "자동 주문" };
+
+/** 설정이 없거나 꺼져 있으면 꺼짐. */
+function methodText(setting: ItemView["auto_order"]): string {
+  return setting === null || !setting.enabled ? "꺼짐" : METHOD_LABELS[setting.method];
+}
 
 /** 그 품목의 가장 최근 자동 주문 결과(미해결 자동 보류가 더 최근이면 그 사유). */
 function lastAutoResult(view: InventoryView, itemId: string): string {
@@ -250,6 +275,7 @@ export function autoRows(view: InventoryView): AutoRow[] {
         orderable: ok,
         reason: ok ? "" : "거래처와 보충 기준이 필요해요",
         enabled: setting?.enabled ?? false,
+        methodText: methodText(setting),
         limitsText: setting === null ? "설정 안 함" : `1회 ${moneyText(setting.per_order_limit)} · 월 ${moneyText(setting.monthly_limit)}`,
         lastResult: lastAutoResult(view, v.item.item_id),
       };
@@ -257,5 +283,5 @@ export function autoRows(view: InventoryView): AutoRow[] {
 }
 
 export function autoModel(view: InventoryView): AutoModel {
-  return { rows: autoRows(view), addressMissing: view.settings.address.trim() === "" };
+  return { rows: autoRows(view), addressMissing: view.settings.address.trim() === "", alerts: alertRows(view) };
 }

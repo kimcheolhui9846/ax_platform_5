@@ -116,11 +116,13 @@ export function autoOrderSummary(outcomes: AutoOrderOutcome[]): string {
   // 보류 사유가 있으면 보류, 아니면 주문으로 센다(한 건을 두 번 세지 않는다).
   const holds = outcomes.filter((o) => o.hold_reason !== null).length;
   const orders = outcomes.filter((o) => o.hold_reason === null && o.order_id !== null).length;
-  return `주문 ${orders}건·보류 ${holds}건`;
+  const pending = outcomes.filter((o) => o.hold_reason === null && o.pending_id !== null).length;
+  return `주문 ${orders}건·보류 ${holds}건${pending > 0 ? `·확인 대기 ${pending}건` : ""}`;
 }
 
 function outcomeText(outcome: AutoOrderOutcome): string {
   if (outcome.hold_reason !== null) return `보류: ${HOLD_LABELS[outcome.hold_reason]}`;
+  if (outcome.pending_id !== null) return "확인 대기";
   return outcome.status === null ? "주문 없음" : ORDER_STATUS_LABELS[outcome.status];
 }
 

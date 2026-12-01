@@ -6,7 +6,16 @@ import pytest
 
 from app.core.state import SessionState
 from app.core.store import SqliteSessionStore
-from app.inventory.models import CountEntry, InventoryState, Item, ItemKind, Procurement
+from app.inventory.models import (
+    AlertKind,
+    CountEntry,
+    InventoryAlert,
+    InventoryState,
+    Item,
+    ItemKind,
+    PendingAutoOrder,
+    Procurement,
+)
 from app.inventory.store import InMemoryInventoryStore, PostgresInventoryStore, SqliteInventoryStore
 
 
@@ -36,6 +45,23 @@ def test_save_and_get_round_trip(store):
 
     assert loaded.items == state.items
     assert loaded.ledger[0].quantity == Decimal("2.5")
+
+
+def test_pending_orders_and_alerts_round_trip(store):
+    state = InventoryState(
+        owner_id="client-aaaa",
+        pending_orders=[
+            PendingAutoOrder(item_id="it_1", close_id="cl_1", quantity=Decimal("10"), unit_price=Decimal("1200"), amount=Decimal("12000"))
+        ],
+        alerts=[
+            InventoryAlert(kind=AlertKind.NEEDS_CONFIRM, item_id="it_1", quantity=Decimal("10"), amount=Decimal("12000"), pending_id="pa_x")
+        ],
+    )
+    store.save(state)
+
+    loaded = store.get("client-aaaa")
+
+    assert loaded.pending_orders == state.pending_orders and loaded.alerts == state.alerts
 
 
 def test_get_returns_independent_copy(store):

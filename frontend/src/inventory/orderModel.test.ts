@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { Hold, InventoryView, ItemView, Order } from "../api/types";
+import type { Hold, InventoryView, ItemView, Order, PendingAutoOrder } from "../api/types";
 import { INVENTORY } from "../preview/fixtures";
-import { autoModel, autoRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
+import { autoModel, autoRows, pendingRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
 
 const base = INVENTORY.items;
 const flour = base[0]; // it-1 부족, 제안 40, 거래처 sup-1(픽스처 확인)
@@ -179,7 +179,7 @@ describe("holdRows", () => {
 });
 
 describe("자동 주문", () => {
-  const auto = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "200000", monthly_limit: "1000000", ...patch });
+  const auto = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "200000", monthly_limit: "1000000", method: "auto" as const, notify_before: true, ...patch });
   it("숨긴·제작 품목은 빼고, 거래처·기준 없으면 orderable 거짓", () => {
     const noPolicy: ItemView = { ...base[3], policy: null, item: { ...base[3].item, item_id: "it-x", name: "기준 없음" } };
     const rows = autoRows(withItems([...base, noPolicy]));
@@ -211,5 +211,59 @@ describe("자동 주문", () => {
   it("모델은 배송지 없음을 알린다", () => {
     expect(autoModel(INVENTORY).addressMissing).toBe(false);
     expect(autoModel({ ...INVENTORY, settings: { ...INVENTORY.settings, address: "" } }).addressMissing).toBe(true);
+  });
+});
+
+describe("주문 방식 글", () => {
+  const setting = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "1", monthly_limit: "2", method: "confirm" as const, notify_before: true, ...patch });
+  const methodOf = (auto_order: ItemView["auto_order"]) => autoRows(withItems([{ ...flour, auto_order }]))[0].methodText;
+  it("설정 없음·꺼짐은 꺼짐, 켜짐은 방식에 따라", () => {
+    expect(methodOf(null)).toBe("꺼짐");
+    expect(methodOf(setting({ enabled: false, method: "auto" }))).toBe("꺼짐");
+    expect(methodOf(setting())).toBe("알림 후 확인");
+    expect(methodOf(setting({ method: "auto" }))).toBe("자동 주문");
+  });
+  it("자동 주문 모델에 알림이 실린다", () => {
+    expect(autoModel(INVENTORY).alerts).toEqual([]);
+  });
+});
+
+describe("pendingRows", () => {
+  const pending = (patch: Partial<PendingAutoOrder> = {}): PendingAutoOrder => ({
+    pending_id: "pa-1",
+    item_id: "it-1",
+    close_id: "cl-1",
+    quantity: "40",
+    unit_price: "4500",
+    amount: "180000.00",
+    status: "pending",
+    order_id: null,
+    created_at: "2026-11-08T03:00:00Z",
+    updated_at: "2026-11-08T03:00:00Z",
+    ...patch,
+  });
+  it("대기 중인 것만, 최근 것 먼저, 글자 형식", () => {
+    const view: InventoryView = {
+      ...INVENTORY,
+      pending_orders: [
+        pending(),
+        pending({ pending_id: "pa-2", created_at: "2026-11-09T03:00:00Z" }),
+        pending({ pending_id: "pa-3", status: "ordered" }),
+        pending({ pending_id: "pa-4", status: "dismissed" }),
+      ],
+    };
+    const rows = pendingRows(view);
+    expect(rows.map((r) => r.pendingId)).toEqual(["pa-2", "pa-1"]);
+    expect(rows[1]).toEqual({
+      pendingId: "pa-1",
+      name: "국산 밀가루",
+      quantityText: "40 kg",
+      unitPriceText: "4,500원",
+      amountText: "180,000원",
+      createdText: "2026-11-08",
+    });
+  });
+  it("지운 품목은 알 수 없는 품목", () => {
+    expect(pendingRows({ ...INVENTORY, pending_orders: [pending({ item_id: "gone" })] })[0].name).toBe("알 수 없는 품목");
   });
 });
