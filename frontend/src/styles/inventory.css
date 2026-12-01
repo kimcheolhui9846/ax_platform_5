@@ -139,7 +139,10 @@
 
 /* 2열: 왼쪽 목록·표, 오른쪽 편집 패널(자동 주문·품목·기준). 뼈대 폭 1099px 이하에서는 위아래로 쌓인다 */
 .inv-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.inv-split.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.inv-split.two { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } /* 디자인 S02·S08: 왼쪽 표가 넓고 오른쪽 편집 패널이 좁다 */
+/* 표 안 버튼·짧은 값은 글자 단위로 쪼개지지 않게 */
+.data-table td .btn { white-space: nowrap; }
+.data-table td, .data-table th { word-break: keep-all; }
 .inv-split-main { min-width: 0; }
 .inv-side, .inv-side-stack > .card {
   border-color: var(--color-line); border-radius: var(--radius-xl); padding: var(--space-6); background: var(--color-surface);
