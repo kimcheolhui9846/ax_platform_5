@@ -4,6 +4,8 @@ from decimal import Decimal as D
 import pytest
 
 from app.core.messages import (
+    INVENTORY_PENDING_CLOSED_MESSAGE,
+    INVENTORY_PENDING_NOT_FOUND_MESSAGE,
     INVENTORY_ADDRESS_REQUIRED_MESSAGE,
     INVENTORY_ADJUST_UNCOUNTED_MESSAGE,
     INVENTORY_CONSENT_REQUIRED_MESSAGE,
@@ -32,7 +34,11 @@ from app.inventory import service
 from app.inventory.errors import InventoryError, InventoryNotFound
 from app.inventory.models import (
     AdjustEntry,
+    AlertKind,
+    AutoMethod,
     CountEntry,
+    InventoryAlert,
+    PendingStatus,
     HoldReason,
     InventorySettings,
     InventoryState,
@@ -645,10 +651,14 @@ def test_on_hand_with_partial_receipts_between_counts():
     assert in_transit(state.orders, item) == D(10)
 
 
-def auto_ready(outcome=MockOutcome.ACCEPT):
+def auto_ready(outcome=MockOutcome.ACCEPT, method=AutoMethod.AUTO, notify_before=True):
     state, item = shop(outcome)
     service.set_auto_order(
-        state, item, AutoOrderRequest(enabled=True, consent=True, per_order_limit=D(100000), monthly_limit=D(500000))
+        state,
+        item,
+        AutoOrderRequest(
+            enabled=True, consent=True, per_order_limit=D(100000), monthly_limit=D(500000), method=method, notify_before=notify_before
+        ),
     )
     return state, item
 
@@ -688,6 +698,7 @@ def test_run_auto_orders_places_with_close_request_id_and_reports():
     assert order.origin is OrderOrigin.AUTO and order.request_id == f"auto:{close.close_id}:{item}"
     assert order.lines[0].quantity == D(50)  # 목표 50 − 보유 5 = 45 → 10 단위 올림
     assert [(o.item_id, o.order_id, o.status, o.hold_reason) for o in outcomes] == [(item, order.order_id, OrderStatus.ACCEPTED, None)]
+    assert outcomes[0].pending_id is None
 
 
 def test_run_auto_orders_again_for_same_close_reuses_the_order():
@@ -775,7 +786,9 @@ def test_supplier_exception_in_auto_run_keeps_close_and_other_orders():
     )
     service.set_policy(state, second.item_id, state.policies[first])
     service.set_auto_order(
-        state, second.item_id, AutoOrderRequest(enabled=True, consent=True, per_order_limit=D(100000), monthly_limit=D(500000))
+        state,
+        second.item_id,
+        AutoOrderRequest(enabled=True, consent=True, per_order_limit=D(100000), monthly_limit=D(500000), method=AutoMethod.AUTO),
     )
 
     def reply(lines):
@@ -851,3 +864,155 @@ def test_apply_suggestion_without_policy_is_rejected():
     with pytest.raises(InventoryError, match=INVENTORY_POLICY_REQUIRED_MESSAGE):
         service.apply_suggestion(state, item)
     assert state == before
+
+
+def test_set_auto_order_saves_method_and_notify_before():
+    state, item = shop()
+    on = AutoOrderRequest(enabled=True, consent=True, per_order_limit=D(1), monthly_limit=D(1))
+    assert service.set_auto_order(state, item, on).method is AutoMethod.CONFIRM  # 기본은 알림 후 확인
+    setting = service.set_auto_order(state, item, on.model_copy(update={"method": AutoMethod.AUTO, "notify_before": False}))
+    assert (setting.method, setting.notify_before) == (AutoMethod.AUTO, False)
+    assert state.auto_orders[item] == setting
+
+
+def test_confirm_method_leaves_a_pending_order_and_calls_no_supplier():
+    state, item = auto_ready(method=AutoMethod.CONFIRM)
+    close = close_to(state, item)
+    supplier = Scripted(place=AssertionError("알림 후 확인은 거래처를 부르면 안 된다"))
+
+    [outcome] = service.run_auto_orders(state, close, supplier)
+
+    [pending] = state.pending_orders
+    assert state.orders == [] and supplier.placed == []
+    assert (pending.item_id, pending.close_id, pending.status) == (item, close.close_id, PendingStatus.PENDING)
+    assert (pending.quantity, pending.unit_price, pending.amount) == (D(50), D(1000), D(50000))
+    assert (outcome.pending_id, outcome.order_id, outcome.status, outcome.hold_reason) == (pending.pending_id, None, None, None)
+    [alert] = state.alerts
+    assert (alert.kind, alert.pending_id, alert.quantity, alert.amount) == (AlertKind.NEEDS_CONFIRM, pending.pending_id, D(50), D(50000))
+
+
+def test_confirm_method_again_updates_the_same_pending_order():
+    state, item = auto_ready(method=AutoMethod.CONFIRM)
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    second = close_to(state, item, "8")
+
+    service.run_auto_orders(state, second, MockSupplier())
+
+    [pending] = state.pending_orders
+    assert pending.close_id == second.close_id and pending.quantity == D(50)
+    assert [a.kind for a in state.alerts] == [AlertKind.NEEDS_CONFIRM, AlertKind.NEEDS_CONFIRM]
+
+
+def test_auto_method_with_notice_alerts_before_then_ordered():
+    state, item = auto_ready(notify_before=True)
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    [order] = state.orders
+    assert [a.kind for a in state.alerts] == [AlertKind.BEFORE_ORDER, AlertKind.ORDERED]
+    assert state.alerts[1].order_id == order.order_id
+
+
+def test_auto_method_without_notice_alerts_only_ordered():
+    state, item = auto_ready(notify_before=False)
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    assert [a.kind for a in state.alerts] == [AlertKind.ORDERED]
+
+
+def test_supplier_rejection_alerts_failed_with_reason():
+    state, item = auto_ready(MockOutcome.OUT_OF_STOCK, notify_before=False)
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    [alert] = state.alerts
+    assert (alert.kind, alert.hold_reason, alert.order_id) == (AlertKind.FAILED, HoldReason.OUT_OF_STOCK, state.orders[0].order_id)
+
+
+def test_plan_hold_alerts_failed_only_when_the_hold_is_new():
+    state, item = auto_ready()
+    service.set_settings(state, InventorySettings())  # 배송지 없음
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    [alert] = state.alerts
+    assert (alert.kind, alert.hold_reason) == (AlertKind.FAILED, HoldReason.ADDRESS_MISSING)
+    assert len(state.holds) == 1
+
+
+def test_alerts_keep_only_the_latest_hundred():
+    state = fresh()
+    alerts = [InventoryAlert(kind=AlertKind.ORDERED, item_id=f"it_{n}") for n in range(service.ALERT_LIMIT + 1)]
+    for alert in alerts:
+        service._alert(state, alert)
+    assert len(state.alerts) == 100 and state.alerts[0] == alerts[1] and state.alerts[-1] == alerts[-1]
+
+
+def pending_ready(**kwargs):
+    state, item = auto_ready(method=AutoMethod.CONFIRM, **kwargs)
+    close = close_to(state, item)
+    [outcome] = service.run_auto_orders(state, close, MockSupplier())
+    return state, item, close, outcome.pending_id
+
+
+def test_confirm_pending_places_an_auto_order_and_alerts_ordered():
+    state, item, close, pending_id = pending_ready()
+
+    order = service.confirm_pending(state, pending_id, MockSupplier())
+
+    assert order.request_id == f"auto:{close.close_id}:{item}" and order.origin is OrderOrigin.AUTO
+    assert (order.lines[0].quantity, order.lines[0].unit_price, order.status) == (D(50), D(1000), OrderStatus.ACCEPTED)
+    [pending] = state.pending_orders
+    assert (pending.status, pending.order_id) == (PendingStatus.ORDERED, order.order_id)
+    assert [a.kind for a in state.alerts] == [AlertKind.NEEDS_CONFIRM, AlertKind.ORDERED]
+    assert state.alerts[-1].order_id == order.order_id
+    with pytest.raises(InventoryError, match=INVENTORY_PENDING_CLOSED_MESSAGE):
+        service.confirm_pending(state, pending_id, MockSupplier())
+
+
+def test_confirm_pending_rejection_alerts_failed_and_holds():
+    state, item, _, pending_id = pending_ready()
+    service.update_supplier(state, state.suppliers[0].supplier_id, SupplierPatch(mock_outcome=MockOutcome.OUT_OF_STOCK))
+
+    order = service.confirm_pending(state, pending_id, MockSupplier())
+
+    assert order.status is OrderStatus.REJECTED
+    assert [h.reason for h in state.holds] == [HoldReason.OUT_OF_STOCK]
+    assert (state.alerts[-1].kind, state.alerts[-1].hold_reason) == (AlertKind.FAILED, HoldReason.OUT_OF_STOCK)
+
+
+def test_confirm_pending_reuses_an_existing_order_with_the_same_request_id():
+    state, item, close, pending_id = pending_ready()
+    first = service.confirm_pending(state, pending_id, MockSupplier())
+    state.pending_orders[0] = state.pending_orders[0].model_copy(update={"status": PendingStatus.PENDING, "order_id": None})
+    supplier = Scripted(place=AssertionError("같은 request_id면 거래처를 부르면 안 된다"))
+
+    again = service.confirm_pending(state, pending_id, supplier)
+
+    assert again.order_id == first.order_id and supplier.placed == [] and len(state.orders) == 1
+
+
+def test_confirm_pending_blocked_leaves_state_untouched():
+    state, item, _, pending_id = pending_ready()
+    service.set_settings(state, InventorySettings())  # 그 사이 배송지를 지웠다
+    before = state.model_copy(deep=True)
+
+    with pytest.raises(InventoryError, match=INVENTORY_ADDRESS_REQUIRED_MESSAGE):
+        service.confirm_pending(state, pending_id, MockSupplier())
+
+    assert state == before and state.orders == []
+
+
+def test_confirm_pending_unknown_id_is_not_found():
+    state, *_ = pending_ready()
+    with pytest.raises(InventoryNotFound, match=INVENTORY_PENDING_NOT_FOUND_MESSAGE):
+        service.confirm_pending(state, "pa_none", MockSupplier())
+
+
+def test_dismiss_pending_once():
+    state, item, _, pending_id = pending_ready()
+    alerts = list(state.alerts)
+
+    dismissed = service.dismiss_pending(state, pending_id)
+
+    assert dismissed.status is PendingStatus.DISMISSED and state.alerts == alerts and state.orders == []
+    with pytest.raises(InventoryError, match=INVENTORY_PENDING_CLOSED_MESSAGE):
+        service.dismiss_pending(state, pending_id)
+    with pytest.raises(InventoryError, match=INVENTORY_PENDING_CLOSED_MESSAGE):
+        service.confirm_pending(state, pending_id, MockSupplier())
+    with pytest.raises(InventoryNotFound):
+        service.dismiss_pending(state, "pa_none")

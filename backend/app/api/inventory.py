@@ -156,6 +156,22 @@ def resolve_hold(hold_id: str, store: Inventories, locks: InventoryLocks, owner:
     return to_inventory_view(state)
 
 
+@router.post("/pending-orders/{pending_id}/confirm", response_model=OrderView, responses=error_responses(404, 422))
+def confirm_pending(pending_id: str, store: Inventories, locks: InventoryLocks, supplier: SupplierDep, owner: Owner) -> OrderView:
+    """알림 후 확인: 확인 대기를 그때 다시 검사하고 주문한다."""
+    with _update(locks, store, owner) as state:
+        order = service.confirm_pending(state, pending_id, supplier)
+    return OrderView(order=order, inventory=to_inventory_view(state))
+
+
+@router.post("/pending-orders/{pending_id}/dismiss", response_model=InventoryView, responses=error_responses(404, 422))
+def dismiss_pending(pending_id: str, store: Inventories, locks: InventoryLocks, owner: Owner) -> InventoryView:
+    """확인 대기를 주문하지 않고 넘긴다."""
+    with _update(locks, store, owner) as state:
+        service.dismiss_pending(state, pending_id)
+    return to_inventory_view(state)
+
+
 @router.put("/items/{item_id}/auto-order", response_model=InventoryView, responses=error_responses(404, 422))
 def set_auto_order(item_id: str, body: AutoOrderRequest, store: Inventories, locks: InventoryLocks, owner: Owner) -> InventoryView:
     with _update(locks, store, owner) as state:

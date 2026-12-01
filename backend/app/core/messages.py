@@ -70,6 +70,12 @@ INVENTORY_ORDER_NOT_RECEIVABLE_MESSAGE = "접수된 주문만 입고할 수 있�
 INVENTORY_RECEIPT_ITEM_MESSAGE = "이 주문에 없는 품목입니다."
 INVENTORY_OVER_RECEIPT_MESSAGE = "남은 수량보다 많이 입고할 수 없습니다."
 INVENTORY_CONSENT_REQUIRED_MESSAGE = "자동 주문을 켜려면 동의가 필요합니다."
+INVENTORY_PENDING_NOT_FOUND_MESSAGE = "그 확인 대기 주문을 찾을 수 없습니다."
+INVENTORY_PENDING_CLOSED_MESSAGE = "이미 주문했거나 넘긴 확인 대기 주문입니다."
+INVENTORY_CONFIRM_AUTO_OFF_MESSAGE = "이 품목의 자동 주문이 꺼져 있어 주문할 수 없습니다. 자동 주문을 다시 켜 주세요."
+INVENTORY_CONFIRM_ITEM_MESSAGE = "이 품목은 지금 주문할 수 없습니다. 거래처와 보충 기준이 있는 구매 품목인지 확인해 주세요."
+INVENTORY_CONFIRM_PER_ORDER_LIMIT_MESSAGE = "이 주문 금액이 1회 주문 한도를 넘어 주문할 수 없습니다."
+INVENTORY_CONFIRM_MONTHLY_LIMIT_MESSAGE = "이번 달 자동 주문 금액이 한도를 넘게 돼 주문할 수 없습니다."
 INVENTORY_SUGGESTION_NOT_FOUND_MESSAGE = "적용할 AI 추천이 없습니다. 먼저 추천을 받아 주세요."
 
 

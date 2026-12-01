@@ -167,11 +167,18 @@ class Order(ContractModel):
     updated_at: datetime = Field(default_factory=utcnow)
 
 
+class AutoMethod(StrEnum):
+    CONFIRM = "confirm"  # 알림 후 확인: 주문 대신 확인 대기 제안을 남긴다
+    AUTO = "auto"  # 자동 주문: 한도 안에서 바로 주문한다
+
+
 class AutoOrderSetting(ContractModel):
     enabled: bool = False
     consented_at: datetime | None = None
     per_order_limit: Money
     monthly_limit: Money
+    method: AutoMethod = AutoMethod.CONFIRM  # 옛 설정은 바로 결제하지 않는 쪽으로 읽힌다
+    notify_before: bool = True  # method=auto일 때만 쓴다
 
 
 class HoldReason(StrEnum):
@@ -191,6 +198,48 @@ class Hold(ContractModel):
     current_unit_price: Money | None = None
     created_at: datetime = Field(default_factory=utcnow)
     resolved: bool = False
+
+
+class PendingStatus(StrEnum):
+    PENDING = "pending"
+    ORDERED = "ordered"
+    DISMISSED = "dismissed"
+
+
+class PendingAutoOrder(ContractModel):
+    """알림 후 확인: 마감 뒤 주문할 내용. 품목마다 대기 중인 제안은 하나다."""
+
+    pending_id: str = Field(default_factory=lambda: new_id("pa"))
+    item_id: str
+    close_id: str
+    quantity: PositiveQuantity
+    unit_price: Money
+    amount: Money
+    status: PendingStatus = PendingStatus.PENDING
+    order_id: str | None = None
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
+
+
+class AlertKind(StrEnum):
+    NEEDS_CONFIRM = "needs_confirm"  # 확인 대기 제안이 생김·바뀜
+    BEFORE_ORDER = "before_order"  # 자동 주문을 넣기 직전
+    ORDERED = "ordered"  # 주문이 접수됨
+    FAILED = "failed"  # 보류·거절·접수 불명
+
+
+class InventoryAlert(ContractModel):
+    """앱 안 알림(외부로 보내지 않는다)."""
+
+    alert_id: str = Field(default_factory=lambda: new_id("al"))
+    kind: AlertKind
+    item_id: str
+    quantity: Decimal | None = None
+    amount: Money | None = None
+    order_id: str | None = None
+    pending_id: str | None = None
+    hold_reason: HoldReason | None = None
+    created_at: datetime = Field(default_factory=utcnow)
 
 
 class PolicySuggestion(ContractModel):
@@ -214,5 +263,7 @@ class InventoryState(ContractModel):
     auto_orders: dict[str, AutoOrderSetting] = Field(default_factory=dict)  # 품목 id → 자동 주문 설정
     holds: list[Hold] = Field(default_factory=list)
     suggestions: dict[str, PolicySuggestion] = Field(default_factory=dict)  # 품목 id → AI 추천(확인 전)
+    pending_orders: list[PendingAutoOrder] = Field(default_factory=list)
+    alerts: list[InventoryAlert] = Field(default_factory=list)
     settings: InventorySettings = Field(default_factory=InventorySettings)
     updated_at: datetime = Field(default_factory=utcnow)

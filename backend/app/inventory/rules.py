@@ -5,6 +5,13 @@ from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
 from app.core.contract import ContractModel
+from app.core.messages import (
+    INVENTORY_ADDRESS_REQUIRED_MESSAGE,
+    INVENTORY_CONFIRM_AUTO_OFF_MESSAGE,
+    INVENTORY_CONFIRM_ITEM_MESSAGE,
+    INVENTORY_CONFIRM_MONTHLY_LIMIT_MESSAGE,
+    INVENTORY_CONFIRM_PER_ORDER_LIMIT_MESSAGE,
+)
 from app.inventory.models import (
     AdjustEntry,
     CountEntry,
@@ -15,6 +22,7 @@ from app.inventory.models import (
     Order,
     OrderOrigin,
     OrderStatus,
+    PendingAutoOrder,
     Procurement,
     ReceiptEntry,
     ReorderPolicy,
@@ -205,6 +213,31 @@ def plan_auto_orders(state: InventoryState, now: datetime) -> list[AutoDecision]
         else:
             decisions.append(AutoDecision(item_id=item.item_id, action=AutoAction.ORDER, quantity=quantity, amount=amount, reason=None))
     return decisions
+
+
+def confirm_blocker(state: InventoryState, pending: PendingAutoOrder, now: datetime) -> str | None:
+    """확인 대기를 주문하기 직전에 다시 검사한다. 막는 이유 문구, 통과하면 None.
+    설정·품목·배송지·한도는 제안을 만든 뒤 바뀌었을 수 있다."""
+    setting = state.auto_orders.get(pending.item_id)
+    if setting is None or not setting.enabled or setting.consented_at is None:
+        return INVENTORY_CONFIRM_AUTO_OFF_MESSAGE
+    item = next((i for i in state.items if i.item_id == pending.item_id), None)
+    if (
+        item is None
+        or item.archived
+        or item.procurement is not Procurement.PURCHASE
+        or item.supplier_id is None
+        or pending.item_id not in state.policies
+    ):
+        return INVENTORY_CONFIRM_ITEM_MESSAGE
+    if not state.settings.address:
+        return INVENTORY_ADDRESS_REQUIRED_MESSAGE
+    if pending.amount > setting.per_order_limit:
+        return INVENTORY_CONFIRM_PER_ORDER_LIMIT_MESSAGE
+    local = now.astimezone(KST)
+    if month_auto_spend(state.orders, pending.item_id, local.year, local.month) + pending.amount > setting.monthly_limit:
+        return INVENTORY_CONFIRM_MONTHLY_LIMIT_MESSAGE
+    return None
 
 
 def daily_usage(ledger: Sequence[LedgerEntry], item_id: str) -> Decimal | None:

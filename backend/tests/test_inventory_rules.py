@@ -17,6 +17,7 @@ from app.inventory.models import (
     OrderLine,
     OrderOrigin,
     OrderStatus,
+    PendingAutoOrder,
     Procurement,
     ReceiptEntry,
     ReorderPolicy,
@@ -35,6 +36,7 @@ from app.inventory.rules import (
     item_status,
     last_counted_at,
     line_amount,
+    confirm_blocker,
     month_auto_spend,
     on_hand,
     plan_auto_orders,
@@ -345,3 +347,46 @@ def test_daily_usage():
     assert daily_usage(ledger, "a") == D("2.40")  # 12 / 5일
     assert daily_usage([count("5", at=t0)], "a") is None
     assert daily_usage([count("5", at=t0), count("4", at=t0)], "a") is None
+
+
+def pending(amount="36000", item="a"):
+    return PendingAutoOrder(item_id=item, close_id="cl_1", quantity=D(36), unit_price=D(1000), amount=D(amount))
+
+
+def test_confirm_blocker_passes_when_everything_still_holds():
+    assert confirm_blocker(auto_state(), pending(), NOW) is None
+
+
+@pytest.mark.parametrize(
+    ("overrides", "fragment"),
+    [
+        ({"auto_orders": {}}, "꺼져"),
+        (
+            {"auto_orders": {"a": AutoOrderSetting(enabled=False, consented_at=NOW, per_order_limit=D(50000), monthly_limit=D(100000))}},
+            "꺼져",
+        ),
+        ({"auto_orders": {"a": AutoOrderSetting(enabled=True, per_order_limit=D(50000), monthly_limit=D(100000))}}, "꺼져"),
+        ({"policies": {}}, "주문할 수 없습니다"),
+        (
+            {"items": [Item(item_id="a", name="에코백", kind=ItemKind.FINISHED, unit="개", procurement=Procurement.MAKE)]},
+            "주문할 수 없습니다",
+        ),
+        ({"items": [Item(item_id="a", name="원단", kind=ItemKind.MATERIAL, unit="m", procurement=Procurement.PURCHASE)]}, "주문할 수 없습니다"),
+        ({"settings": InventorySettings()}, "배송지"),
+        (
+            {"auto_orders": {"a": AutoOrderSetting(enabled=True, consented_at=NOW, per_order_limit=D(30000), monthly_limit=D(100000))}},
+            "1회 주문 한도",
+        ),
+        (
+            {"auto_orders": {"a": AutoOrderSetting(enabled=True, consented_at=NOW, per_order_limit=D(50000), monthly_limit=D(35999))}},
+            "이번 달",
+        ),
+    ],
+)
+def test_confirm_blocker_names_the_reason(overrides, fragment):
+    assert fragment in confirm_blocker(auto_state(**overrides), pending(), NOW)
+
+
+def test_confirm_blocker_rejects_archived_item():
+    archived = auto_state().items[0].model_copy(update={"archived": True})
+    assert confirm_blocker(auto_state(items=[archived]), pending(), NOW) is not None
