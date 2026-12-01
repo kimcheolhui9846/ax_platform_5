@@ -27,7 +27,7 @@ a:not(.btn) { color: var(--color-muted); }
   text-align: center; text-decoration: none; white-space: normal; flex-shrink: 0;
 }
 .btn.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
-.btn:disabled { background: var(--color-soft); color: var(--color-muted); border-color: var(--color-line); }
+.btn:disabled { background: var(--color-disabled); color: var(--color-on-disabled); border-color: var(--color-disabled); }
 .btn.compact { min-height: var(--control-height-compact); padding: 6px var(--space-3); font-size: var(--text-xs); }
 .btn.textbtn { min-height: 28px; padding: 2px 6px; border: 0; background: none; font-size: var(--text-xs); text-decoration: underline; }
 .btn.full { width: 100%; }
@@ -38,7 +38,7 @@ select {
   background: var(--color-surface);
   color: var(--color-ink);
 }
-select:disabled { background: var(--color-soft); color: var(--color-muted); }
+select:disabled { background: var(--color-disabled); color: var(--color-on-disabled); border-color: var(--color-disabled); }
 .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, .term:focus-visible {
   outline: var(--focus-ring) solid var(--color-accent); outline-offset: 3px;
 }

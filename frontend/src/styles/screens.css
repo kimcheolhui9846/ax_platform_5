@@ -52,7 +52,7 @@
 .question-help { padding: var(--space-3); background: var(--color-soft); border-radius: var(--radius-sm); }
 
 /* 오른쪽 패널 */
-.side-card { gap: var(--space-4); }
+.side-card { gap: var(--space-4); border-radius: var(--radius-xl); }
 .side-card h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); }
 .flow-item {
   display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0;
@@ -131,7 +131,7 @@
   max-height: calc(100dvh - var(--space-12));
   padding: var(--space-8);
   border: var(--line-width) solid var(--color-line);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-xl);
   overflow: auto;
   background: var(--color-surface);
   box-shadow: var(--shadow-raised);
