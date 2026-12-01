@@ -9,6 +9,7 @@ from psycopg_pool import ConnectionPool
 from app.core.assets import ASSET_ID_PATTERN, Asset, new_asset_id
 from app.core.results import utcnow
 from app.core.state import SessionState
+from app.core.timings import RECENT_LIMIT, Timing
 
 # 표 구조 변경(마이그레이션)은 유지보수자 몫이다. 아직 버전 관리는 없고 CREATE ... IF NOT EXISTS만 한다.
 _SCHEMA = """
@@ -30,6 +31,16 @@ CREATE TABLE IF NOT EXISTS inventories (
     updated_at TIMESTAMPTZ NOT NULL,
     data JSONB NOT NULL
 );
+CREATE TABLE IF NOT EXISTS timings (
+    id BIGSERIAL PRIMARY KEY,
+    kind TEXT NOT NULL,
+    task_type TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    model TEXT,
+    duration_ms INTEGER NOT NULL,
+    at TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS timings_by_kind ON timings (kind, task_type, provider, at DESC);
 """
 
 
@@ -130,3 +141,26 @@ class PostgresAssetStore:
             return
         with self._pool.connection() as conn:
             conn.execute("DELETE FROM assets WHERE asset_id = %s", (asset_id,))
+
+
+class PostgresTimingStore:
+    """timings 표는 위 _SCHEMA가 풀을 열 때 만든다. 계약은 app/core/timings.py의 TimingStore와 같다."""
+
+    def __init__(self, pool: ConnectionPool) -> None:
+        self._pool = pool
+
+    def add(self, timing: Timing) -> None:
+        with self._pool.connection() as conn:
+            conn.execute(
+                "INSERT INTO timings (kind, task_type, provider, model, duration_ms, at) VALUES (%s, %s, %s, %s, %s, %s)",
+                (timing.kind, timing.task_type, timing.provider, timing.model, timing.duration_ms, timing.at),
+            )
+
+    def recent(self, kind: str, task_type: str, provider: str, limit: int = RECENT_LIMIT) -> list[int]:
+        with self._pool.connection() as conn:
+            rows = conn.execute(
+                "SELECT duration_ms FROM timings WHERE kind = %s AND task_type = %s AND provider = %s "
+                "ORDER BY at DESC, id DESC LIMIT %s",
+                (kind, task_type, provider, limit),
+            ).fetchall()
+        return [row[0] for row in rows]

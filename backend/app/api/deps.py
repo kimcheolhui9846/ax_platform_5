@@ -6,6 +6,7 @@ from app.api.locks import SessionLocks
 from app.api.owner import current_owner
 from app.core.assets import AssetStore
 from app.core.store import SessionStore
+from app.core.timings import TimingStore
 from app.harness.glossary import GlossaryEntry
 from app.harness.registry import HarnessRegistry
 from app.inventory.store import InventoryStore
@@ -33,6 +34,10 @@ def get_assets(request: Request) -> AssetStore:
     return request.app.state.assets
 
 
+def get_timings(request: Request) -> TimingStore:
+    return request.app.state.timings
+
+
 def get_inventories(request: Request) -> InventoryStore:
     return request.app.state.inventories
 
@@ -46,6 +51,7 @@ Glossary = Annotated[list[GlossaryEntry], Depends(get_glossary)]
 Store = Annotated[SessionStore, Depends(get_store)]
 Locks = Annotated[SessionLocks, Depends(get_locks)]
 Assets = Annotated[AssetStore, Depends(get_assets)]
+Timings = Annotated[TimingStore, Depends(get_timings)]
 Inventories = Annotated[InventoryStore, Depends(get_inventories)]
 InventoryLocks = Annotated[SessionLocks, Depends(get_inventory_locks)]
 

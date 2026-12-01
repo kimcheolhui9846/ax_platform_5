@@ -11,6 +11,7 @@ from app.api.responses import install_openapi
 from app.config import provider_options, settings
 from app.core.assets import AssetStore
 from app.core.storage import build_storage
+from app.core.timings import InMemoryTimingStore, TimingStore
 from app.core.store import SessionStore
 from app.harness.glossary import GLOSSARY_PATH, load_glossary
 from app.harness.registry import HarnessRegistry
@@ -31,6 +32,7 @@ def create_app(
     slots: CallSlots | None = None,
     inventories: InventoryStore | None = None,
     supplier: SupplierProvider | None = None,
+    timings: TimingStore | None = None,
 ) -> FastAPI:
     slots = slots or CallSlots(settings.ai_max_concurrent_calls, settings.ai_queue_wait_seconds)
     llm = LimitedProvider(
@@ -78,6 +80,7 @@ def create_app(
     app.state.locks = SessionLocks()
     app.state.inventories = inventories or storage.inventories
     app.state.inventory_locks = SessionLocks()  # 키는 owner id: 서로 다른 client id 수만큼만 늘고, 실패한 요청도 잠금을 만들 수 있다
+    app.state.timings = timings or (storage.timings if storage else InMemoryTimingStore())
     app.state.debug = debug_on
     app.include_router(coaching.router)
     app.include_router(assets_api.router)
