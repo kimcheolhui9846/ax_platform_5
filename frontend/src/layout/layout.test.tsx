@@ -35,6 +35,22 @@ describe("AppShell", () => {
     expect(html).toContain('<span class="header-step is-current">2 함께 구체화</span>');
   });
 
+  it("위쪽 가운데 로고 묶음과 아래 안내 문장을 그리고 왼쪽 메뉴 로고는 없다", () => {
+    const html = shell();
+    expect(html).toContain('<div class="header-brand">창작자 AX</div>');
+    expect(html).toContain('<div class="header-tagline">창작자를 위한 AI 코칭</div>');
+    expect(html).not.toContain("◈");
+    expect(html).not.toContain("rail-logo");
+    expect(html).toContain("AI는 제안하고, 선택과 적용은 작가님이 결정해요.");
+  });
+
+  it("맥락 줄에 과제 이름·단계·과제 선택 버튼을 그린다", () => {
+    const html = shell();
+    expect(html).toContain('class="header-context"');
+    expect(html).toContain('<div class="header-project">상품기획</div>');
+    expect(html).toContain("과제 선택");
+  });
+
   it("오른쪽 패널은 있을 때만 그린다", () => {
     expect(shell()).not.toContain("app-side");
     expect(shell(<p>흐름</p>)).toContain("app-side");

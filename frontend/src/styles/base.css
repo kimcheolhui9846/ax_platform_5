@@ -3,7 +3,7 @@
 body {
   margin: 0;
   min-width: var(--page-min-width);
-  background: var(--color-paper);
+  background: var(--color-surface) var(--gradient-ambient) fixed;
   color: var(--color-ink);
   font-family: var(--font-family);
   font-size: var(--text-sm);
@@ -44,7 +44,7 @@ select:disabled { background: var(--color-disabled); color: var(--color-on-disab
 }
 
 .card { background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg); padding: var(--space-6); min-width: 0; }
-.notice { background: var(--color-soft); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg); padding: var(--space-4); }
+.notice { background: var(--color-soft); border-radius: var(--radius-lg); padding: var(--space-4); }
 .stack { display: flex; flex-direction: column; gap: var(--space-4); }
 .stack12 { display: flex; flex-direction: column; gap: var(--space-3); }
 .stack8 { display: flex; flex-direction: column; gap: var(--space-2); }

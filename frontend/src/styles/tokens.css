@@ -16,6 +16,8 @@
   --color-on-disabled: #9aa8ba;
   --color-nav-active: #2277ff;
   --color-backdrop: rgba(0, 0, 0, 0.16);
+  --gradient-ambient: linear-gradient(135deg, #ffffff 0%, #ffffff 55%, #eaf2ff 100%);
+  --shadow-panel: 0 12px 40px rgba(21, 34, 56, 0.08);
   --shadow-raised: 0 24px 70px rgba(0, 0, 0, 0.13);
   --shadow-toast: 0 8px 28px rgba(0, 0, 0, 0.13);
 
@@ -78,6 +80,7 @@
   --page-min-width: 360px;
   --rail-width: 96px;
   --rail-item-width: 72px;
+  --rail-item-height: 82px;
   --header-height: 72px;
   --header-brand-width: 216px;
   --header-project-width: 280px;

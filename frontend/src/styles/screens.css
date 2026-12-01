@@ -35,7 +35,7 @@
 /* 질문 */
 .question-card { padding: var(--space-8); gap: var(--space-4); }
 .options { display: flex; flex-direction: column; gap: var(--space-2); }
-.choice { justify-content: flex-start; text-align: left; }
+.choice { justify-content: center; text-align: center; }
 .choice[aria-pressed="true"] { background: var(--color-tint); border-color: var(--color-accent); }
 .badge { margin-left: var(--space-2); font-size: var(--text-2xs); color: var(--color-muted); }
 .help-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
