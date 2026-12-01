@@ -3,7 +3,7 @@
 실제 어댑터는 SDK 오류를 ProviderError로 감싸고, 이미지 형식(mime)은 app/core/assets.py의 IMAGE_MIMES 안에서 돌려준다.
 """
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 
 from app.providers.base import Prompt, ProviderError
 
@@ -46,7 +46,11 @@ class MockImageProvider:
         return GeneratedImage(data=PLACEHOLDER_SVG, mime="image/svg+xml", model="mock-image")
 
 
-def get_image_provider(name: str) -> ImageProvider:
+def get_image_provider(name: str, options: dict[str, Any] | None = None) -> ImageProvider:
     if name == "mock":
         return MockImageProvider()
-    raise ValueError(f"지원하지 않는 image provider입니다: {name} (현재 지원: mock)")
+    if name == "baze":
+        from app.providers.baze_image import BazeImageProvider  # baze_image가 이 모듈의 GeneratedImage를 쓰므로 순환을 피한다
+
+        return BazeImageProvider(**(options or {}))
+    raise ValueError(f"지원하지 않는 image provider입니다: {name} (현재 지원: mock, baze)")

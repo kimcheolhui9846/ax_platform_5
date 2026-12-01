@@ -8,7 +8,7 @@ from app.api import assets as assets_api, coaching, inventory as inventory_api
 from app.api.errors import install_error_handlers
 from app.api.locks import SessionLocks
 from app.api.responses import install_openapi
-from app.config import provider_options, settings
+from app.config import image_provider_options, provider_options, settings
 from app.core.assets import AssetStore
 from app.core.storage import build_storage
 from app.core.timings import InMemoryTimingStore, TimingStore
@@ -40,7 +40,7 @@ def create_app(
         or get_provider(settings.provider, **provider_options(settings)),
         slots,
     )
-    image = LimitedImageProvider(images or get_image_provider(settings.image_provider), slots)
+    image = LimitedImageProvider(images or get_image_provider(settings.image_provider, image_provider_options(settings)), slots)
 
     storage = None
     # 하나라도 빠지면 저장소 묶음 전체를 만든다(`inventories`만 빼는 것은 테스트용: 세션·이미지 저장소도 새로 만들어진다).

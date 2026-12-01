@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from psycopg.conninfo import conninfo_to_dict
-from pydantic import NonNegativeFloat, PositiveInt, SecretStr, ValidationInfo, field_validator, model_validator
+from pydantic import NonNegativeFloat, PositiveFloat, PositiveInt, SecretStr, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app.core.store import StoreKind
@@ -35,6 +35,17 @@ class Settings(BaseSettings):
     openai_base_url: str | None = None  # 비우면 공식 API(또는 SDK가 읽는 환경 변수)
     openai_api_key: SecretStr | None = None
     image_provider: str = "mock"
+    # IMAGE_PROVIDER=baze일 때만 쓴다. 옵션은 모델마다 이름이 달라 JSON 객체로 그대로 싣는다(docs/DEPLOY.md).
+    image_model: str = "gpt-image-2.6-sunburst"
+    image_options: Annotated[dict[str, Any], NoDecode] = {
+        "n": 1,
+        "size": "1536x1024",
+        "quality": "medium",
+        "output_format": "webp",
+    }
+    image_base_url: str | None = None
+    image_api_key: SecretStr | None = None
+    image_timeout_seconds: PositiveFloat = 120
     supplier: str = "mock"  # 재고 주문 거래처(app/inventory/supplier.py). 지금은 mock만 있다
     # AI 동시 호출 상한(LLM·이미지 합쳐서). 자리를 이 시간 안에 못 얻으면 503. app/providers/limit.py
     ai_max_concurrent_calls: PositiveInt = 4
@@ -52,6 +63,16 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
+    def _baze_image_needs_url_and_key(self) -> "Settings":
+        if self.image_provider != "baze":
+            return self
+        if not self.image_base_url:
+            raise ValueError("IMAGE_PROVIDER=baze에는 IMAGE_BASE_URL이 필요합니다.")
+        if self.image_api_key is None or not self.image_api_key.get_secret_value():
+            raise ValueError("IMAGE_PROVIDER=baze에는 IMAGE_API_KEY가 필요합니다.")
+        return self
+
+    @model_validator(mode="after")
     def _database_url_format(self) -> "Settings":
         """접속 주소 형식만 본다(연결하지 않는다). 오류에는 주소를 싣지 않는다(필드 검증기는 입력 값을 오류에 싣는다)."""
         if self.database_url is None or not self.database_url.get_secret_value():
@@ -62,7 +83,7 @@ class Settings(BaseSettings):
             raise ValueError("DATABASE_URL 형식이 올바르지 않습니다.") from None
         return self
 
-    @field_validator("claude_stage_models", "claude_stage_efforts", mode="before")
+    @field_validator("claude_stage_models", "claude_stage_efforts", "image_options", mode="before")
     @classmethod
     def _parse_json(cls, value: object, info: ValidationInfo) -> object:
         """환경 변수 문자열을 JSON 객체로 읽는다. 빈 문자열(`CLAUDE_STAGE_MODELS=`)은 꺼짐({})이다."""
@@ -109,6 +130,19 @@ def provider_options(settings: Settings) -> dict[str, Any]:
         "stage_efforts": settings.claude_stage_efforts,
         "base_url": settings.claude_base_url,
         "api_key": _secret(settings.claude_api_key),
+    }
+
+
+def image_provider_options(settings: Settings) -> dict[str, Any]:
+    """[순수] get_image_provider에 넘길 값. baze일 때만 주소·키·모델·옵션을 고른다(mock은 필요 없다)."""
+    if settings.image_provider != "baze":
+        return {}
+    return {
+        "base_url": settings.image_base_url,
+        "api_key": _secret(settings.image_api_key),
+        "model": settings.image_model,
+        "options": settings.image_options,
+        "timeout": settings.image_timeout_seconds,
     }
 
 
