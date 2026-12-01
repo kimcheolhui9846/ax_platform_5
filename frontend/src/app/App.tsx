@@ -14,6 +14,7 @@ import { TOAST_MS } from "../lib/toast";
 import { makeHandlers } from "./handlers";
 import { needsLoad } from "./load";
 import { assetWork, assetsToLoad } from "./assets";
+import { estimatesShouldLoad } from "./estimates";
 import { glossaryShouldLoad } from "./glossary";
 import { createRunner, loadAsset, startLoad } from "./requests";
 import { inputDraftKey, screenModel } from "./screenModel";
@@ -73,19 +74,30 @@ export default function App() {
       });
   }, [glossaryDone, glossaryFailures, tasksArrived]);
 
-  // 예상 걸리는 시간은 세션의 과제마다 한 번만 받는다. 실패하면 조용히 넘어가고(남은 시간 줄만 빠진다) 다시 부르지 않는다.
-  const estimatesAsked = useRef(new Set<string>());
+  // 예상 걸리는 시간은 세션의 과제마다 받는다. 실패하면 남은 시간 줄만 빠지고(알림 없음), 생성을 시작할 때 한 번 더 받는다.
+  const estimatesPending = useRef(new Set<string>()); // 받는 중인 과제(StrictMode의 effect 두 번 실행에도 한 번만 부른다)
+  const [estimateFailures, setEstimateFailures] = useState<Record<string, number>>({}); // 과제별 실패 횟수, 늘면 effect를 다시 돌린다
   const sessionTask = state.session?.task_type ?? null;
+  const generating = state.inflight?.generating != null;
+  const estimatesLoaded = sessionTask !== null && sessionTask in state.estimates;
   useEffect(() => {
-    if (sessionTask === null || sessionTask in state.estimates || estimatesAsked.current.has(sessionTask)) return;
-    estimatesAsked.current.add(sessionTask);
-    void getEstimates(sessionTask)
+    const failures = sessionTask === null ? 0 : (estimateFailures[sessionTask] ?? 0);
+    const pending = sessionTask !== null && estimatesPending.current.has(sessionTask);
+    if (sessionTask === null || !estimatesShouldLoad({ task: sessionTask, loaded: estimatesLoaded, pending, failures, generating })) return;
+    const task = sessionTask;
+    estimatesPending.current.add(task);
+    void getEstimates(task)
       .then(toOutcome)
       .then((outcome) => {
-        if (outcome.ok) dispatch({ type: "estimatesLoaded", task: sessionTask, estimates: outcome.data });
+        if (outcome.ok) dispatch({ type: "estimatesLoaded", task, estimates: outcome.data });
+        return outcome.ok;
       })
-      .catch(() => undefined);
-  }, [sessionTask, state.estimates]);
+      .catch(() => false)
+      .then((ok) => {
+        estimatesPending.current.delete(task);
+        if (!ok) setEstimateFailures((counts) => ({ ...counts, [task]: (counts[task] ?? 0) + 1 }));
+      });
+  }, [sessionTask, estimatesLoaded, estimateFailures, generating]);
 
   // 쓰다 만 요청 글은 과제 화면에 처음 들어올 때 저장소에서 꺼낸다
   const task = taskOf(state.route);

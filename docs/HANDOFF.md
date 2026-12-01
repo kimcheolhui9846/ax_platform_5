@@ -3,8 +3,8 @@
 세션이 바뀌어도 이 문서만 읽고 이어서 일할 수 있게 둔다. **PR을 머지할 때마다 같은 PR에서 "지금 상태"와 "다음 할 일"을 고친다**(WBS와 같이).
 
 - 기준일: 2026-12-01
-- main: `af936ed` (PR #52까지 머지, 2026-12-01). 남은 시간 표시는 브랜치 `task/53-remaining-time`(PR #53)
-- 테스트: 백엔드 1342 passed, 프론트 862 passed, 빌드 OK
+- main: `4566cc3` (PR #53까지 머지, 2026-12-01). 예상 시간 불러오기 보강은 브랜치 `task/54-estimates-load`(PR #54)
+- 테스트: 백엔드 1342 passed, 프론트 870 passed, 빌드 OK
 - 배포(개인 계정, 무료): 앱 https://ax-platform-5.vercel.app · 미리보기 https://ax-platform-5.vercel.app/preview · API https://ax-coaching-api.onrender.com (문서 `/docs`)
 
 새 세션에서는 "docs/HANDOFF.md 읽고 이어서 해"라고 하면 된다. 프로젝트 규칙은 `CLAUDE.md`, 팀 공유용 작업 현황은 `docs/WBS.xlsx`다.
@@ -58,6 +58,7 @@
 | 디자인 V3 기능 1: 요청 화면 모드 전환 | #50 | 요청 패널 안 '코칭 방식' 붙은 버튼 줄(빠른·스탠다드·정밀, 기본 스탠다드)과 요약 줄, '코칭 시작'이 바로 세션을 만든다. 모드 화면(`ModeScreen`, 주소 `mode`) 없앰 — 예전 주소 `#/{task}/mode…`는 요청 화면으로 읽는다. 확인 화면 단계 번호 02로. `ChoiceCards` 규칙은 `base.css`로 |
 | 디자인 V3 기능 2: 자동 주문 방식·앱 안 알림 | #51 | 자동 주문 설정에 주문 방식(`method`: 알림 후 확인 `confirm` 기본 / 자동 `auto`)·주문 전 알림(`notify_before`). 알림 후 확인은 마감 뒤 거래처를 부르지 않고 확인 대기(`pending_orders`, 품목마다 하나)를 남기고 주문·입고 탭의 '주문하기'(`POST /inventory/pending-orders/{id}/confirm`, 그때 `confirm_blocker`로 다시 검사)·'넘기기'. 자동 주문으로 바꾼 품목의 남은 확인 대기는 주문 전에 넘김으로 닫는다. 앱 안 알림(`alerts`, 100개 상한, 보류는 새로 생길 때만, 외부 발송 없음)을 자동 주문 탭 아래에. TC9-7. **주의: 이미 켜 둔 옛 설정은 `method`가 없어 알림 후 확인으로 읽힌다(확인 전에는 주문하지 않음)** |
 | 사용성 피드백 묶음 C1: 남은 시간 표시 | #53 | 생성·고쳐 쓰기가 성공할 때마다 잠금 안에서 잰 걸린 시간을 기록(`core/timings.py`, 메모리·SQLite·Postgres `timings`, 계약 `tests/test_timing_store_contract.py`)하고, `GET /coaching/estimates?task=`가 같은 종류·과제·제공자의 최근 20건 75백분위(5건 미만이면 기본값: 실제 모델 생성 60초·고쳐 쓰기 45초, Mock 3초)를 낸다(`harness/estimate.py`). 생성 중 화면에 진행 막대와 '예상 남은 시간 약 …'(예상을 넘으면 안내 문구, 막대 95% 상한, 예상을 모르면 숨김, `lib/remaining.ts`), 고쳐 쓰기는 제목이 '고쳐 쓰는 중'. TC12-1. **같이 고침: 테스트가 개발자 `.env`의 `PROVIDER=claude`를 따라 실제 호출하던 것을 `conftest.py`에서 Mock으로 고정(`tests/test_test_env.py`)** |
+| 예상 시간 불러오기 보강 | #54 | 예상 시간을 받을지를 순수 함수 `estimatesShouldLoad`(`frontend/src/app/estimates.ts`, 테스트 있음)로 정한다. 처음 실패하면(렌더가 깨어나는 중 등) 생성을 시작할 때 한 번 더 받는다(과제마다 최대 두 번) |
 
 계획 문서는 `docs/superpowers/plans/`에 묶음마다 있다(무엇을 왜 그렇게 정했는지는 각 계획의 "결정 사항").
 
