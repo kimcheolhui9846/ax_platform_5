@@ -12,16 +12,22 @@
   background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold);
 }
 
-.data-table { width: 100%; border-collapse: collapse; background: var(--color-surface); font-size: var(--text-sm); line-height: var(--text-sm-line); }
+.data-table {
+  width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface);
+  font-size: var(--text-sm); line-height: var(--text-sm-line);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-panel); overflow: hidden;
+}
 .data-table caption {
   position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
 .data-table th, .data-table td {
-  padding: var(--space-3) var(--space-4); text-align: start;
+  padding: var(--space-4) var(--space-5); text-align: start;
   border-bottom: var(--line-width) solid var(--color-line-soft);
 }
-.data-table th { color: var(--color-muted); font-weight: var(--font-medium); background: var(--color-tint); }
+.data-table tbody tr:last-child td { border-bottom: 0; }
+.data-table th { color: var(--color-ink); font-weight: var(--font-bold); background: var(--color-soft); }
+.data-table td input, .data-table td select { background: var(--color-surface); border-radius: var(--radius-md); }
 .data-table .num { text-align: end; font-variant-numeric: tabular-nums; }
 .data-table-empty { color: var(--color-muted); padding: var(--space-6) var(--space-4); text-align: center; }
 
@@ -38,8 +44,9 @@
   .data-table thead { position: absolute; clip-path: inset(50%); overflow: hidden; width: var(--line-width); height: var(--line-width); }
   .data-table tr {
     display: block; margin-bottom: var(--space-3); background: var(--color-surface);
-    border: var(--line-width) solid var(--color-line-soft); border-radius: var(--radius-md);
+    border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
   }
+  .data-table { box-shadow: none; background: none; border-radius: 0; }
   .data-table td, .data-table .num {
     display: flex; justify-content: space-between; gap: var(--space-3); text-align: end;
   }
@@ -66,7 +73,16 @@
 .inv-count { display: flex; align-items: center; gap: var(--space-3); }
 .inv-count > label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
 .inv-count > input { flex: 0 1 auto; min-width: 0; }
-.inv-count-list { list-style: none; margin: 0; padding: 0; }
+.inv-count-list {
+  list-style: none; margin: 0; padding: 0; background: var(--color-surface);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-panel); overflow: hidden;
+}
+.inv-count-list > li { padding: var(--space-4) var(--space-5); border-bottom: var(--line-width) solid var(--color-line-soft); }
+.inv-count-list > li:last-child { border-bottom: 0; }
+.inv-count > label > span:first-child { font-weight: var(--font-bold); }
+.inv-count > input { background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-md); padding: 10px var(--space-3); }
+/* 하루 마감 아래 버튼 줄은 오른쪽 정렬 */
+.inv-close-actions { justify-content: flex-end; }
 
 /* 품목 일괄 등록 줄: 넓으면 한 줄, 좁으면 두 칸씩(이름과 줄 빼기는 한 줄 전체) */
 .inv-bulk-row {
@@ -98,6 +114,10 @@
   .inv-order-line > input[inputmode] { max-width: none; }
 }
 
+/* 목록 항목·카드: 굵은 제목 + muted 한 줄 */
+.inv-list > li, .inv-lines > li { background: var(--color-surface); }
+.inv-line-name { font-weight: var(--font-bold); }
+
 /* 현황 요약: 숫자 카드 줄(좁으면 2열, 더 좁으면 1열) */
 .inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
 .inv-stat {
@@ -113,3 +133,48 @@
 @container app (max-width: 419px) {
   .inv-summary { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 탭: 지금 탭 앞에 ✓(장식이라 읽기에서는 빠진다) */
+.inv-tab[aria-current="page"]::before { content: "✓" / ""; margin-right: var(--space-2); }
+
+/* 2열: 왼쪽 목록·표, 오른쪽 편집 패널(자동 주문·품목·기준). 뼈대 폭 1099px 이하에서는 위아래로 쌓인다 */
+.inv-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.inv-split.two { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } /* 디자인 S02·S08: 왼쪽 표가 넓고 오른쪽 편집 패널이 좁다 */
+/* 표 안 버튼·짧은 값은 글자 단위로 쪼개지지 않게 */
+.data-table td .btn { white-space: nowrap; }
+.data-table td, .data-table th { word-break: keep-all; }
+.inv-split-main { min-width: 0; }
+.inv-side, .inv-side-stack > .card {
+  border-color: var(--color-line); border-radius: var(--radius-xl); padding: var(--space-6); background: var(--color-surface);
+}
+.inv-side-stack { min-width: 0; }
+.data-table tr.is-selected td { background: var(--color-tint); }
+@container app (max-width: 1099px) {
+  .inv-split.two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 편집 패널 안: 이름표는 입력 위에 굵게, 입력은 흰 칸 */
+.inv-side .field-row, .inv-side-stack .field-row {
+  grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: 0; background: none; border: 0;
+}
+.inv-side .field-row label, .inv-side-stack .field-row label { font-weight: var(--font-bold); }
+.inv-side .field-row > input, .inv-side-stack .field-row > input, .inv-side-stack .field-row > select {
+  padding: 10px var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.inv-side-stack .field-row > select { width: 100%; }
+
+/* 고르는 버튼 카드 줄(라디오는 눌림만 받고 시각적으로 숨긴다, 포커스 링은 카드에) */
+.choice-cards { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.choice-cards > legend { padding: 0; font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-bold); }
+.choice-cards-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choice-card {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--control-height); padding: 0 var(--space-6);
+  border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface);
+  font-size: var(--text-sm); cursor: pointer;
+}
+.choice-card input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+.choice-card.is-checked { background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold); }
+.choice-card.is-checked > span::before { content: "✓" / ""; margin-right: var(--space-2); }
+.choice-card:has(input:focus-visible) { outline: var(--focus-ring) solid var(--color-accent); outline-offset: 3px; }
+.choice-card:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }

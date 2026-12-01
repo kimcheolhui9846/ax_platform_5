@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { FormEvent } from "react";
 
 import type { InventorySettings, InventorySettingsRequest, ItemDraft, ItemKind, ItemPatch, MockOutcome, Procurement, ReorderPolicyRequest, Supplier } from "../../api/types";
+import { ChoiceCards } from "../../components/ChoiceCards";
 import { bulkDrafts, emptyBulkRow, MAX_BULK_ROWS, policyRequest, settingsRequest } from "../../inventory/forms";
 import type { BulkRow } from "../../inventory/forms";
 import type { InventoryCall } from "../../inventory/state";
@@ -28,6 +29,10 @@ function Options<T extends string>({ labels }: { labels: Record<T, string> }) {
       ))}
     </>
   );
+}
+
+function labelOptions<T extends string>(labels: Record<T, string>): { value: T; label: string }[] {
+  return (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
 }
 
 function SupplierSelect({ id, value, suppliers, disabled, onChange }: { id: string; value: string; suppliers: Supplier[]; disabled: boolean; onChange: (id: string) => void }) {
@@ -130,23 +135,13 @@ export function ItemEditForm({ item, suppliers, busy, onSave, onEdited }: BusyPr
         <label htmlFor={`${uid}-edit-option`}>옵션</label>
         <input disabled={busy !== null} id={`${uid}-edit-option`} value={f.option} onChange={(e) => set({ option: e.target.value })} />
       </div>
-      <div className="field-row">
-        <label htmlFor={`${uid}-edit-kind`}>종류</label>
-        <select disabled={busy !== null} id={`${uid}-edit-kind`} value={f.kind} onChange={(e) => set({ kind: e.target.value as ItemKind })}>
-          <Options labels={KIND_LABELS} />
-        </select>
-      </div>
+      <ChoiceCards legend="종류" options={labelOptions(KIND_LABELS)} value={f.kind} disabled={busy !== null} onChange={(kind) => set({ kind })} />
       <div className="field-row">
         <label htmlFor={`${uid}-edit-unit`}>단위</label>
         <input disabled={busy !== null || item.counted} id={`${uid}-edit-unit`} value={f.unit} onChange={(e) => set({ unit: e.target.value })} />
         {item.counted && <p className="small muted">수량 기록이 있는 품목은 단위를 바꿀 수 없어요.</p>}
       </div>
-      <div className="field-row">
-        <label htmlFor={`${uid}-edit-procurement`}>조달</label>
-        <select disabled={busy !== null} id={`${uid}-edit-procurement`} value={f.procurement} onChange={(e) => set({ procurement: e.target.value as Procurement })}>
-          <Options labels={PROCUREMENT_LABELS} />
-        </select>
-      </div>
+      <ChoiceCards legend="조달" options={labelOptions(PROCUREMENT_LABELS)} value={f.procurement} disabled={busy !== null} onChange={(procurement) => set({ procurement })} />
       <div className="field-row">
         <label htmlFor={`${uid}-edit-supplier`}>거래처</label>
         <SupplierSelect id={`${uid}-edit-supplier`} value={f.supplierId} suppliers={suppliers} disabled={busy !== null} onChange={(supplierId) => set({ supplierId })} />

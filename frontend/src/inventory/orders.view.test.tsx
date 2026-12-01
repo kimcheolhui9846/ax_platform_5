@@ -192,6 +192,16 @@ describe("AutoOrderScreen", () => {
     expect(field("월 한도(원)")).toContain('value="300000"');
     expect(html).not.toContain("하루 마감 직후 이 한도 안에서");
   });
+  it("품목을 고르면 왼쪽 표·오른쪽 편집 패널의 2열이고, 고른 행은 표시된다", () => {
+    const html = draw(view());
+    expect(html).toContain("inv-split two");
+    expect(html).toContain("inv-side");
+    expect(html).toContain("is-selected");
+    const none = renderToString(<AutoOrderScreen model={autoModel(view())} items={view().items} saved={0} busy={null} on={ON} />);
+    expect(none).not.toContain("inv-side");
+    expect(none).not.toContain("is-selected");
+    expect(none).not.toContain("two");
+  });
   it("켜진 설정이면 동의 칸이 보이고, 동의 기록이 없으면 저장이 막힌다", () => {
     const setting = { enabled: true, consented_at: null, per_order_limit: "1000", monthly_limit: "5000" };
     const html = draw(view({ items: [item("a", "원단", { auto_order: setting })] }));

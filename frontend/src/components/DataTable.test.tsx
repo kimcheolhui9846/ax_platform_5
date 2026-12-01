@@ -40,4 +40,12 @@ describe("DataTable", () => {
     expect(out).toContain("품목이 없어요.");
     expect(out).not.toContain("<table");
   });
+
+  it("rowClass가 있으면 그 행에만 클래스를 붙인다", () => {
+    const out = renderToString(
+      <DataTable caption="c" columns={columns} rows={rows} rowKey={(r) => r.id} empty="없음" rowClass={(r) => (r.id === "a" ? "is-selected" : undefined)} />,
+    );
+    expect(out.match(/is-selected/g)?.length).toBe(1);
+    expect(out).toMatch(/<tr class="is-selected"><td[^>]*>원두/);
+  });
 });

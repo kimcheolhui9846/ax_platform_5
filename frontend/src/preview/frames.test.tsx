@@ -72,6 +72,7 @@ describe("미리보기 프레임", () => {
       "inventory-close-check",
       "inventory-close-result",
       "inventory-items",
+      "inventory-items-edit",
       "inventory-stock-proposal",
       "inventory-order-confirm",
       "inventory-order-repriced",

@@ -144,7 +144,7 @@ export function CloseScreen({ model, filter, busy, on }: Props) {
           </ul>
         </section>
       )}
-      <div className="row">
+      <div className="row inv-close-actions">
         <button type="button" className="btn" disabled={!model.canCheck || working} onClick={on.onCheck}>
           {busy === "check" ? "검사 중…" : "검사"}
         </button>
