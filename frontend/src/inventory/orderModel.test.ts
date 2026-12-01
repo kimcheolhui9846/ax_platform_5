@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { Hold, InventoryView, ItemView, Order } from "../api/types";
+import type { Hold, InventoryView, ItemView, Order, PendingAutoOrder } from "../api/types";
 import { INVENTORY } from "../preview/fixtures";
-import { autoModel, autoRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
+import { autoModel, autoRows, pendingRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
 
 const base = INVENTORY.items;
 const flour = base[0]; // it-1 부족, 제안 40, 거래처 sup-1(픽스처 확인)
@@ -225,5 +225,45 @@ describe("주문 방식 글", () => {
   });
   it("자동 주문 모델에 알림이 실린다", () => {
     expect(autoModel(INVENTORY).alerts).toEqual([]);
+  });
+});
+
+describe("pendingRows", () => {
+  const pending = (patch: Partial<PendingAutoOrder> = {}): PendingAutoOrder => ({
+    pending_id: "pa-1",
+    item_id: "it-1",
+    close_id: "cl-1",
+    quantity: "40",
+    unit_price: "4500",
+    amount: "180000.00",
+    status: "pending",
+    order_id: null,
+    created_at: "2026-11-08T03:00:00Z",
+    updated_at: "2026-11-08T03:00:00Z",
+    ...patch,
+  });
+  it("대기 중인 것만, 최근 것 먼저, 글자 형식", () => {
+    const view: InventoryView = {
+      ...INVENTORY,
+      pending_orders: [
+        pending(),
+        pending({ pending_id: "pa-2", created_at: "2026-11-09T03:00:00Z" }),
+        pending({ pending_id: "pa-3", status: "ordered" }),
+        pending({ pending_id: "pa-4", status: "dismissed" }),
+      ],
+    };
+    const rows = pendingRows(view);
+    expect(rows.map((r) => r.pendingId)).toEqual(["pa-2", "pa-1"]);
+    expect(rows[1]).toEqual({
+      pendingId: "pa-1",
+      name: "국산 밀가루",
+      quantityText: "40 kg",
+      unitPriceText: "4,500원",
+      amountText: "180,000원",
+      createdText: "2026-11-08",
+    });
+  });
+  it("지운 품목은 알 수 없는 품목", () => {
+    expect(pendingRows({ ...INVENTORY, pending_orders: [pending({ item_id: "gone" })] })[0].name).toBe("알 수 없는 품목");
   });
 });

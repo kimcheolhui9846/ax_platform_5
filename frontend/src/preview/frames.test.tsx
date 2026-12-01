@@ -82,6 +82,7 @@ describe("미리보기 프레임", () => {
       "inventory-auto",
       "inventory-auto-edit",
       "inventory-auto-method",
+      "inventory-pending-orders",
     ]);
   });
 

@@ -634,6 +634,10 @@ export const INVENTORY_ORDERS: InventoryView = {
     { hold_id: "h-2", item_id: "it-3", order_id: null, reason: "limit_exceeded", current_unit_price: null, created_at: "2026-11-08T09:00:00Z", resolved: false },
     { hold_id: "h-3", item_id: "it-2", order_id: "ord-3", reason: "unknown", current_unit_price: null, created_at: "2026-11-08T02:00:00Z", resolved: false },
   ],
+  pending_orders: [
+    { pending_id: "pa-1", item_id: "it-2", close_id: "cl-1", quantity: "30", unit_price: "1800", amount: "54000", status: "pending", order_id: null, created_at: "2026-11-08T18:00:00Z", updated_at: "2026-11-08T18:00:00Z" },
+    { pending_id: "pa-0", item_id: "it-1", close_id: "cl-0", quantity: "40", unit_price: "4500", amount: "180000", status: "pending", order_id: null, created_at: "2026-11-07T18:00:00Z", updated_at: "2026-11-07T18:00:00Z" },
+  ],
   alerts: [
     { alert_id: "al-4", kind: "needs_confirm", item_id: "it-2", quantity: "30", amount: "54000", order_id: null, pending_id: "pa-1", hold_reason: null, created_at: "2026-11-08T18:00:00Z" },
     { alert_id: "al-3", kind: "before_order", item_id: "it-1", quantity: "40", amount: null, order_id: null, pending_id: null, hold_reason: null, created_at: "2026-11-08T18:00:00Z" },

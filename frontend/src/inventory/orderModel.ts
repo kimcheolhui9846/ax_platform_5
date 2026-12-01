@@ -215,6 +215,28 @@ export function holdRows(view: InventoryView): HoldRow[] {
     }));
 }
 
+// ---- 확인을 기다리는 자동 주문 ----
+
+export type PendingRow = { pendingId: string; name: string; quantityText: string; unitPriceText: string; amountText: string; createdText: string };
+
+/** 대기 중인 것만, 최근 것 먼저. */
+export function pendingRows(view: InventoryView): PendingRow[] {
+  return view.pending_orders
+    .filter((p) => p.status === "pending")
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .map((p) => {
+      const item = itemOf(view, p.item_id)?.item;
+      return {
+        pendingId: p.pending_id,
+        name: item?.name ?? "알 수 없는 품목",
+        quantityText: quantityText(p.quantity, item?.unit ?? ""),
+        unitPriceText: moneyText(p.unit_price),
+        amountText: moneyText(p.amount),
+        createdText: dateText(p.created_at),
+      };
+    });
+}
+
 // ---- 자동 주문 탭 ----
 
 export type AutoRow = { itemId: string; name: string; orderable: boolean; reason: string; enabled: boolean; methodText: string; limitsText: string; lastResult: string };

@@ -6,7 +6,7 @@ import { AutoOrderScreen } from "../screens/inventory/AutoOrderScreen";
 import { OrderConfirm, OrderResultNotice } from "../screens/inventory/OrderConfirm";
 import { OrderProposal } from "../screens/inventory/OrderProposal";
 import { OrdersScreen } from "../screens/inventory/OrdersScreen";
-import { autoModel, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
+import { autoModel, draftFromProposal, holdRows, pendingRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
 import { railProps } from "../app/view";
 import { InventoryView as InventoryScreen } from "./view";
 import type { OrderConfirmHandlers } from "../screens/inventory/OrderConfirm";
@@ -115,7 +115,7 @@ describe("OrderResultNotice", () => {
 
 describe("OrdersScreen", () => {
   const draw = (v: InventoryView, busy: "refresh" | "resolve" | "save" | null = null) =>
-    renderToString(<OrdersScreen orders={orderCards(v)} holds={holdRows(v)} saved={0} busy={busy} on={ON} />);
+    renderToString(<OrdersScreen orders={orderCards(v)} holds={holdRows(v)} pending={pendingRows(v)} saved={0} busy={busy} on={ON} />);
   it("비어 있으면 안내 두 가지", () => {
     const html = draw(view());
     expect(html).toContain("보류된 일이 없어요");
@@ -264,7 +264,7 @@ describe("InventoryView의 주문 패널", () => {
   it("주문 탭과 자동 주문 탭을 그린다", () => {
     const v = view();
     const orders = renderToString(
-      <InventoryScreen tab="orders" model={{ kind: "orders", orders: orderCards(v), holds: holdRows(v), saved: 0 }} panel={{ confirm: null, result: null }} busy={null} on={ON} rail={rail} />,
+      <InventoryScreen tab="orders" model={{ kind: "orders", orders: orderCards(v), holds: holdRows(v), pending: pendingRows(v), saved: 0 }} panel={{ confirm: null, result: null }} busy={null} on={ON} rail={rail} />,
     );
     expect(orders).toContain("주문이 없어요");
     const auto = renderToString(

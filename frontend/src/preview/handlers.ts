@@ -81,6 +81,8 @@ export const NOOP_INVENTORY_HANDLERS: InventoryHandlers = {
   onRefreshOrder: noop,
   onReceive: noop,
   onResolveHold: noop,
+  onConfirmPending: noop,
+  onDismissPending: noop,
   onReviewHold: noop,
   onSaveAutoOrder: noop,
   onOpenOrders: noop,
