@@ -6,7 +6,10 @@
 .home { gap: var(--space-6); }
 .taskgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
 .taskgrid > .task:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.task { gap: var(--space-3); }
+.task {
+  gap: var(--space-3); padding: var(--space-6);
+  border-color: var(--color-line-soft); border-radius: var(--radius-xl); box-shadow: var(--shadow-panel);
+}
 .task .btn { margin-top: auto; }
 
 /* 요청·입력창 */
@@ -69,6 +72,15 @@
 
 /* 답변 확인·결과 문서 */
 .confirm { padding: var(--space-8); gap: var(--space-6); }
+/* 답 행마다 옅은 상자: 위에 작은 라벨, 아래 굵은 값 */
+.confirm .criteria { padding: 0; background: none; gap: var(--space-3); }
+.confirm .criteria .summary-row {
+  display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-5);
+  background: var(--color-soft); border-radius: var(--radius-lg); font-size: var(--text-md); line-height: var(--text-md-line);
+}
+.confirm .criteria .summary-row > :first-child { font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-muted); }
+.confirm .criteria .summary-row > :last-child { font-weight: var(--font-bold); overflow-wrap: anywhere; }
+.confirm .criteria .summary-row .muted { font-weight: var(--font-regular); }
 .document { padding: var(--space-6) var(--space-8); gap: var(--space-4); }
 .document-section { display: flex; flex-direction: column; gap: var(--space-2); }
 .document-section p, .document-section li { white-space: pre-line; line-height: var(--text-md-line); }
@@ -177,7 +189,7 @@
 .guide > .btn { align-self: flex-start; }
 
 /* 생성 중 */
-.generation-card { padding: var(--space-12) var(--space-8); align-items: flex-start; gap: var(--space-6); }
+.generation-card { padding: var(--space-12) var(--space-8); align-items: center; text-align: center; gap: var(--space-6); }
 .generation-card h1 { font-size: var(--text-2xl); line-height: var(--text-2xl-line); }
 .spinner {
   width: var(--spinner-size); height: var(--spinner-size); border-radius: var(--radius-pill);
@@ -189,7 +201,7 @@
 .skeleton span:nth-child(2) { width: 84%; }
 .skeleton span:nth-child(3) { width: 64%; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.state-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.state-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
 .stale-banner {

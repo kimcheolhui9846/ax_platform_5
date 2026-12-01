@@ -91,6 +91,7 @@
   --request-max: 936px;
   --send-width: 160px;
   --summary-label-width: 88px;
+  --inv-filter-query-min: 220px;
   --image-slot-min: 160px;
   --image-slot-max: 280px;
   --mode-card-height: 320px;

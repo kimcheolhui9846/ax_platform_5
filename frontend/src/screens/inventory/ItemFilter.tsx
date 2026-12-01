@@ -16,8 +16,9 @@ type Props = {
 export function ItemFilter({ query, kind, disabled = false, onChange }: Props) {
   const uid = useId();
   return (
-    <div className="row inv-filter">
-      <label htmlFor={`${uid}-query`} className="small">
+    <div className="inv-filter">
+      <div className="inv-field inv-field-query">
+      <label htmlFor={`${uid}-query`}>
         품목 검색
       </label>
       <input
@@ -28,7 +29,9 @@ export function ItemFilter({ query, kind, disabled = false, onChange }: Props) {
         placeholder="이름·옵션"
         onChange={(event) => onChange({ query: event.target.value })}
       />
-      <label htmlFor={`${uid}-kind`} className="small">
+      </div>
+      <div className="inv-field">
+      <label htmlFor={`${uid}-kind`}>
         분류
       </label>
       <select
@@ -44,6 +47,7 @@ export function ItemFilter({ query, kind, disabled = false, onChange }: Props) {
           </option>
         ))}
       </select>
+      </div>
     </div>
   );
 }

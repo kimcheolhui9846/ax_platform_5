@@ -46,12 +46,14 @@
   .data-table td::before { content: attr(data-label); color: var(--color-muted); text-align: start; }
 }
 
-/* 검색·분류: 좁으면 줄을 바꾸고 이름표는 한 줄로 둔다 */
-.inv-filter { flex-wrap: wrap; align-items: center; }
-.inv-filter > label { flex: none; white-space: nowrap; }
+/* 검색·분류: 이름표는 입력 위에 굵게, 좁으면 줄을 바꾼다 */
+.inv-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.inv-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.inv-field-query { flex: 1 1 var(--inv-filter-query-min); }
+.inv-field > label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-bold); white-space: nowrap; }
 /* 검색 칸은 옆 분류 선택 칸(base.css의 select)과 같은 높이·테두리로 맞춘다 */
-.inv-filter > input {
-  flex: 1 1 0;
+.inv-field > input {
+  width: 100%;
   min-width: 0;
   padding: 10px var(--space-3);
   border: var(--line-width) solid var(--color-line);
@@ -94,4 +96,20 @@
 @container app (max-width: 719px) {
   .inv-line > *, .inv-order-line > * { flex: 1 1 100%; }
   .inv-order-line > input[inputmode] { max-width: none; }
+}
+
+/* 현황 요약: 숫자 카드 줄(좁으면 2열, 더 좁으면 1열) */
+.inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.inv-stat {
+  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-5);
+  background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
+}
+.inv-stat dt { margin: 0; font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-muted); }
+.inv-stat dd { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl-line); font-weight: var(--font-bold); overflow-wrap: anywhere; }
+@container app (max-width: 719px) {
+  .inv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .inv-stat { padding: var(--space-4); }
+}
+@container app (max-width: 419px) {
+  .inv-summary { grid-template-columns: minmax(0, 1fr); }
 }
