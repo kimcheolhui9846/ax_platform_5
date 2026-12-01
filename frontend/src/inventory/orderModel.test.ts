@@ -179,7 +179,7 @@ describe("holdRows", () => {
 });
 
 describe("자동 주문", () => {
-  const auto = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "200000", monthly_limit: "1000000", ...patch });
+  const auto = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "200000", monthly_limit: "1000000", method: "auto" as const, notify_before: true, ...patch });
   it("숨긴·제작 품목은 빼고, 거래처·기준 없으면 orderable 거짓", () => {
     const noPolicy: ItemView = { ...base[3], policy: null, item: { ...base[3].item, item_id: "it-x", name: "기준 없음" } };
     const rows = autoRows(withItems([...base, noPolicy]));
@@ -211,5 +211,19 @@ describe("자동 주문", () => {
   it("모델은 배송지 없음을 알린다", () => {
     expect(autoModel(INVENTORY).addressMissing).toBe(false);
     expect(autoModel({ ...INVENTORY, settings: { ...INVENTORY.settings, address: "" } }).addressMissing).toBe(true);
+  });
+});
+
+describe("주문 방식 글", () => {
+  const setting = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "1", monthly_limit: "2", method: "confirm" as const, notify_before: true, ...patch });
+  const methodOf = (auto_order: ItemView["auto_order"]) => autoRows(withItems([{ ...flour, auto_order }]))[0].methodText;
+  it("설정 없음·꺼짐은 꺼짐, 켜짐은 방식에 따라", () => {
+    expect(methodOf(null)).toBe("꺼짐");
+    expect(methodOf(setting({ enabled: false, method: "auto" }))).toBe("꺼짐");
+    expect(methodOf(setting())).toBe("알림 후 확인");
+    expect(methodOf(setting({ method: "auto" }))).toBe("자동 주문");
+  });
+  it("자동 주문 모델에 알림이 실린다", () => {
+    expect(autoModel(INVENTORY).alerts).toEqual([]);
   });
 });

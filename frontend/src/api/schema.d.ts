@@ -769,6 +769,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/pending-orders/{pending_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Pending
+         * @description 알림 후 확인: 확인 대기를 그때 다시 검사하고 주문한다.
+         */
+        post: operations["confirm_pending_api_v1_inventory_pending_orders__pending_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/pending-orders/{pending_id}/dismiss": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Dismiss Pending
+         * @description 확인 대기를 주문하지 않고 넘긴다.
+         */
+        post: operations["dismiss_pending_api_v1_inventory_pending_orders__pending_id__dismiss_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/items/{item_id}/auto-order": {
         parameters: {
             query?: never;
@@ -839,6 +879,11 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /**
+         * AlertKind
+         * @enum {string}
+         */
+        AlertKind: "needs_confirm" | "before_order" | "ordered" | "failed";
         /** Anomaly */
         Anomaly: {
             /** Item Id */
@@ -871,6 +916,11 @@ export interface components {
          * @enum {string}
          */
         AnswerType: "option" | "free_text" | "easier" | "skip";
+        /**
+         * AutoMethod
+         * @enum {string}
+         */
+        AutoMethod: "confirm" | "auto";
         /** AutoOrderOutcome */
         AutoOrderOutcome: {
             /** Item Id */
@@ -879,6 +929,8 @@ export interface components {
             order_id: string | null;
             status: components["schemas"]["OrderStatus"] | null;
             hold_reason: components["schemas"]["HoldReason"] | null;
+            /** Pending Id */
+            pending_id: string | null;
         };
         /**
          * AutoOrderRequest
@@ -896,6 +948,13 @@ export interface components {
             per_order_limit: number | string;
             /** Monthly Limit */
             monthly_limit: number | string;
+            /** @default confirm */
+            method: components["schemas"]["AutoMethod"];
+            /**
+             * Notify Before
+             * @default true
+             */
+            notify_before: boolean;
         };
         /** AutoOrderSetting */
         AutoOrderSetting: {
@@ -910,6 +969,13 @@ export interface components {
             per_order_limit: string;
             /** Monthly Limit */
             monthly_limit: string;
+            /** @default confirm */
+            method: components["schemas"]["AutoMethod"];
+            /**
+             * Notify Before
+             * @default true
+             */
+            notify_before: boolean;
         };
         /** BulkItemsRequest */
         BulkItemsRequest: {
@@ -1173,6 +1239,31 @@ export interface components {
          * @enum {string}
          */
         InfoSource: "user_free_text" | "user_selected_ai_option" | "previous_task" | "ai_assumption" | "default" | "user_supplement";
+        /**
+         * InventoryAlert
+         * @description 앱 안 알림(외부로 보내지 않는다).
+         */
+        InventoryAlert: {
+            /** Alert Id */
+            alert_id: string;
+            kind: components["schemas"]["AlertKind"];
+            /** Item Id */
+            item_id: string;
+            /** Quantity */
+            quantity: string | null;
+            /** Amount */
+            amount: string | null;
+            /** Order Id */
+            order_id: string | null;
+            /** Pending Id */
+            pending_id: string | null;
+            hold_reason: components["schemas"]["HoldReason"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
         /** InventorySettings */
         InventorySettings: {
             /**
@@ -1224,6 +1315,10 @@ export interface components {
             orders: components["schemas"]["Order"][];
             /** Holds */
             holds: components["schemas"]["Hold"][];
+            /** Pending Orders */
+            pending_orders: components["schemas"]["PendingAutoOrder"][];
+            /** Alerts */
+            alerts: components["schemas"]["InventoryAlert"][];
         };
         /** Item */
         Item: {
@@ -1447,6 +1542,43 @@ export interface components {
             order: components["schemas"]["Order"];
             inventory: components["schemas"]["InventoryView"];
         };
+        /**
+         * PendingAutoOrder
+         * @description 알림 후 확인: 마감 뒤 주문할 내용. 품목마다 대기 중인 제안은 하나다.
+         */
+        PendingAutoOrder: {
+            /** Pending Id */
+            pending_id: string;
+            /** Item Id */
+            item_id: string;
+            /** Close Id */
+            close_id: string;
+            /** Quantity */
+            quantity: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Amount */
+            amount: string;
+            /** @default pending */
+            status: components["schemas"]["PendingStatus"];
+            /** Order Id */
+            order_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * PendingStatus
+         * @enum {string}
+         */
+        PendingStatus: "pending" | "ordered" | "dismissed";
         /**
          * PolicySuggestion
          * @description AI 추천(확인 전). 적용해야 기준(ReorderPolicy)이 된다.
@@ -4197,6 +4329,104 @@ export interface operations {
             header?: never;
             path: {
                 hold_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    confirm_pending_api_v1_inventory_pending_orders__pending_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pending_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    dismiss_pending_api_v1_inventory_pending_orders__pending_id__dismiss_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pending_id: string;
             };
             cookie?: never;
         };

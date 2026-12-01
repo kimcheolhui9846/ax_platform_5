@@ -71,29 +71,33 @@ describe("입고 양식", () => {
   });
 });
 
+const M = { method: "confirm", notifyBefore: true } as const;
+
 describe("자동 주문 양식", () => {
   it("설정이 없으면 꺼짐과 시작 한도", () => {
-    expect(autoOrderStart(null)).toEqual({ enabled: false, consent: false, perOrder: "100000", monthly: "300000" });
+    expect(autoOrderStart(null)).toEqual({ enabled: false, consent: false, perOrder: "100000", monthly: "300000", method: "confirm", notifyBefore: true });
   });
   it("설정이 있으면 그 값이고 동의 기록이 있으면 동의함", () => {
-    const setting = { enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "1000.50", monthly_limit: "5000" };
-    expect(autoOrderStart(setting)).toEqual({ enabled: true, consent: true, perOrder: "1000.50", monthly: "5000" });
+    const setting = { enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "1000.50", monthly_limit: "5000", method: "auto" as const, notify_before: false };
+    expect(autoOrderStart(setting)).toEqual({ enabled: true, consent: true, perOrder: "1000.50", monthly: "5000", method: "auto", notifyBefore: false });
     expect(autoOrderStart({ ...setting, consented_at: null }).consent).toBe(false);
   });
   it("요청 본문은 한도를 다듬어 싣는다", () => {
-    expect(autoOrderRequest({ enabled: true, consent: true, perOrder: " 100000 ", monthly: "300000.5" })).toEqual({
+    expect(autoOrderRequest({ enabled: true, consent: true, perOrder: " 100000 ", monthly: "300000.5", method: "confirm", notifyBefore: true })).toEqual({
       enabled: true,
       consent: true,
       per_order_limit: "100000",
       monthly_limit: "300000.5",
+      method: "confirm",
+      notify_before: true,
     });
   });
   it("켜면서 동의하지 않았거나 한도가 금액 글이 아니면 null, 끄기는 동의 없이도 된다", () => {
-    expect(autoOrderRequest({ enabled: true, consent: false, perOrder: "1", monthly: "2" })).toBeNull();
-    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "1", monthly: "2" })).not.toBeNull();
-    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "", monthly: "2" })).toBeNull();
-    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "1", monthly: "2.123" })).toBeNull();
-    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "-1", monthly: "2" })).toBeNull();
+    expect(autoOrderRequest({ enabled: true, consent: false, perOrder: "1", monthly: "2", ...M })).toBeNull();
+    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "1", monthly: "2", ...M })).not.toBeNull();
+    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "", monthly: "2", ...M })).toBeNull();
+    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "1", monthly: "2.123", ...M })).toBeNull();
+    expect(autoOrderRequest({ enabled: false, consent: false, perOrder: "-1", monthly: "2", ...M })).toBeNull();
   });
   it("저장 횟수·품목·설정이 바뀌면 key가 바뀐다", () => {
     const item = { item: { item_id: "a" }, auto_order: null } as unknown as ItemView;

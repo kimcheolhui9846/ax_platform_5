@@ -270,7 +270,7 @@ describe("주문·입고·보류·자동 주문", () => {
     t.on.onRefreshOrder("o-1");
     t.on.onReceive("o-1", [{ item_id: "it-1", quantity: "3", already_counted: true }]);
     t.on.onResolveHold("h-1");
-    const auto = { enabled: true, consent: true, per_order_limit: "10", monthly_limit: "20" };
+    const auto = { enabled: true, consent: true, per_order_limit: "10", monthly_limit: "20", method: "auto" as const, notify_before: true };
     t.on.onSaveAutoOrder("it-1", auto);
     expect(t.calls.map((c) => [c.kind, "form" in c ? c.form : undefined])).toEqual([
       ["refresh", undefined],

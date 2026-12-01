@@ -356,4 +356,5 @@ export const FRAMES: Frame[] = [
   inventoryStateFrame("inventory-orders-empty", "주문·보류 없음", "orders", INVENTORY_ORDERS_EMPTY_STATE),
   inventoryStateFrame("inventory-auto", "자동 주문 목록", "auto", INVENTORY_ORDERS_STATE),
   inventoryStateFrame("inventory-auto-edit", "자동 주문 편집 카드", "auto", INVENTORY_ORDERS_STATE, "it-2"),
+  inventoryStateFrame("inventory-auto-method", "자동 주문 방식·주문 전 알림을 연 편집", "auto", INVENTORY_ORDERS_STATE, "it-1"),
 ];

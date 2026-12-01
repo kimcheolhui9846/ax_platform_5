@@ -28,7 +28,7 @@ function view(over: Record<string, unknown> = {}): InventoryView {
     items: [item("a", "원단")],
     suppliers: [{ supplier_id: "s-1", name: "한빛상사", mock_outcome: "accept" }],
     settings: { address: "서울시 어딘가", anomaly_drop_ratio: "0.5", stale_days: 7 },
-    orders: [], holds: [], last_close: null,
+    orders: [], holds: [], last_close: null, pending_orders: [], alerts: [],
     ...over,
   } as unknown as InventoryView;
 }
@@ -203,12 +203,49 @@ describe("AutoOrderScreen", () => {
     expect(none).not.toContain("two");
   });
   it("켜진 설정이면 동의 칸이 보이고, 동의 기록이 없으면 저장이 막힌다", () => {
-    const setting = { enabled: true, consented_at: null, per_order_limit: "1000", monthly_limit: "5000" };
+    const setting = { enabled: true, consented_at: null, per_order_limit: "1000", monthly_limit: "5000", method: "confirm" as const, notify_before: true };
     const html = draw(view({ items: [item("a", "원단", { auto_order: setting })] }));
     expect(html).toContain("부족할 때 하루 마감 직후 이 한도 안에서 자동으로 주문하는 데 동의해요");
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>저장/);
     const consented = { ...setting, consented_at: "2026-11-01T00:00:00Z" };
     expect(draw(view({ items: [item("a", "원단", { auto_order: consented })] }))).not.toMatch(/<button[^>]*disabled=""[^>]*>저장/);
+  });
+});
+
+describe("AutoOrderScreen 주문 방식·알림", () => {
+  const draw = (v: InventoryView) =>
+    renderToString(<AutoOrderScreen model={autoModel(v)} items={v.items} saved={0} busy={null} on={ON} initialSelected="a" />);
+  const setting = (patch = {}) => ({ enabled: true, consented_at: "2026-11-01T00:00:00Z", per_order_limit: "1000", monthly_limit: "5000", method: "confirm" as const, notify_before: true, ...patch });
+  it("주문 방식 두 카드와 알림 후 확인 설명, 주문 전 알림은 없다", () => {
+    const html = draw(view());
+    expect(html).toContain("주문 방식");
+    expect(html).toContain("알림 후 확인");
+    expect(html).toContain("자동 주문");
+    expect(html).toContain("마감 뒤 주문할 내용을 알려 드리고, 확인하면 주문해요.");
+    expect(html).not.toContain("주문 전 알림");
+    expect(html).not.toContain("별도 확인 없이 결제돼요");
+  });
+  it("자동 주문이면 설명과 주문 전 알림 두 카드가 보인다", () => {
+    const html = draw(view({ items: [item("a", "원단", { auto_order: setting({ method: "auto" }) })] }));
+    expect(html).toContain("자동 주문을 켜면 설정한 한도 안에서 별도 확인 없이 결제돼요.");
+    expect(html).toContain("주문 전 알림");
+    expect(html).toContain("받기");
+    expect(html).toContain("받지 않기");
+    expect(html).toContain("주문 전에 알림을 보내요. 주문 결과와 실패 알림은 계속 받아요.");
+  });
+  it("표 머리에 주문 방식 열과 값", () => {
+    const html = draw(view({ items: [item("a", "원단", { auto_order: setting() })] }));
+    expect(html).toContain("<th");
+    expect(html.match(/주문 방식/g)?.length).toBeGreaterThanOrEqual(2);
+    expect(html).toContain("알림 후 확인");
+  });
+  it("알림 묶음: 없으면 안내, 있으면 문구", () => {
+    expect(draw(view())).toContain("아직 알림이 없어요.");
+    const alerts = [{ alert_id: "al-1", kind: "ordered", item_id: "a", quantity: "18", amount: null, order_id: "o-1", pending_id: null, hold_reason: null, created_at: "2026-11-08T01:00:00Z" }];
+    const html = draw(view({ alerts }));
+    expect(html).toContain("<h2>알림</h2>");
+    expect(html).toContain("원단 18 m 주문이 접수됐어요.");
+    expect(html).not.toContain("아직 알림이 없어요.");
   });
 });
 

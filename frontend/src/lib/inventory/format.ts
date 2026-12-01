@@ -107,3 +107,10 @@ export function remainingQuantity(ordered: string, received: string): string {
   const fraction = s.slice(s.length - scale).replace(/0+$/, "");
   return fraction === "" ? whole : `${whole}.${fraction}`;
 }
+
+/** 한국 시간 기준 YYYY-MM-DD. */
+export function dateText(iso: string): string {
+  const time = Date.parse(iso);
+  if (Number.isNaN(time)) return iso.slice(0, 10);
+  return new Date(time).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+}

@@ -1,4 +1,4 @@
-import type { AutoOrderRequest, AutoOrderSetting, InventorySettingsRequest, ItemDraft, ItemKind, ItemView, Procurement, ReorderPolicyRequest } from "../api/types";
+import type { AutoMethod, AutoOrderRequest, AutoOrderSetting, InventorySettingsRequest, ItemDraft, ItemKind, ItemView, Procurement, ReorderPolicyRequest } from "../api/types";
 import type { OrderCard } from "./orderModel";
 
 export const MAX_BULK_ROWS = 200;
@@ -90,20 +90,22 @@ export function receiptFormKey(saved: number, card: OrderCard): string {
 
 // ---- 자동 주문 양식 ----
 
-export type AutoFields = { enabled: boolean; consent: boolean; perOrder: string; monthly: string };
+export type AutoFields = { enabled: boolean; consent: boolean; perOrder: string; monthly: string; method: AutoMethod; notifyBefore: boolean };
 
 export const DEFAULT_PER_ORDER_LIMIT = "100000";
 export const DEFAULT_MONTHLY_LIMIT = "300000";
 
 const MONEY = /^\d+(\.\d{1,2})?$/;
 
-/** 설정이 있으면 그 값, 없으면 꺼짐과 시작 한도(서버가 한도를 필수로 받는다). */
+/** 설정이 있으면 그 값, 없으면 꺼짐·알림 후 확인·주문 전 알림 받기와 시작 한도(서버가 한도를 필수로 받는다). */
 export function autoOrderStart(setting: AutoOrderSetting | null): AutoFields {
   return {
     enabled: setting?.enabled ?? false,
     consent: setting?.consented_at != null,
     perOrder: setting?.per_order_limit ?? DEFAULT_PER_ORDER_LIMIT,
     monthly: setting?.monthly_limit ?? DEFAULT_MONTHLY_LIMIT,
+    method: setting?.method ?? "confirm",
+    notifyBefore: setting?.notify_before ?? true,
   };
 }
 
@@ -112,7 +114,7 @@ export function autoOrderRequest(f: AutoFields): AutoOrderRequest | null {
   const perOrder = f.perOrder.trim();
   const monthly = f.monthly.trim();
   if (!MONEY.test(perOrder) || !MONEY.test(monthly) || (f.enabled && !f.consent)) return null;
-  return { enabled: f.enabled, consent: f.consent, per_order_limit: perOrder, monthly_limit: monthly };
+  return { enabled: f.enabled, consent: f.consent, per_order_limit: perOrder, monthly_limit: monthly, method: f.method, notify_before: f.notifyBefore };
 }
 
 /** 자동 주문 양식은 저장이 성공했거나 그 품목의 설정이 바뀌면 처음 값으로 다시 시작한다. */
