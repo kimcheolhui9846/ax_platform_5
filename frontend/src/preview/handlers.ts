@@ -13,8 +13,6 @@ export const NOOP_HANDLERS: Handlers = {
   start: noop,
   changeDraft: noop,
   changeInput: noop,
-  submitRequest: noop,
-  editRequest: noop,
   pickMode: noop,
   answer: noop,
   example: noop,

@@ -26,3 +26,8 @@ export const RECOMMENDED_MODE: CoachingMode = "standard";
 export function modeName(mode: CoachingMode): string {
   return MODE_COPY[mode].name;
 }
+
+/** [순수] 요청 화면에서 처음 고른 모드. 추천 모드가 양식에 있으면 그것, 없으면 첫 모드. */
+export function defaultMode(modes: CoachingMode[]): CoachingMode {
+  return modes.includes(RECOMMENDED_MODE) ? RECOMMENDED_MODE : modes[0];
+}

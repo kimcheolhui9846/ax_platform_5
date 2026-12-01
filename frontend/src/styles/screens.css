@@ -29,6 +29,15 @@
   padding: var(--space-4); background: var(--color-surface);
   border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
 }
+.request-mode .choice-cards-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0; }
+.request-mode .choice-card { justify-content: center; border-radius: 0; }
+.request-mode .choice-card:first-child { border-radius: var(--radius-md) 0 0 var(--radius-md); }
+.request-mode .choice-card:last-child { border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+.request-mode .choice-card + .choice-card { margin-left: calc(-1 * var(--border-width)); }
+.request-mode .choice-card { white-space: nowrap; padding-inline: var(--space-2); }
+.request-mode .choice-card.is-checked { position: relative; z-index: 1; }
+/* 붙은 버튼 줄은 디자인 C02처럼 ✓ 없이 tint·accent로만 고른 칸을 보인다 */
+.request-mode .choice-card.is-checked > span::before { content: none; }
 .request-example { align-items: flex-start; padding: var(--space-4); background: var(--color-soft); border-radius: var(--radius-lg); }
 .request-notice { color: var(--color-muted); font-size: var(--text-sm); line-height: var(--text-sm-line); }
 .request-notice .label { color: var(--color-ink); }

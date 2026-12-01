@@ -94,8 +94,8 @@ describe("reducer", () => {
   });
 
   it("응답이 다음 화면을 정한다", () => {
-    const mode: Route = { name: "mode", task: "product_planning", from: null };
-    const done = reducer(waiting(initialState(mode), 1), { type: "sessionLoaded", seq: 1, session: makeSession(), next: question, noticeConsumed: null, notice: null });
+    const start: Route = { name: "request", task: "product_planning", from: null };
+    const done = reducer(waiting(initialState(start), 1), { type: "sessionLoaded", seq: 1, session: makeSession(), next: question, noticeConsumed: null, notice: null });
     expect(done.route).toEqual(question);
   });
 
@@ -192,8 +192,8 @@ describe("reducer", () => {
 
   it("같은 과제 안에서는 양식을 그대로 둔다", () => {
     const state: AppState = { ...initialState({ name: "request", task: "product_planning", from: null }), form: makeForm() };
-    expect(reducer(state, { type: "navigated", route: { name: "mode", task: "product_planning", from: null } }).form).not.toBeNull();
-    expect(reducer(state, { type: "navigated", route: { name: "mode", task: "branding", from: null } }).form).toBeNull();
+    expect(reducer(state, { type: "navigated", route: { name: "request", task: "product_planning", from: null } }).form).not.toBeNull();
+    expect(reducer(state, { type: "navigated", route: { name: "request", task: "branding", from: null } }).form).toBeNull();
   });
 
   it("과제 목록·양식을 받는다", () => {
@@ -403,10 +403,10 @@ describe("이어가기 미리보기", () => {
     expect(reducer(state, { type: "carryLoaded", seq: 9, task: "branding", key: "branding:s1:2", context }).carry).toBeNull();
   });
 
-  it("같은 과제의 요청↔모드 이동은 두고, 과제가 바뀌면 비운다", () => {
+  it("같은 과제·출처의 요청 이동은 두고, 과제가 바뀌면 비운다", () => {
     const state: AppState = { ...initialState(request), carry: { task: "branding", key: "branding:s1:2", context: makeContext() } };
-    const mode = reducer(state, { type: "navigated", route: { name: "mode", task: "branding", from: request.from } });
-    expect(mode.carry).not.toBeNull();
+    const same = reducer(state, { type: "navigated", route: { name: "request", task: "branding", from: request.from } });
+    expect(same.carry).not.toBeNull();
     expect(reducer(state, { type: "navigated", route: { name: "request", task: "marketing_content", from: null } }).carry).toBeNull();
     expect(reducer(state, { type: "navigated", route: HOME }).carry).toBeNull();
   });

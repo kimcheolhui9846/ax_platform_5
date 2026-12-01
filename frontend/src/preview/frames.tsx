@@ -8,6 +8,7 @@ import { closeModel, itemsModel, stockModel } from "../inventory/screenModel";
 import type { InventoryState } from "../inventory/state";
 import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
+import { RequestScreen } from "../screens/RequestScreen";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { GuideContent } from "../components/GuideDialog";
 import { SupplementForm } from "../components/SupplementForm";
@@ -68,6 +69,8 @@ import { markTerms } from "../lib/terms";
 import { NOOP_HANDLERS, NOOP_INVENTORY_HANDLERS } from "./handlers";
 
 /** 미리보기는 저장소를 쓰지 않아 입력 초안 키는 자리값이다. */
+const noop = () => {};
+
 const PREVIEW_KEY = "input:preview";
 
 /** render는 프레임마다 다른 본문 id를 받는다(한 페이지에 프레임이 여럿이라 id가 겹치지 않게). */
@@ -114,7 +117,6 @@ function partFrame(id: string, title: string, content: JSX.Element): Frame {
 
 const SESSION_ID = SESSION_QUESTION.session_id;
 const request: Route = { name: "request", task: PRODUCT.task_type, from: null };
-const mode: Route = { name: "mode", task: PRODUCT.task_type, from: null };
 const question: Route = { name: "question", sessionId: SESSION_ID };
 const confirm: Route = { name: "confirm", sessionId: SESSION_ID };
 const failed: Route = { name: "failed", sessionId: SESSION_ID };
@@ -146,6 +148,11 @@ export const FRAMES: Frame[] = [
   )),
   frame("home-new", "홈 · 처음 방문", HOME, { kind: "home", tasks: TASKS, sessions: [] }),
   frame("request", "01 내 요청", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }),
+  partFrame(
+    "request-precise",
+    "01 내 요청 · 정밀 고름",
+    <RequestScreen task={PRODUCT} form={FORM} draft={REQUEST} context={null} carryFailed={false} acknowledged guideAutoOpen={false} busy={false} onGuideClosed={noop} onAcknowledge={noop} onExcludeContext={noop} onChange={noop} onStart={noop} initialMode="precise" />,
+  ),
   frame(
     "request-context",
     "01 내 요청 · 이전 작업에서 이어가기",
@@ -162,7 +169,6 @@ export const FRAMES: Frame[] = [
     noticeAcknowledged: false,
     guideAutoOpen: false,
   }),
-  frame("mode", "02 코칭 모드 선택", mode, { kind: "mode", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true }),
   frame("question", "질문 · 기본", question, { kind: "question", task: PRODUCT, session: SESSION_QUESTION, question: QUESTION, draft: "", draftKey: PREVIEW_KEY, helpOpen: false }),
   frame("question-help", "질문 · 왜 묻나요? 펼침", question, {
     kind: "question",

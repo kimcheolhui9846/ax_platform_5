@@ -28,10 +28,10 @@ describe("screenModel", () => {
     expect(screenModel({ ...initialState(HOME), stalled: "tasks" })).toEqual({ kind: "unavailable" });
   });
 
-  it("요청·모드는 양식과 쓰다 만 글로 그린다", () => {
+  it("요청은 양식과 쓰다 만 글로 그린다", () => {
     const form = makeForm();
-    const state = at({ name: "mode", task: "product_planning", from: null }, { form, drafts: { product_planning: "수제 향초" } });
-    expect(screenModel(state)).toEqual({ kind: "mode", task, form, draft: "수제 향초", context: null, carryFailed: false, noticeAcknowledged: false });
+    const state = at({ name: "request", task: "product_planning", from: null }, { form, drafts: { product_planning: "수제 향초" } });
+    expect(screenModel(state)).toEqual({ kind: "request", task, form, draft: "수제 향초", context: null, carryFailed: false, noticeAcknowledged: false, guideAutoOpen: false });
     expect(screenModel(at({ name: "request", task: "product_planning", from: null }, { form }))).toEqual({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: false, guideAutoOpen: false });
     expect(screenModel(at({ name: "request", task: "product_planning", from: null }, { form, notices: { product_planning: true } }))).toMatchObject({ noticeAcknowledged: true });
     expect(screenModel(at({ name: "request", task: "product_planning", from: null }, { form, notices: { branding: true } }))).toMatchObject({ noticeAcknowledged: false });
@@ -230,18 +230,17 @@ describe("screenModel — 이어가기", () => {
     expect(screenModel(at(route, { form, carry: { task: "product_planning", key: "product_planning:other:1", context } }))).toEqual({ kind: "loading" });
   });
 
-  it("미리보기를 못 받았으면 context 없이 계속할 수 있게 요청·모드 화면을 연다", () => {
+  it("미리보기를 못 받았으면 context 없이 계속할 수 있게 요청 화면을 연다", () => {
     const failed = { form, stalled: "carry:product_planning:s1:2" };
     const request = screenModel(at({ name: "request", task: "product_planning", from }, failed));
     expect(request).toEqual({ kind: "request", task, form, draft: "", context: null, carryFailed: true, noticeAcknowledged: false, guideAutoOpen: false });
-    expect(screenModel(at({ name: "mode", task: "product_planning", from }, failed))).toMatchObject({ kind: "mode", context: null, carryFailed: true });
     // 다른 출처의 실패는 이 화면과 상관없다
     expect(screenModel(at({ name: "request", task: "product_planning", from }, { form, stalled: "carry:product_planning:other:1" }))).toEqual({ kind: "unavailable" });
   });
 
   it("출처가 없으면 context는 null", () => {
-    const model = screenModel(at({ name: "mode", task: "product_planning", from: null }, { form, carry: { task: "product_planning", key: "x", context } }));
-    expect(model).toMatchObject({ kind: "mode", context: null });
+    const model = screenModel(at({ name: "request", task: "product_planning", from: null }, { form, carry: { task: "product_planning", key: "x", context } }));
+    expect(model).toMatchObject({ kind: "request", context: null });
   });
 });
 

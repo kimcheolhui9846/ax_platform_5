@@ -30,7 +30,6 @@ import { EditMain, EditSide } from "../screens/EditScreen";
 import { EvidenceMain, EvidenceSide } from "../screens/EvidenceScreen";
 import { GuideScreen } from "../screens/GuideScreen";
 import { HomeScreen } from "../screens/HomeScreen";
-import { ModeScreen } from "../screens/ModeScreen";
 import { NextTasksMain } from "../screens/NextTasksScreen";
 import { RefineMain, RefineSide } from "../screens/RefineScreen";
 import { RequestScreen } from "../screens/RequestScreen";
@@ -52,8 +51,6 @@ export type Handlers = {
   start: (task: string) => void;
   changeDraft: (task: string, text: string) => void;
   changeInput: (key: string, text: string) => void; // 질문 답·답 고치기·문구 고치기 초안(키는 화면 모델의 draftKey)
-  submitRequest: (task: string) => void;
-  editRequest: (task: string) => void;
   pickMode: (task: string, mode: CoachingMode) => void;
   answer: (body: AnswerBody) => void;
   example: (action: ExampleAction["action"], isPrivate: boolean) => void; // isPrivate: 질문 카드의 비공개 체크('다른 예시 보기'에 실린다)
@@ -206,26 +203,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onAcknowledge={(acknowledged) => on.acknowledgeNotice(task, acknowledged)}
             onExcludeContext={() => on.dropCarry(task)}
             onChange={(text) => on.changeDraft(task, text)}
-            onSubmit={() => on.submitRequest(task)}
-          />
-        ),
-        side: null,
-      };
-    }
-    case "mode": {
-      const task = model.task.task_type;
-      return {
-        main: (
-          <ModeScreen
-            form={model.form}
-            draft={model.draft}
-            context={model.context}
-            carryFailed={model.carryFailed}
-            acknowledged={model.noticeAcknowledged}
-            onExcludeContext={() => on.dropCarry(task)}
-            busy={busy}
-            onPick={(mode) => on.pickMode(task, mode)}
-            onEditRequest={() => on.editRequest(task)}
+            onStart={(mode) => on.pickMode(task, mode)}
           />
         ),
         side: null,

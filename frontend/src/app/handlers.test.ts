@@ -86,15 +86,11 @@ describe("makeHandlers — 이동", () => {
   it("과제 화면 이동", () => {
     const { on, actions } = setup();
     on.start("branding");
-    on.submitRequest("branding");
-    on.editRequest("branding");
     on.guide();
     on.goHome();
     on.navigate("home");
     on.retry();
     expect(actions).toEqual([
-      { type: "navigated", route: { name: "request", task: "branding", from: null } },
-      { type: "navigated", route: { name: "mode", task: "branding", from: null } },
       { type: "navigated", route: { name: "request", task: "branding", from: null } },
       { type: "navigated", route: { name: "guide" } },
       { type: "navigated", route: HOME },
@@ -467,22 +463,16 @@ describe("makeHandlers — 이어가기", () => {
   const from = { sessionId: "s1", version: 2 };
 
   it("dropCarry는 지금 주소를 출처 없이 연다", () => {
-    const mode = setup({ route: { name: "mode", task: "branding", from } });
-    mode.on.dropCarry("branding");
-    expect(mode.actions).toEqual([{ type: "navigated", route: { name: "mode", task: "branding", from: null } }]);
+    const here = setup({ route: { name: "request", task: "branding", from } });
+    here.on.dropCarry("branding");
+    expect(here.actions).toEqual([{ type: "navigated", route: { name: "request", task: "branding", from: null } }]);
     const other = setup({ route: { name: "request", task: "branding", from } });
     other.on.dropCarry("marketing_content");
     expect(other.actions).toEqual([]);
   });
 
-  it("요청↔모드 이동과 모드 선택이 출처를 잇는다", async () => {
-    const { on, actions, calls } = setup({ route: { name: "request", task: "branding", from }, drafts: { branding: "글" }, notices: { branding: true } });
-    on.submitRequest("branding");
-    on.editRequest("branding");
-    expect(actions).toEqual([
-      { type: "navigated", route: { name: "mode", task: "branding", from } },
-      { type: "navigated", route: { name: "request", task: "branding", from } },
-    ]);
+  it("코칭 시작(모드 선택)이 출처를 잇는다", async () => {
+    const { on, calls } = setup({ route: { name: "request", task: "branding", from }, drafts: { branding: "글" }, notices: { branding: true } });
     on.pickMode("branding", "quick");
     await calls[0].request();
     expect(createSession).toHaveBeenCalledWith("branding", "글", "quick", from, true);

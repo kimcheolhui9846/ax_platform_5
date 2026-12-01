@@ -38,7 +38,6 @@ export function routePhase(route: Route): Phase | null {
   switch (route.name) {
     case "request":
       return 0;
-    case "mode":
     case "question":
     case "revise":
     case "confirm":
