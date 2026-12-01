@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
-from app.api.deps import Assets, Locks, Owner, Registry, Store, require_debug
+from app.api.deps import Assets, Glossary, Locks, Owner, Registry, Store, require_debug
 from app.api.locks import SessionLocks
 from app.api.responses import error_responses
 from app.api.views import (
@@ -42,6 +42,7 @@ from app.schemas.coaching import (
     CreateSessionRequest,
     EditSectionRequest,
     EvidenceItem,
+    GlossaryTerm,
     NextTaskItem,
     RefineRequest,
     RenameSessionRequest,
@@ -135,7 +136,13 @@ def _session_update(
 
 @router.get("/tasks", response_model=list[TaskSummary])
 def list_tasks(registry: Registry) -> list[TaskSummary]:
-    return [to_task_summary(h.policy, len(h.evidence)) for h in registry.all()]
+    return [to_task_summary(h.policy, len(h.evidence), h.guide) for h in registry.all()]
+
+
+@router.get("/glossary", response_model=list[GlossaryTerm])
+def list_glossary(glossary: Glossary) -> list[GlossaryTerm]:
+    """용어 풀이. 화면이 글 속 용어를 찾아 풀이창을 띄운다(순서는 glossary.yaml 그대로)."""
+    return [GlossaryTerm(term=e.term, aliases=e.aliases, meaning=e.meaning, example=e.example) for e in glossary]
 
 
 @router.get("/tasks/{task_type}/form", response_model=TaskForm, responses=error_responses(404))
@@ -329,7 +336,7 @@ def deepen_session(session_id: str, registry: Registry, store: Store, locks: Loc
 def save_supplements(
     session_id: str, body: SupplementsRequest, registry: Registry, store: Store, locks: Locks, owner: Owner
 ) -> SessionView:
-    """미확인 정보를 저장한다(사용자 입력·검증 전). 초안에 반영은 다시 생성(generate)이다."""
+    """미확인 정보를 저장한다(사용자 입력·확인 전). 초안에 반영은 다시 생성(generate)이다."""
     with _session_update(locks, registry, store, session_id, owner) as (state, harness):
         harness.set_supplements(state, body.values, private=body.private)
     return _view(store, state, harness)

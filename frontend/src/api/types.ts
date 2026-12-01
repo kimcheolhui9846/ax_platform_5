@@ -34,6 +34,9 @@ export type EvidenceRecord = Schemas["EvidenceRecord"];
 export type EvidenceItem = Schemas["EvidenceItem"];
 export type SessionContext = Schemas["SessionContext"];
 export type ContextItem = Schemas["ContextItem"];
+export type GlossaryTerm = Schemas["GlossaryTerm"];
+export type QuestionHelpView = Schemas["QuestionHelpView"];
+export type TaskGuideView = Schemas["TaskGuideView"];
 
 export type InventoryView = Schemas["InventoryView"];
 export type ItemView = Schemas["ItemView"];

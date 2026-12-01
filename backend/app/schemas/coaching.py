@@ -37,6 +37,21 @@ class RequestErrorBody(ErrorBody):
     )
 
 
+class GlossaryTerm(ContractModel):
+    term: str
+    aliases: list[str]
+    meaning: str
+    example: str
+
+
+class TaskGuideView(ContractModel):
+    summary: str
+    when: list[str]
+    receive: list[str]
+    effort: str
+    prepare: list[str]
+
+
 class TaskSummary(ContractModel):
     task_type: str
     title: str
@@ -44,6 +59,7 @@ class TaskSummary(ContractModel):
     heading: str
     deliverable: str
     evidence_sources: int  # 결과를 검토할 근거 자료 수(0이면 검토 버튼이 없다)
+    guide: TaskGuideView  # '이게 뭐예요?' 과제 소개
 
 
 class ModeInfo(ContractModel):
@@ -183,6 +199,11 @@ class SupplementsRequest(RequestModel):
     private: dict[str, bool] = Field(default_factory=dict)  # {보완 항목 이름: 비공개 여부}(다른 이름은 422)
 
 
+class QuestionHelpView(ContractModel):
+    why: str
+    example: str
+
+
 class SessionView(ContractModel):
     session_id: str
     task_type: str
@@ -191,6 +212,7 @@ class SessionView(ContractModel):
     raw_input: str
     name: str  # 작업 이름(없으면 처음 요청 글의 첫 줄)
     next_question: Question | None
+    question_help: QuestionHelpView | None  # 지금 질문의 '왜 묻나요?'
     progress: Progress
     summary: list[SummaryItem]
     unknowns: list[UnknownItem]

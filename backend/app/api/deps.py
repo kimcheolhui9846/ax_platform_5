@@ -6,6 +6,7 @@ from app.api.locks import SessionLocks
 from app.api.owner import current_owner
 from app.core.assets import AssetStore
 from app.core.store import SessionStore
+from app.harness.glossary import GlossaryEntry
 from app.harness.registry import HarnessRegistry
 from app.inventory.store import InventoryStore
 from app.inventory.supplier import SupplierProvider
@@ -14,6 +15,10 @@ from app.providers.base import LLMProvider
 
 def get_registry(request: Request) -> HarnessRegistry:
     return request.app.state.registry
+
+
+def get_glossary(request: Request) -> list[GlossaryEntry]:
+    return request.app.state.glossary
 
 
 def get_store(request: Request) -> SessionStore:
@@ -37,6 +42,7 @@ def get_inventory_locks(request: Request) -> SessionLocks:
 
 
 Registry = Annotated[HarnessRegistry, Depends(get_registry)]
+Glossary = Annotated[list[GlossaryEntry], Depends(get_glossary)]
 Store = Annotated[SessionStore, Depends(get_store)]
 Locks = Annotated[SessionLocks, Depends(get_locks)]
 Assets = Annotated[AssetStore, Depends(get_assets)]

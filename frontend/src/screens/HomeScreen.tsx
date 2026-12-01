@@ -1,4 +1,7 @@
+import { useRef, useState } from "react";
+
 import type { SessionSummary, TaskSummary } from "../api/types";
+import { GuideDialog } from "../components/GuideDialog";
 import { latestByTask, resumeLabel } from "../lib/sessions";
 
 type Props = {
@@ -12,6 +15,9 @@ type Props = {
 /** 홈: 과제 중 하나를 고른다. 진행 중인 세션이 있는 과제는 이어서 할 수 있다. */
 export function HomeScreen({ tasks, sessions, onStart, onResume, onWork }: Props) {
   const latest = latestByTask(sessions);
+  const [guideTask, setGuideTask] = useState<string | null>(null); // 소개 창을 연 과제(홈에서 연 것은 첫 방문 기록과 상관없다)
+  const guided = tasks.find((task) => task.task_type === guideTask) ?? tasks[0] ?? null; // 닫힌 동안에도 대화상자는 그려 둔다
+  const opener = useRef<HTMLElement | null>(null); // 소개 창을 연 버튼
   return (
     <section className="home stack">
       <p className="small">START YOUR PROJECT</p>
@@ -26,6 +32,12 @@ export function HomeScreen({ tasks, sessions, onStart, onResume, onWork }: Props
               <h2>{task.heading}</h2>
               <p className="muted">{task.description}</p>
               <p className="muted">{`완성할 것 · ${task.deliverable}`}</p>
+              <button type="button" className="btn textbtn" onClick={(event) => {
+                  opener.current = event.currentTarget;
+                  setGuideTask(task.task_type);
+                }}>
+                이게 뭐예요?
+              </button>
               <div className="task-actions">
                 {resume ? (
                   <>
@@ -46,6 +58,7 @@ export function HomeScreen({ tasks, sessions, onStart, onResume, onWork }: Props
           );
         })}
       </div>
+      {guided && <GuideDialog title={guided.title} guide={guided.guide} open={guideTask !== null} onClose={() => setGuideTask(null)} opener={opener} />}
       <div className="recent">
         <p className="muted grow">
           {sessions.length > 0

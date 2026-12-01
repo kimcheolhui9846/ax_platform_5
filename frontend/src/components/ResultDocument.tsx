@@ -1,17 +1,28 @@
 import { Fragment } from "react";
 
+import type { GlossaryTerm } from "../api/types";
 import { assumptionKey, formatAssumption } from "../lib/assumption";
 import type { DocumentBlock, DocumentContent, DocumentRecord } from "../lib/document";
 import { documentSections } from "../lib/document";
 import { PRIVATE_LABEL } from "../lib/privacy";
+import { markSection } from "../lib/terms";
 import { CriteriaBox } from "./CriteriaBox";
+import { TermText } from "./TermText";
 
-function Blocks({ blocks }: { blocks: DocumentBlock[] }) {
+function Blocks({ blocks, glossary }: { blocks: DocumentBlock[]; glossary: GlossaryTerm[] }) {
+  // 글 블록만 모아 섹션 안에서 같은 용어는 처음 한 번만 표시한다
+  const marked = markSection(
+    blocks.flatMap((block) => (block.kind === "text" ? [block.text] : [])),
+    glossary,
+  );
+  let textIndex = 0;
   return (
     <>
       {blocks.map((block) =>
         block.kind === "text" ? (
-          <p key={block.key}>{block.text}</p>
+          <p key={block.key}>
+            <TermText pieces={marked[textIndex++]} />
+          </p>
         ) : (
           <figure key={block.key} className="document-image">
             {block.src !== null ? (
@@ -57,7 +68,7 @@ function EvidenceRecordBox({ record }: { record: DocumentRecord }) {
 }
 
 /** 결과 문서. 섹션은 순서대로 번호를 매기고(글·이미지 블록), 근거 기록은 그 섹션 뒤에, AI 가정과 검토할 부분은 따로 둔다. */
-export function ResultDocument({ title, kicker, rows, result, issues, supplements, images, trailing }: DocumentContent) {
+export function ResultDocument({ title, kicker, rows, result, issues, supplements, images, trailing, glossary }: DocumentContent & { glossary: GlossaryTerm[] }) {
   const { assumptions } = result;
   return (
     <article className="card document stack">
@@ -74,7 +85,7 @@ export function ResultDocument({ title, kicker, rows, result, issues, supplement
               <span>{section.heading}</span>
               <span className="section-tag">{section.tag}</span>
             </h2>
-            <Blocks blocks={section.blocks} />
+            <Blocks blocks={section.blocks} glossary={glossary} />
           </section>
           {section.records.map((record) => (
             <EvidenceRecordBox key={record.key} record={record} />
@@ -86,7 +97,7 @@ export function ResultDocument({ title, kicker, rows, result, issues, supplement
       ))}
       {supplements.length > 0 && (
         <section className="document-section applied-info stack8">
-          <p className="label">보완 정보 · 사용자 입력 / 검증 전</p>
+          <p className="label">보완 정보 · 사용자 입력 / 확인 전</p>
           {supplements.map((row) => (
             <div key={row.label} className="summary-row">
               <span>{row.label}</span>

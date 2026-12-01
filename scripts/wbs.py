@@ -4,6 +4,7 @@
   uv run --no-project --with openpyxl python scripts/wbs.py list
   uv run --no-project --with openpyxl python scripts/wbs.py set 4.6 --status 완료 --end 2026-10-18 --pct 1 --output "PR #17"
   uv run --no-project --with openpyxl python scripts/wbs.py add 4.8 "작업 이름" --after 4.7 --owner 개발 --status 예정
+  uv run --no-project --with openpyxl python scripts/wbs.py remove 6.15   (잘못 더한 행 지우기, 단계 행은 못 지운다)
   uv run --no-project --with openpyxl python scripts/wbs.py date 2026-10-18   (2행의 기준일)
 
 단계 행(ID에 점이 없는 행)의 진척률은 하위 작업 평균 수식이고, '요약' 시트도 수식이라 따로 고치지 않는다.
@@ -94,7 +95,7 @@ def cmd_set(ws, args) -> None:
     for name in ("task", "detail", "owner", "start", "end", "status", "output", "memo"):
         value = getattr(args, name)
         if value is not None:
-            ws.cell(r, COLUMNS[name], value or None)
+            ws.cell(r, COLUMNS[name]).value = value or None  # ws.cell(r, c, None)은 칸을 비우지 않는다
     if args.pct is not None:
         ws.cell(r, COLUMNS["pct"], args.pct)
 
@@ -113,6 +114,13 @@ def cmd_add(ws, args) -> None:
         cell.border = BORDER
         cell.alignment = Alignment(vertical="center", wrap_text=c in (3, 4, 10, 11))
     ws.cell(r, COLUMNS["pct"]).number_format = "0%"
+    fix_formulas(ws)
+
+
+def cmd_remove(ws, args) -> None:
+    if "." not in args.id:
+        sys.exit(f"단계 행은 지우지 않습니다: {args.id}")
+    ws.delete_rows(find_row(ws, args.id))
     fix_formulas(ws)
 
 
@@ -141,13 +149,14 @@ def main() -> None:
         sp.add_argument("--pct", type=float)
         sp.add_argument("--output")
         sp.add_argument("--memo")
+    sub.add_parser("remove").add_argument("id")
     sd = sub.add_parser("date")
     sd.add_argument("date")
     args = p.parse_args()
 
     wb = load_workbook(WBS)
     ws = wb[SHEET]
-    {"list": cmd_list, "set": cmd_set, "add": cmd_add, "date": cmd_date}[args.cmd](ws, args)
+    {"list": cmd_list, "set": cmd_set, "add": cmd_add, "remove": cmd_remove, "date": cmd_date}[args.cmd](ws, args)
     if args.cmd != "list":
         wb.save(WBS)
         print(f"저장: {WBS.relative_to(WBS.parents[1])}")

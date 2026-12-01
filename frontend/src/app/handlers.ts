@@ -76,11 +76,12 @@ type Deps = {
   run: Runner;
   dispatch: (action: Action) => void;
   saveDraft: (task: string, text: string) => void;
+  markGuideSeen: (task: string) => void;
   exportDocument: (file: DocumentFile, format: DocumentFormat) => Promise<void>;
 };
 
 /** 화면 버튼 → 화면 이동(dispatch) 또는 API 요청(run). 상태는 리듀서만 바꾼다. */
-export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, exportDocument }: Deps): Handlers {
+export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, markGuideSeen, exportDocument }: Deps): Handlers {
   const session = state.session;
   const from = carryScreen?.from ?? null;
   const go = (route: Route) => dispatch({ type: "navigated", route });
@@ -125,6 +126,10 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, exp
     navigate: (key) => go(NAV_ROUTES[key]),
     guide: () => go({ name: "guide" }),
     goHome: () => go(HOME),
+    guideClosed: (task) => {
+      markGuideSeen(task);
+      dispatch({ type: "guideClosed", task });
+    },
     retry: () => dispatch({ type: "retried" }),
     start: (task) => go({ name: "request", task, from: null }),
     changeDraft: (task, text) => {

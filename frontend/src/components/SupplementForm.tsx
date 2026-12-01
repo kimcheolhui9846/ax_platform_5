@@ -14,7 +14,7 @@ type Props = {
   onCancel: () => void;
 };
 
-/** 미확인 정보 입력 양식. 입력 중인 값과 비공개 체크는 이 양식이 가진다(저장할 때 바뀐 비공개만 넘긴다). 빈 칸은 미확인으로 저장한다. */
+/** 확인 전 정보 입력 양식. 입력 중인 값과 비공개 체크는 이 양식이 가진다(저장할 때 바뀐 비공개만 넘긴다). 빈 칸은 확인 전으로 저장한다. */
 export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState(() => supplementDraft(items));
   const initialPrivate = Object.fromEntries(items.map((item) => [item.name, item.private]));
@@ -29,13 +29,13 @@ export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props
       <div className="row">
         <div className="grow stack8">
           <p className="small">추가 정보 입력</p>
-          <h2 id={titleId}>미확인 정보를 채워 주세요</h2>
+          <h2 id={titleId}>확인 전 정보를 채워 주세요</h2>
         </div>
         <button type="button" className="btn compact" aria-label="정보 입력 닫기" disabled={busy} onClick={onCancel}>
           닫기
         </button>
       </div>
-      <p className="muted">모르는 항목은 비워 두어도 괜찮아요. 입력 내용은 저장 후 초안에 따로 반영합니다.</p>
+      <p className="muted">모르는 항목은 비워 두어도 괜찮아요. 입력 내용은 저장한 뒤 초안에 따로 반영해요.</p>
       {items.map((item, index) => {
         const id = `${titleId}-${item.name}`;
         return (
@@ -45,7 +45,7 @@ export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props
               id={id}
               maxLength={250}
               value={draft[item.name] ?? ""}
-              placeholder="미확인"
+              placeholder="확인 전"
               autoComplete="off"
               autoFocus={index === 0}
               onChange={(event) => set(item.name, event.target.value)}
@@ -56,7 +56,7 @@ export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props
                   예시 넣기
                 </button>
                 <button type="button" className="btn compact" onClick={() => set(item.name, "")}>
-                  미확인으로
+                  확인 전으로
                 </button>
               </div>
               <PrivacyToggle
@@ -69,7 +69,7 @@ export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props
           </div>
         );
       })}
-      <p className="small muted">입력값은 사용자 제공 정보입니다. 예시값을 선택해도 사실 검증이 완료된 것은 아니에요.</p>
+      <p className="small muted">직접 입력한 정보예요. 예시를 골라도 사실인지 확인한 것은 아니에요.</p>
       <div className="row dialog-footer">
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소

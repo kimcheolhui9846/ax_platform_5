@@ -1,7 +1,7 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import type { EvidenceItem, SupplementItem } from "../api/types";
+import type { EvidenceItem, GlossaryTerm, QuestionHelpView, SupplementItem } from "../api/types";
 import { criteriaRows } from "../lib/criteria";
 import type { EditableFlowItem } from "../lib/flowView";
 import { documentContent } from "../lib/document";
@@ -17,7 +17,10 @@ import { CriteriaBox } from "./CriteriaBox";
 import { DownloadMenu } from "./DownloadMenu";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
+import { GuideContent } from "./GuideDialog";
+import { HomeScreen } from "../screens/HomeScreen";
 import { QuestionCard } from "./QuestionCard";
+import { TermPopover, TermText } from "./TermText";
 import { ResultDocument } from "./ResultDocument";
 import { ReviseCard } from "./ReviseCard";
 import { SupplementForm } from "./SupplementForm";
@@ -49,9 +52,9 @@ describe("Composer", () => {
 });
 
 describe("QuestionCard", () => {
-  const card = (question = makeQuestion(), kicker = "핵심 질문", defaultPrivate = false) =>
+  const card = (question = makeQuestion(), kicker = "핵심 질문", defaultPrivate = false, help: QuestionHelpView | null = null, helpOpen = false) =>
     renderToString(
-      <QuestionCard question={question} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+      <QuestionCard question={question} help={help} helpOpen={helpOpen} glossary={[]} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
 
   it("요청·제목·선택지·도움 버튼을 그린다", () => {
@@ -91,7 +94,7 @@ describe("QuestionCard", () => {
 describe("입력 초안이 채워진 화면", () => {
   it("질문 카드는 받은 초안을 입력창에 채운다", () => {
     const html = renderToString(
-      <QuestionCard question={makeQuestion()} text="쓰던 답" onTextChange={noop} kicker="핵심 질문" request="수제 향초" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+      <QuestionCard question={makeQuestion()} help={null} helpOpen={false} glossary={[]} text="쓰던 답" onTextChange={noop} kicker="핵심 질문" request="수제 향초" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
     expect(html).toMatch(/<textarea[^>]*>쓰던 답<\/textarea>/);
   });
@@ -221,6 +224,7 @@ describe("ResultDocument", () => {
         supplements={[]}
         images={{}}
         trailing={[]}
+        glossary={[]}
       />,
     );
     expect(html).toContain("상품기획 초안");
@@ -229,6 +233,79 @@ describe("ResultDocument", () => {
     expect(html).toContain("진단");
     expect(html).toContain("가격 방향: 1~3만원 (확인 필요)");
     expect(html).toContain("근거 없는 숫자가 있어요.");
+  });
+});
+
+describe("용어 풀이·왜 묻나요?", () => {
+  const IR_TERM: GlossaryTerm = { term: "IR", aliases: [], meaning: "투자 설명", example: "투자자 앞 발표" };
+  const HELP: QuestionHelpView = { why: "IR에 쓰려고 물어요", example: "월 매출 300만원" };
+  const card = (help: QuestionHelpView | null, helpOpen: boolean) =>
+    renderToString(
+      <QuestionCard question={makeQuestion()} help={help} helpOpen={helpOpen} glossary={[IR_TERM]} text="" onTextChange={noop} kicker="핵심 질문" request="x" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+    );
+
+  it("help가 있으면 '왜 묻나요?' 버튼을 그리고 없으면 그리지 않는다", () => {
+    expect(card(HELP, false)).toMatch(/<button[^>]*aria-expanded="false"[^>]*>왜 묻나요\?<\/button>/);
+    expect(card(null, false)).not.toContain("왜 묻나요?");
+  });
+  it("helpOpen이면 이유·예시·모르겠어요 안내가 보인다", () => {
+    const html = card(HELP, true);
+    expect(html).toContain("에 쓰려고 물어요");
+    expect(html).toContain("예: 월 매출 300만원");
+    expect(html).toContain("잘 모르겠으면 &#x27;아직 모르겠어요&#x27;를 눌러도 돼요.");
+  });
+  it("TermText는 용어 조각을 버튼으로 그린다", () => {
+    const html = renderToString(<TermText pieces={[{ kind: "text", text: "다음 " }, { kind: "term", text: "IR", entry: IR_TERM }]} />);
+    expect(html).toContain("다음 ");
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>IR<\/button>/);
+  });
+  it("TermPopover는 용어·풀이·예시를 그린다", () => {
+    const html = renderToString(<TermPopover entry={IR_TERM} />);
+    expect(html).toContain("IR");
+    expect(html).toContain("투자 설명");
+    expect(html).toContain("예: 투자자 앞 발표");
+  });
+});
+
+describe("용어 표시 범위", () => {
+  const IR_TERM: GlossaryTerm = { term: "IR", aliases: [], meaning: "투자 설명", example: "투자자 앞 발표" };
+  const countTerms = (html: string) => (html.match(/class="term"/g) ?? []).length;
+
+  it("ResultDocument는 섹션마다 같은 용어를 처음 한 번만 표시하고 이미지 설명에는 표시하지 않는다", () => {
+    const result = makeResult();
+    const section = (order: number, extra: { type: "image"; asset_id: string; alt: string; caption: string; origin: "ai_generated" }[]) => ({
+      order,
+      heading: `섹션 ${order}`,
+      kind: "suggestion" as const,
+      blocks: [
+        { type: "text" as const, text: "IR 자료를 준비해요" },
+        { type: "text" as const, text: "IR 순서를 정해요" },
+        ...extra,
+      ],
+    });
+    const image = { type: "image" as const, asset_id: "a", alt: "IR 참고 이미지", caption: "IR 설명", origin: "ai_generated" as const };
+    const shown = { ...result, result: { ...result.result, evidence: [], sections: [section(1, [image]), section(2, [])] } };
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, { a: "data:image/svg+xml;base64,AA" })} glossary={[IR_TERM]} />);
+    expect(countTerms(html)).toBe(2); // 섹션마다 한 번
+    const figure = html.slice(html.indexOf("<figure"), html.indexOf("</figure>"));
+    expect(figure).toContain("IR 참고 이미지");
+    expect(countTerms(figure)).toBe(0);
+  });
+
+  it("QuestionCard는 질문 글에서 표시한 용어를 '왜 묻나요?' 도움말에서 다시 표시하지 않는다", () => {
+    const html = renderToString(
+      <QuestionCard question={makeQuestion({ text: "IR 자료가 있나요?" })} help={{ why: "IR에 쓰려고 물어요", example: "예" }} helpOpen glossary={[IR_TERM]} text="" onTextChange={noop} kicker="핵심 질문" request="x" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+    );
+    expect(countTerms(html)).toBe(1);
+    expect(html.indexOf('class="term"')).toBeLessThan(html.indexOf("왜 묻나요?"));
+    expect(html).toContain('<h1 aria-label="IR 자료가 있나요?">'); // 풀이 버튼이 제목 이름에 섞이지 않는다
+  });
+
+  it("질문 글에 용어가 없으면 도움말에서 처음 한 번 표시한다", () => {
+    const html = renderToString(
+      <QuestionCard question={makeQuestion({ text: "자료가 있나요?" })} help={{ why: "IR에 쓰려고 물어요", example: "예" }} helpOpen glossary={[IR_TERM]} text="" onTextChange={noop} kicker="핵심 질문" request="x" defaultPrivate={false} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
+    );
+    expect(countTerms(html)).toBe(1);
   });
 });
 
@@ -253,7 +330,7 @@ describe("SupplementPanel", () => {
 
   it("입력 상태와 미확인 항목을 보이고, 반영할 것이 있을 때만 초안에 반영을 누를 수 있다", () => {
     expect(html(true)).toContain("입력 1/2 · 아직 초안에 미반영");
-    expect(html(true)).toContain("미확인: 크기");
+    expect(html(true)).toContain("확인 전: 크기");
     expect(html(true)).toContain('<button type="button" class="btn">초안에 반영</button>');
     expect(html(false)).toContain('<button type="button" class="btn" disabled="">초안에 반영</button>');
   });
@@ -293,12 +370,12 @@ describe("SupplementForm", () => {
     expect(html).not.toMatch(/<input type="checkbox"[^>]*disabled=""/);
   });
 
-  it("예시 넣기·미확인으로 버튼과 비공개 체크는 항목마다 한 줄 묶음(field-tools)에 같이 있다", () => {
+  it("예시 넣기·확인 전으로 버튼과 비공개 체크는 항목마다 한 줄 묶음(field-tools)에 같이 있다", () => {
     const tools = html.match(/<div class="field-tools">.*?<\/label><\/div>/g) ?? [];
     expect(tools).toHaveLength(2);
     for (const tool of tools) {
       expect(tool).toContain("예시 넣기");
-      expect(tool).toContain("미확인으로");
+      expect(tool).toContain("확인 전으로");
       expect(tool).toContain('class="privacy-toggle"');
     }
   });
@@ -311,16 +388,16 @@ describe("SupplementForm", () => {
     expect(hidden.match(/<input type="checkbox"[^>]*checked/g)).toHaveLength(1);
   });
 
-  it("항목마다 지금 값(미확인은 빈 칸)과 예시 넣기·미확인으로", () => {
-    expect(html).toContain('<h2 id="t">미확인 정보를 채워 주세요</h2>');
+  it("항목마다 지금 값(미확인은 빈 칸)과 예시 넣기·확인 전으로", () => {
+    expect(html).toContain('<h2 id="t">확인 전 정보를 채워 주세요</h2>');
     expect(html).toContain('value="면"');
-    expect(html).toContain('placeholder="미확인"');
-    expect(html.match(/미확인으로/g)).toHaveLength(2);
+    expect(html).toContain('placeholder="확인 전"');
+    expect(html.match(/확인 전으로/g)).toHaveLength(2);
   });
 
   it("열면 첫 입력칸에만 포커스가 간다", () => {
     expect(html.match(/autofocus/g)).toHaveLength(1);
-    expect(html.indexOf("autofocus")).toBeLessThan(html.indexOf('placeholder="미확인"', html.indexOf("autofocus") + 1));
+    expect(html.indexOf("autofocus")).toBeLessThan(html.indexOf('placeholder="확인 전"', html.indexOf("autofocus") + 1));
     expect(html).toMatch(/<input[^>]*id="t-material"[^>]*autofocus|<input[^>]*autofocus[^>]*id="t-material"/);
   });
 
@@ -328,15 +405,15 @@ describe("SupplementForm", () => {
     expect(html.match(/<button type="button" class="btn compact" disabled="">예시 넣기<\/button>/g)).toHaveLength(1);
   });
 
-  it("검증 전임을 알리고 저장·취소가 있다", () => {
-    expect(html).toContain("예시값을 선택해도 사실 검증이 완료된 것은 아니에요.");
+  it("확인 전임을 알리고 저장·취소가 있다", () => {
+    expect(html).toContain("예시를 골라도 사실인지 확인한 것은 아니에요.");
     expect(html).toContain("입력 내용 저장");
     expect(html).toContain('aria-label="정보 입력 닫기"');
   });
 });
 
 describe("ResultDocument — 보완 정보", () => {
-  it("반영한 보완 정보는 검증 전으로 따로 보인다", () => {
+  it("반영한 보완 정보는 확인 전으로 따로 보인다", () => {
     const content = {
       ...documentContent(makeTask(), makeResult(), false, {}),
       supplements: [
@@ -344,8 +421,8 @@ describe("ResultDocument — 보완 정보", () => {
         { label: "판매 가격", value: "18,000원", private: true },
       ],
     };
-    const html = renderToString(<ResultDocument {...content} />);
-    expect(html).toContain("보완 정보 · 사용자 입력 / 검증 전");
+    const html = renderToString(<ResultDocument {...content} glossary={[]} />);
+    expect(html).toContain("보완 정보 · 사용자 입력 / 확인 전");
     expect(html).toContain("<span>소재</span><span>면</span>");
     expect(html).toContain('<span>판매 가격</span><span>18,000원<span class="muted"> · AI에 보내지 않음</span></span>');
   });
@@ -393,20 +470,20 @@ describe("ResultDocument 이미지·근거 기록", () => {
   };
 
   it("이미지 상자는 왼쪽 이미지, 오른쪽 제목(대체 글)과 설명이다", () => {
-    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, { a: "data:image/svg+xml;base64,AA" })} />);
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, { a: "data:image/svg+xml;base64,AA" })} glossary={[]} />);
     expect(html).toContain('<figure class="document-image">');
     expect(html).toContain('<div class="image-slot"><img src="data:image/svg+xml;base64,AA" alt="제작 방향 참고 이미지"/></div>');
     expect(html).toContain("<figcaption><h3>제작 방향 참고 이미지</h3><p>AI 참고 이미지</p></figcaption>");
   });
 
   it("아직 못 불러온 이미지는 자리 상자에 대체 글을 둔다", () => {
-    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} />);
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} glossary={[]} />);
     expect(html).not.toContain("<img");
     expect(html).toContain('<div class="image-slot" role="img" aria-label="제작 방향 참고 이미지"><span class="image-symbol" aria-hidden="true">▧</span>');
   });
 
   it("근거 기록은 섹션 뒤에 출처 링크(새 창)와 함께 둔다", () => {
-    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} />);
+    const html = renderToString(<ResultDocument {...documentContent(makeTask(), shown, false, {})} glossary={[]} />);
     expect(html).toContain("근거 검토 반영 · 제작 점검 항목");
     expect(html).toContain('href="https://ykkkorea.com/a" target="_blank" rel="noopener noreferrer"');
     expect(html.indexOf("방향")).toBeLessThan(html.indexOf("근거 검토 반영"));
@@ -442,7 +519,7 @@ describe("생성 중 화면", () => {
     const html = renderToString(<GeneratingMain />);
     expect(html).not.toContain("aria-busy");
     expect(html).toMatch(/<h1[^>]*tabindex="-1"[^>]*>답변을 바탕으로/);
-    expect(html).toContain("초안 생성 중");
+    expect(html).toContain("초안 만드는 중");
     expect(html).toContain("답변을 바탕으로 초안을 정리하고 있어요");
     expect(html).toContain('role="status"');
     expect(html).not.toContain("생성 취소");
@@ -461,10 +538,10 @@ describe("생성 실패 화면", () => {
 
   it("본문은 실패를 알리고 다시 시도·입력 확인을 준다", () => {
     const html = renderToString(<FailedMain {...props} />);
-    expect(html).toContain("초안 생성 실패");
+    expect(html).toContain("초안을 만들지 못했어요");
     expect(html).toContain("초안을 만들지 못했어요");
     expect(html).toContain('role="alert"');
-    expect(html).toContain("생성을 완료하지 못했어요. 입력한 내용은 유지되어 있으니 다시 시도해 주세요.");
+    expect(html).toContain("초안을 끝까지 만들지 못했어요. 입력한 내용은 그대로 있으니 다시 시도해 주세요.");
     expect(html).toContain("다시 시도하기");
     expect(html).toContain("입력 내용 확인");
     expect(html).toContain("입력 내용과 저장한 결과는 삭제되지 않았어요.");
@@ -616,5 +693,23 @@ describe("SavedMain", () => {
 
   it("내려받기 버튼은 다른 버튼처럼 칸 폭을 채운다(full)", () => {
     expect(html()).toMatch(/class="btn full"[^>]*>문서 내려받기/);
+  });
+});
+
+describe("과제 소개", () => {
+  it("홈은 과제 카드마다 '이게 뭐예요?' 버튼을 그린다", () => {
+    const tasks = [makeTask(), makeTask({ task_type: "branding", title: "브랜딩" })];
+    const html = renderToString(<HomeScreen tasks={tasks} sessions={[]} onStart={() => {}} onResume={() => {}} onWork={() => {}} />);
+    expect(html.split("이게 뭐예요?").length - 1).toBe(2);
+  });
+
+  it("GuideContent는 제목·요약·소요·목록 세 개를 그린다", () => {
+    const task = makeTask();
+    const html = renderToString(<GuideContent title={task.title} guide={task.guide} titleId="t" />);
+    expect(html).toContain("이런 작업이에요 · 상품기획");
+    expect(html).toContain(task.guide.summary);
+    expect(html).toContain(task.guide.effort);
+    for (const text of [...task.guide.when, ...task.guide.receive, ...task.guide.prepare]) expect(html).toContain(text);
+    for (const heading of ["이럴 때 써요", "이런 걸 받아요", "준비하면 좋아요"]) expect(html).toContain(heading);
   });
 });

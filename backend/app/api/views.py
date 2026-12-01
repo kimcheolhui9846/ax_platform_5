@@ -19,6 +19,7 @@ from app.harness.base import BaseHarness, supplements_changed
 from app.harness.evidence import EvidenceSource
 from app.harness.finish import is_finished
 from app.harness.flow import plan_flow
+from app.harness.guide import TaskGuide
 from app.harness.policy import FieldPolicy, SupplementField, TaskPolicy
 from app.schemas.coaching import (
     ContextItem,
@@ -29,6 +30,7 @@ from app.schemas.coaching import (
     LabeledResult,
     ModeInfo,
     Progress,
+    QuestionHelpView,
     ResultView,
     SessionContext,
     SessionSummary,
@@ -36,6 +38,7 @@ from app.schemas.coaching import (
     SummaryItem,
     SupplementItem,
     TaskForm,
+    TaskGuideView,
     TaskSummary,
     UnknownItem,
     VersionSummary,
@@ -43,7 +46,7 @@ from app.schemas.coaching import (
 )
 
 
-def to_task_summary(policy: TaskPolicy, evidence_sources: int) -> TaskSummary:
+def to_task_summary(policy: TaskPolicy, evidence_sources: int, guide: TaskGuide) -> TaskSummary:
     return TaskSummary(
         task_type=policy.task_type,
         title=policy.title,
@@ -51,6 +54,7 @@ def to_task_summary(policy: TaskPolicy, evidence_sources: int) -> TaskSummary:
         heading=policy.heading,
         deliverable=policy.deliverable,
         evidence_sources=evidence_sources,
+        guide=TaskGuideView(**guide.model_dump()),
     )
 
 
@@ -167,6 +171,17 @@ def session_finished(state: SessionState) -> bool:
     )
 
 
+def question_help(fields: Sequence[FieldPolicy], field_name: str | None) -> QuestionHelpView | None:
+    """[순수] 걸린 질문 필드의 '왜 묻나요?'. 저장하지 않고 정책에서 매번 붙인다(정책을 고치면 바로 바뀐다).
+
+    정책에서 지운 필드의 옛 질문이면 None(500이 되지 않게).
+    """
+    field = next((f for f in fields if f.name == field_name), None)
+    if field is None or field.help is None:
+        return None
+    return QuestionHelpView(why=field.help.why, example=field.help.example)
+
+
 def to_session_view(state: SessionState, harness: BaseHarness, context_outdated: bool) -> SessionView:
     """can_generate는 비동기 생성을 도입할 때를 위해 남겨 둔 값이다(지금 생성은 동기라 항상 true)."""
     private = harness.private(state)
@@ -178,6 +193,9 @@ def to_session_view(state: SessionState, harness: BaseHarness, context_outdated:
         name=session_name(state),
         raw_input=state.raw_input,
         next_question=state.pending_question,
+        question_help=question_help(
+            harness.policy.fields, state.pending_question.field if state.pending_question else None
+        ),
         progress=Progress(
             asked=harness.asked_count(state),
             # '질문 더 받기' 뒤 생성이 성공하면 더 받기가 꺼져 모드 상한으로 돌아가므로 이미 물은 수가 더 클 수 있다.

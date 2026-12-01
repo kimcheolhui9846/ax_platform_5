@@ -15,7 +15,7 @@ type Props = {
 };
 
 /**
- * 결과 오른쪽의 '미확인 정보 채우기'와 입력 대화상자. 대화상자 단계(panelAfter)는 이 부품 안에서 끝나는 UI 상태라 여기서 가진다.
+ * 결과 오른쪽의 '확인 전 정보 채우기'와 입력 대화상자. 대화상자 단계(panelAfter)는 이 부품 안에서 끝나는 UI 상태라 여기서 가진다.
  * 저장을 누르면 연 채 저장 중으로 두고, 요청이 끝났을 때 받은 current가 저장 때와 다른 배열이면 성공으로 보고 닫는다
  * (같은 배열이면 실패라 연 채 입력을 살린다). 닫히면 연 버튼으로 포커스를 돌려준다. 보완 항목이 없는 과제면 그리지 않는다.
  */
@@ -58,8 +58,8 @@ export function SupplementPanel({ current, applied, changed, canGenerate, busy, 
   const status = supplementStatus(current, applied, changed, canGenerate);
 
   return (
-    <section className="info-panel stack8" aria-label="미확인 정보 채우기">
-      <h3>미확인 정보 채우기</h3>
+    <section className="info-panel stack8" aria-label="확인 전 정보 채우기">
+      <h3>확인 전 정보 채우기</h3>
       <p>{status.line}</p>
       <p className="small muted">{status.missing}</p>
       <div className="info-actions">

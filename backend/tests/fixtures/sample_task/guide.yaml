@@ -1,0 +1,9 @@
+# 홈 카드·요청 화면의 '이게 뭐예요?' 창. 문구 규칙은 docs/WRITING.md.
+summary: 테스트 과제예요.
+when:
+  - 테스트할 때
+receive:
+  - 테스트 결과
+effort: 질문 몇 개에 답하면 돼요.
+prepare:
+  - 준비할 것 없음

@@ -84,7 +84,7 @@ export type DocumentContent = {
   rows: CriteriaRow[];
   result: LabeledResult;
   issues: ValidationIssue[];
-  supplements: AppliedRow[]; // 그 결과에 반영한 보완 정보(사용자 입력·검증 전)
+  supplements: AppliedRow[]; // 그 결과에 반영한 보완 정보(사용자 입력·확인 전)
   images: Images;
   trailing: DocumentRecord[]; // 자리 잡을 섹션이 없는 근거 기록
 };

@@ -3,14 +3,18 @@ import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { InventoryApp } from "../inventory/InventoryApp";
 import { inventoryTitle } from "../inventory/view";
 import { Toast } from "../components/Toast";
+import { toOutcome } from "../api/client";
+import { getGlossary } from "../api/coaching";
 import { exportDocument } from "../lib/download";
 import { draftToRestore, inputDraftWrites, readDraft, readInputDraft, writeDraft, writeInputDraft } from "../lib/drafts";
 import { carryScreenOf, isRouteHash, parseRoute, taskOf, toHash } from "../lib/routes";
+import { readGuideSeen, writeGuideSeen } from "../lib/guide";
 import { browserStorage } from "../lib/storage";
 import { TOAST_MS } from "../lib/toast";
 import { makeHandlers } from "./handlers";
 import { needsLoad } from "./load";
 import { assetWork, assetsToLoad } from "./assets";
+import { glossaryShouldLoad } from "./glossary";
 import { createRunner, loadAsset, startLoad } from "./requests";
 import { inputDraftKey, screenModel } from "./screenModel";
 import { initialState, isBusy, reducer } from "./state";
@@ -46,6 +50,29 @@ export default function App() {
     if (load) void startLoad(run, load);
   }, [state, run]);
 
+  // 용어 풀이는 화면 불러오기와 따로 받는다. 실패하면 표시만 빠진다(알림 없음).
+  // 렌더가 깨어나는 동안 첫 요청이 실패할 수 있어, 실패했으면 과제 목록이 온 뒤에 한 번 더 받는다(모두 합쳐 최대 두 번).
+  const glossaryPending = useRef(false); // 받는 중(StrictMode의 effect 두 번 실행에도 한 번만 부른다)
+  const [glossaryFailures, setGlossaryFailures] = useState(0); // 실패하면 늘려 effect를 다시 돌린다
+  const [glossaryDone, setGlossaryDone] = useState(false); // 성공했다(빈 목록이어도 다시 부르지 않는다)
+  const tasksArrived = state.tasks !== null;
+  useEffect(() => {
+    if (!glossaryShouldLoad({ done: glossaryDone, pending: glossaryPending.current, failures: glossaryFailures, tasksArrived })) return;
+    glossaryPending.current = true;
+    void getGlossary()
+      .then(toOutcome)
+      .then((outcome) => {
+        if (outcome.ok) dispatch({ type: "glossaryLoaded", glossary: outcome.data });
+        return outcome.ok;
+      })
+      .catch(() => false)
+      .then((ok) => {
+        glossaryPending.current = false;
+        if (ok) setGlossaryDone(true);
+        else setGlossaryFailures((n) => n + 1);
+      });
+  }, [glossaryDone, glossaryFailures, tasksArrived]);
+
   // 쓰다 만 요청 글은 과제 화면에 처음 들어올 때 저장소에서 꺼낸다
   const task = taskOf(state.route);
   useEffect(() => {
@@ -53,6 +80,12 @@ export default function App() {
       dispatch({ type: "draftChanged", key: task, text: readDraft(storage, task) });
     }
   }, [task, state.drafts, storage]);
+
+  useEffect(() => {
+    if (task !== null && !(task in state.guideSeen)) {
+      dispatch({ type: "guideSeenLoaded", task, seen: readGuideSeen(storage, task) });
+    }
+  }, [task, state.guideSeen, storage]);
 
   // 알림은 잠시 뒤 닫는다
   useEffect(() => {
@@ -102,6 +135,7 @@ export default function App() {
     run,
     dispatch,
     saveDraft: (key, text) => writeDraft(storage, key, text),
+    markGuideSeen: (guideTask) => writeGuideSeen(storage, guideTask),
     exportDocument,
   });
   const route = state.route;
@@ -116,7 +150,7 @@ export default function App() {
         />
       ) : (
         <>
-          <AppView route={route} model={model} busy={isBusy(state)} on={on} />
+          <AppView route={route} model={model} busy={isBusy(state)} on={on} glossary={state.glossary} />
           <Toast message={state.toast} />
         </>
       )}

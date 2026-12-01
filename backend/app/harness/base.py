@@ -15,7 +15,13 @@ from typing import Any, ClassVar, TypeVar
 from pydantic import BaseModel
 
 from app.core.assets import AssetStore, InMemoryAssetStore
-from app.core.messages import EVIDENCE_NO_RECORD_MESSAGE, IMAGE_FAILED_MESSAGE, PROMPT_LEAK_MESSAGE, private_unknown_message
+from app.core.messages import (
+    EVIDENCE_NO_RECORD_MESSAGE,
+    IMAGE_FAILED_MESSAGE,
+    PROMPT_LEAK_MESSAGE,
+    RESULT_NOT_READY_MESSAGE,
+    private_unknown_message,
+)
 from app.core.results import (
     GenerationResult,
     ImageBlock,
@@ -55,6 +61,7 @@ from app.core.state import (
 )
 from app.harness.errors import GenerationFailed, HarnessError, PromptLeakError
 from app.harness.evidence import EvidenceSource, evidence_record, load_evidence
+from app.harness.guide import load_guide
 from app.harness.parallel import PartResult, check_parts, merge_parts, part_models, prompt_key
 from app.harness.policy import FieldKind, FieldPolicy, load_policy
 from app.harness.privacy import NOTICE_VERSION, mask_values, masked_state, outbound_prompt, private_names, private_values, redact
@@ -313,6 +320,7 @@ class BaseHarness:
         self.task_dir = task_dir
         self.policy = load_policy(task_dir / "policy.yaml")
         self.evidence = load_evidence(task_dir / "evidence.yaml")  # 샘플 근거 자료(없으면 빈 목록)
+        self.guide = load_guide(task_dir / "guide.yaml")  # 과제 소개(모든 과제에 있다)
         self.provider = provider
         self.images = images or MockImageProvider()  # 앱은 등록부가 넘긴다. 없으면 이 하네스만의 Mock·메모리
         self.assets = assets or InMemoryAssetStore()
@@ -669,7 +677,7 @@ class BaseHarness:
         """
         current = state.result
         if current is None:
-            raise HarnessError("아직 생성된 결과가 없습니다.")
+            raise HarnessError(RESULT_NOT_READY_MESSAGE)
         cleaned = request.strip()
         if not cleaned:
             raise HarnessError("고쳐 달라는 내용을 적어 주세요.")
@@ -825,7 +833,7 @@ class BaseHarness:
     def set_supplements(
         self, state: SessionState, values: Mapping[str, str | None], private: Mapping[str, bool] | None = None
     ) -> None:
-        """미확인 정보를 저장한다(사용자 입력·검증 전). 다음 생성에 반영된다.
+        """미확인 정보를 저장한다(사용자 입력·확인 전). 다음 생성에 반영된다.
 
         값 또는 비공개 설정이 바뀌면 수정처럼 FAILED를 푼다. 결과가 있으면 최신 여부를 답과 보완 정보가 마지막 버전과 다른지로 다시
         정한다(바꿨다 되돌려 같아지면 다시 최신, 답이 바뀐 채면 낡은 채). 결과가 없으면 최신 여부는 건드리지 않는다.

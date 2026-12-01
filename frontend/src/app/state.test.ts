@@ -225,6 +225,13 @@ describe("reducer", () => {
     expect(finished.toast).toBe("끝");
   });
 
+  it("guideSeenLoaded는 본 기록을 넣고 guideClosed는 본 것으로 바꾼다", () => {
+    const loaded = reducer(initialState(HOME), { type: "guideSeenLoaded", task: "ir_pitch", seen: false });
+    expect(loaded.guideSeen).toEqual({ ir_pitch: false });
+    expect(reducer(loaded, { type: "guideClosed", task: "ir_pitch" }).guideSeen).toEqual({ ir_pitch: true });
+    expect(initialState(HOME).guideSeen).toEqual({});
+  });
+
   it("noticeChanged는 그 과제의 고지 확인만 바꾼다", () => {
     const on = reducer(initialState(HOME), { type: "noticeChanged", task: "branding", acknowledged: true });
     expect(on.notices).toEqual({ branding: true });
@@ -447,5 +454,13 @@ describe("과제 단위 흐름", () => {
     const base: AppState = { ...initialState(route), session: makeSession({ session_id: "sess_1" }), nextTasks: { sessionId: "sess_1", version: 1, items } };
     const state = reducer(waiting(base, 1), { type: "sessionDeleted", seq: 1, sessionId: "sess_1", notice: "x" });
     expect(state.nextTasks).toBeNull();
+  });
+});
+
+describe("glossaryLoaded", () => {
+  it("용어 풀이를 바꾼다(요청 번호 없이)", () => {
+    const glossary = [{ term: "IR", aliases: [], meaning: "투자 설명", example: "예" }];
+    expect(initialState(HOME).glossary).toEqual([]);
+    expect(reducer(initialState(HOME), { type: "glossaryLoaded", glossary }).glossary).toEqual(glossary);
   });
 });

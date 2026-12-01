@@ -1,6 +1,6 @@
 import type { JSX } from "react";
 
-import type { AnswerBody, CoachingMode, ResultView, ReviseBody, SessionSummary, SessionView, TaskSummary } from "../api/types";
+import type { AnswerBody, GlossaryTerm, CoachingMode, ResultView, ReviseBody, SessionSummary, SessionView, TaskSummary } from "../api/types";
 import { FlowPanel } from "../components/FlowPanel";
 import { NextSteps } from "../components/NextSteps";
 import { QuestionCard } from "../components/QuestionCard";
@@ -47,6 +47,7 @@ export type Handlers = {
   navigate: (key: NavKey) => void;
   guide: () => void;
   goHome: () => void;
+  guideClosed: (task: string) => void; // 과제 소개 창을 닫았다(본 기록을 남긴다)
   retry: () => void;
   start: (task: string) => void;
   changeDraft: (task: string, text: string) => void;
@@ -92,7 +93,7 @@ export type Handlers = {
 export type ScreenParts = { main: JSX.Element; side: JSX.Element | null };
 
 /** 화면 모델 → 본문과 오른쪽 패널. 판단은 하지 않고 모델과 lib의 순수 함수로만 그린다. */
-export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): ScreenParts {
+export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, glossary: GlossaryTerm[]): ScreenParts {
   const file = documentFileOf(model);
   const download = (format: DocumentFormat) => {
     if (file) on.download(file, format);
@@ -199,7 +200,9 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
             context={model.context}
             carryFailed={model.carryFailed}
             acknowledged={model.noticeAcknowledged}
+            guideAutoOpen={model.guideAutoOpen}
             busy={busy}
+            onGuideClosed={() => on.guideClosed(task)}
             onAcknowledge={(acknowledged) => on.acknowledgeNotice(task, acknowledged)}
             onExcludeContext={() => on.dropCarry(task)}
             onChange={(text) => on.changeDraft(task, text)}
@@ -234,6 +237,9 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
           <QuestionCard
             key={model.question.question_id}
             question={model.question}
+            help={model.session.question_help}
+            helpOpen={model.helpOpen}
+            glossary={glossary}
             text={model.draft}
             onTextChange={(text) => on.changeInput(model.draftKey, text)}
             kicker={questionKicker(model.question, answeredBefore(model.session.flow))}
@@ -285,7 +291,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
     case "result": {
       const editable = firstEditable(model.session.flow);
       return {
-        main: <ResultMain task={model.task} session={model.session} result={model.result} images={model.images} busy={busy} onConfirm={on.confirm} onRegenerate={on.generate} />,
+        main: <ResultMain task={model.task} session={model.session} result={model.result} images={model.images} glossary={glossary} busy={busy} onConfirm={on.confirm} onRegenerate={on.generate} />,
         side:
           model.result === null ? null : (
             <ResultSide
@@ -347,6 +353,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers): S
             version={model.version}
             stale={versionIsStale(model.version, model.session)}
             images={model.images}
+            glossary={glossary}
             onCurrent={on.showResult}
           />
         ),
@@ -430,11 +437,11 @@ export function railProps(route: Route, busy: boolean, on: Pick<Handlers, "navig
   return { items: railItems(railActive(route), enabledNav(busy)), onNavigate: on.navigate, onGuide: on.guide, guideDisabled: busy };
 }
 
-type ViewProps = { route: Route; model: ScreenModel; busy: boolean; on: Handlers; mainId?: string };
+type ViewProps = { route: Route; model: ScreenModel; busy: boolean; on: Handlers; glossary: GlossaryTerm[]; mainId?: string };
 
 /** 뼈대까지 그린 화면 하나. 앱과 미리보기 갤러리가 같이 쓴다(갤러리는 프레임마다 mainId를 바꾼다). */
-export function AppView({ route, model, busy, on, mainId }: ViewProps) {
-  const { main, side } = renderScreen(model, busy, on);
+export function AppView({ route, model, busy, on, glossary, mainId }: ViewProps) {
+  const { main, side } = renderScreen(model, busy, on, glossary);
   return (
     <AppShell
       rail={railProps(route, busy, on)}

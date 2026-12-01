@@ -15,7 +15,7 @@ const form = makeForm();
 const answered = makeFlowItem({ status: "answered", answer: "부모", question: makeQuestion({ question_id: "q_0" }) });
 
 function draw(model: ScreenModel, busy = false) {
-  const { main, side } = renderScreen(model, busy, NOOP_HANDLERS);
+  const { main, side } = renderScreen(model, busy, NOOP_HANDLERS, []);
   return { main: renderToString(main), side: side === null ? null : renderToString(side) };
 }
 
@@ -49,7 +49,7 @@ describe("renderScreen", () => {
   });
 
   it("요청은 입력창과 예시", () => {
-    const { main } = draw({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true });
+    const { main } = draw({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false });
     expect(main).toContain("상품기획에서 어떤 도움이 필요한가요?");
     expect(main).toContain('placeholder="예) 집들이 선물용 수제 향초"');
     expect(main).toContain("이 문장 넣기");
@@ -67,7 +67,7 @@ describe("renderScreen", () => {
 
   it("질문은 질문 카드와 흐름 패널", () => {
     const session = makeSession();
-    const { main, side } = draw({ kind: "question", task, session, question: session.next_question!, draft: "", draftKey: "input:k" });
+    const { main, side } = draw({ kind: "question", task, session, question: session.next_question!, draft: "", draftKey: "input:k", helpOpen: false });
     expect(main).toContain("◈ AI 코치 · 핵심 질문");
     expect(side).toContain("스탠다드 · 질문 1/5");
     expect(side).toContain("02 사용자 · 현재 질문");
@@ -200,9 +200,9 @@ describe("renderScreen", () => {
   it("배너·실패 화면의 버튼은 생성 핸들러에 이어진다", () => {
     const on = { ...NOOP_HANDLERS, generate: () => {} };
     const stale = makeSession({ next_question: null, has_result: true, result_stale: true });
-    const result = renderScreen({ kind: "result", task, session: stale, result: makeResult(), images: {} }, false, on);
+    const result = renderScreen({ kind: "result", task, session: stale, result: makeResult(), images: {} }, false, on, []);
     expect((result.main as ReactElement<{ onRegenerate: unknown }>).props.onRegenerate).toBe(on.generate);
-    const failed = renderScreen({ kind: "failed", task, session: makeSession() }, false, on);
+    const failed = renderScreen({ kind: "failed", task, session: makeSession() }, false, on, []);
     expect((failed.main as ReactElement<{ onRetry: unknown }>).props.onRetry).toBe(on.generate);
   });
 
@@ -248,7 +248,7 @@ describe("renderScreen — 보완·문구 수정", () => {
   it("결과 오른쪽에 미확인 정보와 소개 문구 수정하기", () => {
     const session = makeSession({ has_result: true, supplements });
     const { side } = draw({ kind: "result", task, session, result: makeResult(), images: {} });
-    expect(side).toContain("미확인 정보 채우기");
+    expect(side).toContain("확인 전 정보 채우기");
     expect(side).toContain("소개 문구 수정하기");
   });
 
@@ -257,7 +257,7 @@ describe("renderScreen — 보완·문구 수정", () => {
     const result = makeResult();
     const { main, side } = draw({ kind: "edit", task, session, result, section: result.result.sections[0], images: {}, draft: "", draftKey: "input:k" });
     expect(main).toContain("문구 반영하기");
-    expect(side).toContain("미확인 정보 채우기");
+    expect(side).toContain("확인 전 정보 채우기");
   });
 });
 
@@ -267,9 +267,10 @@ describe("AppView", () => {
     const html = renderToString(
       <AppView
         route={{ name: "question", sessionId: "sess_1" }}
-        model={{ kind: "question", task, session, question: session.next_question!, draft: "", draftKey: "input:k" }}
+        model={{ kind: "question", task, session, question: session.next_question!, draft: "", draftKey: "input:k", helpOpen: false }}
         busy={false}
         on={NOOP_HANDLERS}
+        glossary={[]}
       />,
     );
     expect(html).toContain('<div class="header-project">상품기획</div>');
@@ -278,7 +279,7 @@ describe("AppView", () => {
   });
 
   it("요청 중에는 메뉴·과제 선택·흐름 안내를 막는다", () => {
-    const html = renderToString(<AppView route={HOME} model={{ kind: "home", tasks: [task], sessions: [] }} busy on={NOOP_HANDLERS} />);
+    const html = renderToString(<AppView route={HOME} model={{ kind: "home", tasks: [task], sessions: [] }} busy on={NOOP_HANDLERS} glossary={[]} />);
     expect(html).toContain('<button type="button" class="rail-help" disabled="">흐름 안내</button>');
     expect(html).toMatch(/<button type="button" class="btn" disabled="">과제 선택<\/button>/);
   });
@@ -287,9 +288,9 @@ describe("AppView", () => {
 describe("projectOf·pageTitle", () => {
   it("과제 화면은 과제 이름", () => {
     expect(projectOf({ kind: "home", tasks: [], sessions: [] })).toBeNull();
-    expect(projectOf({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true })).toBe("상품기획");
+    expect(projectOf({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("상품기획");
     expect(pageTitle({ kind: "guide" })).toBe("창작자 AX");
-    expect(pageTitle({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true })).toBe("창작자 AX · 상품기획");
+    expect(pageTitle({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("창작자 AX · 상품기획");
   });
 });
 
@@ -338,10 +339,10 @@ describe("이어가기 화면", () => {
   const context = makeContext();
 
   it("요청은 입력 위에, 없으면 상자가 없다", () => {
-    const withBox = draw({ kind: "request", task, form, draft: "", context, carryFailed: false, noticeAcknowledged: true }).main;
+    const withBox = draw({ kind: "request", task, form, draft: "", context, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }).main;
     expect(withBox).toContain("이전 작업에서 가져온 기준");
     expect(withBox.indexOf("이전 작업에서 가져온 기준")).toBeLessThan(withBox.indexOf("내 질문 · 의견"));
-    expect(draw({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true }).main).not.toContain("가져온 기준");
+    expect(draw({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }).main).not.toContain("가져온 기준");
   });
 
   it("모드는 내가 보낸 요청 아래에 상자", () => {
@@ -352,15 +353,16 @@ describe("이어가기 화면", () => {
 
   it("미리보기를 못 받았으면 안내와 가져오지 않고 계속 버튼", () => {
     for (const kind of ["request", "mode"] as const) {
-      const main = draw({ kind, task, form, draft: "수제 향초", context: null, carryFailed: true, noticeAcknowledged: true }).main;
+      const model: ScreenModel = kind === "request" ? { kind, task, form, draft: "수제 향초", context: null, carryFailed: true, noticeAcknowledged: true, guideAutoOpen: false } : { kind, task, form, draft: "수제 향초", context: null, carryFailed: true, noticeAcknowledged: true };
+      const main = draw(model).main;
       expect(main).toContain("이전 작업을 불러오지 못했어요. 가져오지 않고 계속할 수 있어요.");
       expect(main).toContain("가져오지 않고 계속");
     }
-    expect(draw({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true }).main).not.toContain("불러오지 못했어요");
+    expect(draw({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }).main).not.toContain("불러오지 못했어요");
   });
 
   it("외부 전송 안내를 확인하기 전에는 요청 전송이 막히고, 확인하면 열린다", () => {
-    const send = (ack: boolean) => draw({ kind: "request", task, form, draft: "수제 향초", context: null, carryFailed: false, noticeAcknowledged: ack }).main;
+    const send = (ack: boolean) => draw({ kind: "request", task, form, draft: "수제 향초", context: null, carryFailed: false, noticeAcknowledged: ack, guideAutoOpen: false }).main;
     expect(send(false)).toContain("외부 AI 서비스로 전송될 수 있어요");
     expect(send(false)).toContain("확인했어요");
     expect(send(false)).toMatch(/<button type="submit"[^>]*disabled=""[^>]*>요청 전송/);
@@ -387,7 +389,7 @@ describe("이어가기 화면", () => {
   it("보완 정보 저장은 항목별 비공개 변경을 함께 넘긴다", () => {
     const calls: unknown[][] = [];
     const spy = { ...NOOP_HANDLERS, saveSupplements: (...args: unknown[]) => calls.push(args) };
-    const side = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result: makeResult(), images: {} }, false, spy)
+    const side = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result: makeResult(), images: {} }, false, spy, [])
       .side as ReactElement<{ supplements: { onSave: (v: Record<string, string | null>, p: Record<string, boolean>) => void } }>;
     side.props.supplements.onSave({ price: "1" }, { price: true });
     expect(calls).toEqual([[{ price: "1" }, { price: true }]]);
@@ -396,7 +398,7 @@ describe("이어가기 화면", () => {
   it("체크 칸은 acknowledgeNotice로 이어진다", () => {
     const calls: [string, boolean][] = [];
     const spy = { ...NOOP_HANDLERS, acknowledgeNotice: (t: string, a: boolean) => calls.push([t, a]) };
-    const element = renderScreen({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: false }, false, spy)
+    const element = renderScreen({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: false, guideAutoOpen: false }, false, spy, [])
       .main as ReactElement<{ onAcknowledge: (a: boolean) => void }>;
     element.props.onAcknowledge(true);
     expect(calls).toEqual([["product_planning", true]]);
@@ -414,9 +416,9 @@ describe("이어가기 화면", () => {
   it("제외 버튼은 요청·모드는 dropCarry, 확인은 clearContext로 이어진다", () => {
     const calls: string[] = [];
     const spy = { ...NOOP_HANDLERS, dropCarry: (t: string) => calls.push(`drop:${t}`), clearContext: () => calls.push("clear") };
-    (renderScreen({ kind: "request", task, form, draft: "", context, carryFailed: false, noticeAcknowledged: true }, false, spy).main as ReactElement<{ onExcludeContext: () => void }>).props.onExcludeContext();
-    (renderScreen({ kind: "mode", task, form, draft: "x", context, carryFailed: false, noticeAcknowledged: true }, false, spy).main as ReactElement<{ onExcludeContext: () => void }>).props.onExcludeContext();
-    const confirm = renderScreen({ kind: "confirm", task, session: makeSession({ context }) }, false, spy).main as ReactElement<{ onClearContext: () => void }>;
+    (renderScreen({ kind: "request", task, form, draft: "", context, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }, false, spy, []).main as ReactElement<{ onExcludeContext: () => void }>).props.onExcludeContext();
+    (renderScreen({ kind: "mode", task, form, draft: "x", context, carryFailed: false, noticeAcknowledged: true }, false, spy, []).main as ReactElement<{ onExcludeContext: () => void }>).props.onExcludeContext();
+    const confirm = renderScreen({ kind: "confirm", task, session: makeSession({ context }) }, false, spy, []).main as ReactElement<{ onClearContext: () => void }>;
     expect(confirm.props.onClearContext).toBe(spy.clearContext);
     confirm.props.onClearContext();
     expect(calls).toEqual(["drop:product_planning", "drop:product_planning", "clear"]);
@@ -462,7 +464,7 @@ describe("이어가기 화면", () => {
     it("결과 화면의 세 갈래는 보고 있는 버전에서 이어 간다", () => {
       const on = spyOn();
       const result = makeResult({ version: { version: 3, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: false } });
-      const { side } = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result, images: {} }, false, on);
+      const { side } = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result, images: {} }, false, on, []);
       const steps = propsOf(propsOf(side).next);
       steps.onAct("other");
       expect(on.openNext).toHaveBeenCalledWith(3);
@@ -475,7 +477,7 @@ describe("이어가기 화면", () => {
     it("저장 완료 화면의 다른 과제는 최신이 아니라 저장한 그 버전에서 이어 간다", () => {
       const on = spyOn();
       const version = makeVersionView({ version: { version: 2, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true }, latest: false });
-      const { main } = renderScreen({ kind: "saved", task, session: makeSession({ has_result: true }), version, images: {} }, false, on);
+      const { main } = renderScreen({ kind: "saved", task, session: makeSession({ has_result: true }), version, images: {} }, false, on, []);
       propsOf(propsOf(main).steps).onAct("other");
       expect(on.openNext).toHaveBeenCalledWith(2);
     });
@@ -483,7 +485,7 @@ describe("이어가기 화면", () => {
     it("과제 고르기는 지금 세션·버전을 출처로 두고 고른 행을 알린다", () => {
       const on = spyOn();
       const items = [{ task_type: "branding", title: "브랜딩", description: "이름", carried_count: 4, started_session_id: null }];
-      const { main } = renderScreen({ kind: "next", task, session: makeSession({ session_id: "sess_9" }), version: 2, items }, false, on);
+      const { main } = renderScreen({ kind: "next", task, session: makeSession({ session_id: "sess_9" }), version: 2, items }, false, on, []);
       const props = propsOf(main);
       expect(props.from).toEqual({ sessionId: "sess_9", version: 2 });
       expect(props.rows).toHaveLength(1);
@@ -495,7 +497,7 @@ describe("이어가기 화면", () => {
     it("보완 메뉴는 입력을 draftKey 초안에 묶고 요청·다른 방법을 알린다", () => {
       const on = spyOn();
       const model: ScreenModel = { kind: "refine", task, session: makeSession({ has_result: true, can_generate: true }), result: makeResult(), draft: "", draftKey: "refine:sess_1" };
-      const props = propsOf(renderScreen(model, false, on).main);
+      const props = propsOf(renderScreen(model, false, on, []).main);
       props.onTextChange("x");
       expect(on.changeInput).toHaveBeenCalledWith("refine:sess_1", "x");
       props.onRefine("고쳐 줘", null);

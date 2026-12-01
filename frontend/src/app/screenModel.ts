@@ -27,9 +27,9 @@ export type ScreenModel =
   | { kind: "guide" }
   | { kind: "work"; sessions: SessionSummary[] }
   | { kind: "documents"; sessions: SessionSummary[] }
-  | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
+  | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean; guideAutoOpen: boolean }
   | { kind: "mode"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean }
-  | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string }
+  | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string; helpOpen: boolean }
   | { kind: "revise"; task: TaskSummary; session: SessionView; item: EditableFlowItem; draft: string; draftKey: string }
   | { kind: "generating"; task: TaskSummary; session: SessionView }
   | { kind: "failed"; task: TaskSummary; session: SessionView }
@@ -83,7 +83,7 @@ function resolve(state: AppState): ScreenModel {
       if (key !== null && !loaded && !carryFailed) return LOADING;
       const context = loaded ? (state.carry?.context ?? null) : null;
       const data = { task, form: state.form, draft: state.drafts[route.task] ?? "", context, carryFailed, noticeAcknowledged: state.notices[route.task] === true };
-      return route.name === "request" ? { kind: "request", ...data } : { kind: "mode", ...data };
+      return route.name === "request" ? { kind: "request", ...data, guideAutoOpen: state.guideSeen[route.task] === false } : { kind: "mode", ...data };
     }
     default: {
       const session = state.session;
@@ -136,7 +136,7 @@ function resolve(state: AppState): ScreenModel {
       if (route.name !== "confirm" && session.next_question !== null) {
         const question = session.next_question;
         const draftKey = answerDraftKey(session.session_id, question.question_id);
-        return { kind: "question", task, session, question, draft: state.drafts[draftKey] ?? "", draftKey };
+        return { kind: "question", task, session, question, draft: state.drafts[draftKey] ?? "", draftKey, helpOpen: false };
       }
       return { kind: "confirm", task, session };
     }

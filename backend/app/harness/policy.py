@@ -37,6 +37,15 @@ class SupplementField(BaseModel):
     example: str = ""
 
 
+class FieldHelp(BaseModel):
+    """질문 카드의 '왜 묻나요?'. 모르면 '아직 모르겠어요'를 눌러도 된다는 안내는 화면이 붙인다."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    why: str = Field(min_length=1)  # 왜 묻는지
+    example: str = Field(min_length=1)  # 답 예시 하나
+
+
 class FieldPolicy(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -49,6 +58,7 @@ class FieldPolicy(BaseModel):
     multi_select: bool = False
     easier_questions: list[LadderStep] = Field(default_factory=list)
     default: str | None = None
+    help: FieldHelp | None = None  # '왜 묻나요?'(선택. IR부터 채운다)
 
     @model_validator(mode="after")
     def _check_kind(self) -> "FieldPolicy":

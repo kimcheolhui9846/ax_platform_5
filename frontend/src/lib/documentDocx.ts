@@ -147,7 +147,7 @@ export function documentDocx(content: DocumentFile["content"]): Document {
   const supplements =
     content.supplements.length === 0
       ? []
-      : [heading("보완 정보 · 사용자 입력 / 검증 전"), table(content.supplements.map((row) => [row.label, `${row.value}${marks("", row.private)}`]))];
+      : [heading("보완 정보 · 사용자 입력 / 확인 전"), table(content.supplements.map((row) => [row.label, `${row.value}${marks("", row.private)}`]))];
   return new Document({
     creator: "창작자 AX",
     title: clean(content.title),

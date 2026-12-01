@@ -71,7 +71,7 @@ fields:
     easier_questions:
       - question: 일주일에 이 사업에 쓸 수 있는 시간은 얼마인가요?
   - name: validation_method
-    label: 검증 방법
+    label: 확인 방법
     kind: ai_suggest
     weight: 1
     question: 이 사업이 될지 먼저 확인해 볼 방법이 있나요?

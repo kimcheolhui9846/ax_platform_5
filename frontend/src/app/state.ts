@@ -1,4 +1,4 @@
-import type { EvidenceItem, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { EvidenceItem, GlossaryTerm, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
 import { carryIsFrom } from "../lib/carry";
 import type { Images } from "../lib/document";
 import { contextOf, isListRoute, sessionIdOf, taskOf, toHash } from "../lib/routes";
@@ -10,6 +10,7 @@ export type Inflight = { seq: number; load: string | null; generating: boolean }
 export type AppState = {
   route: Route;
   tasks: TaskSummary[] | null; // 아직 받지 않았으면 null
+  glossary: GlossaryTerm[]; // 용어 풀이. 화면 불러오기와 따로 받고, 못 받으면 비어 있다(표시만 빠진다)
   sessions: SessionSummary[] | null; // 내 세션 목록. 목록 화면(홈·내 작업·결과물)에 새로 들어올 때마다 다시 받는다
   form: TaskForm | null; // 지금 과제의 입력 양식(요청·모드 화면)
   session: SessionView | null;
@@ -22,6 +23,7 @@ export type AppState = {
   assets: Images; // 결과 이미지(asset_id → data URL). 화면 불러오기와 따로 받는다
   drafts: Record<string, string>; // 쓰다 만 글: 과제별 요청 글(키=과제)과 입력 초안(키=lib/drafts의 answerDraftKey 등)
   notices: Record<string, boolean>; // 과제별 외부 전송 고지 확인(세션을 만들 때 서버에 알린다)
+  guideSeen: Record<string, boolean>; // 과제별 소개를 본 적이 있는지(키가 없으면 아직 읽지 않았다). false면 요청 화면이 소개 창을 자동으로 연다
   inflight: Inflight | null;
   stalled: string | null; // 실패한 불러오기(loadKey). 같은 화면에서는 다시 부르지 않는다
   exporting: boolean; // 내려받을 문서를 만드는 중(다시 누르면 경고만 한다)
@@ -29,6 +31,8 @@ export type AppState = {
 };
 
 export type Action =
+  | { type: "guideSeenLoaded"; task: string; seen: boolean }
+  | { type: "guideClosed"; task: string }
   | { type: "navigated"; route: Route }
   | { type: "requested"; seq: number; load: string | null; generating: boolean }
   | { type: "failed"; seq: number; message: string; outdatesSession: boolean; next: Route | null }
@@ -53,6 +57,7 @@ export type Action =
   | { type: "toastClosed" }
   | { type: "exportStarted" }
   | { type: "exportFinished"; message: string }
+  | { type: "glossaryLoaded"; glossary: GlossaryTerm[] }
   | { type: "retried" };
 
 type Settled = Exclude<Extract<Action, { seq: number }>, { type: "requested" }>;
@@ -61,6 +66,7 @@ export function initialState(route: Route): AppState {
   return {
     route,
     tasks: null,
+    glossary: [],
     sessions: null,
     form: null,
     session: null,
@@ -73,6 +79,7 @@ export function initialState(route: Route): AppState {
     assets: {},
     drafts: {},
     notices: {},
+    guideSeen: {},
     inflight: null,
     stalled: null,
     exporting: false,
@@ -94,6 +101,10 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, inflight: { seq: action.seq, load: action.load, generating: action.generating }, toast: action.load === null ? null : state.toast };
     case "draftChanged":
       return { ...state, drafts: { ...state.drafts, [action.key]: action.text } };
+    case "guideSeenLoaded":
+      return { ...state, guideSeen: { ...state.guideSeen, [action.task]: action.seen } };
+    case "guideClosed":
+      return { ...state, guideSeen: { ...state.guideSeen, [action.task]: true } };
     case "noticeChanged":
       return { ...state, notices: { ...state.notices, [action.task]: action.acknowledged } };
     case "noticed":
@@ -103,6 +114,8 @@ export function reducer(state: AppState, action: Action): AppState {
     case "assetLoaded":
       // 이미지는 id로 가려서 늦게 와도 맞는 자리에 들어간다. 다른 세션으로 떠난 뒤 온 것은 버린다
       return action.assetId in state.assets ? { ...state, assets: { ...state.assets, [action.assetId]: action.url } } : state;
+    case "glossaryLoaded":
+      return { ...state, glossary: action.glossary };
     case "toastClosed":
       return { ...state, toast: null };
     case "exportStarted":
