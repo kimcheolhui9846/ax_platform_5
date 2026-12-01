@@ -526,6 +526,10 @@ def run_auto_orders(state: InventoryState, close: Close, supplier: SupplierProvi
                 AutoOrderOutcome(item_id=item.item_id, order_id=None, status=None, hold_reason=None, pending_id=pending.pending_id)
             )
             continue
+        # 알림 후 확인일 때 남은 확인 대기는 이 주문과 겹치므로 넘김으로 닫는다(두 번 주문되지 않게)
+        waiting = next((p for p in state.pending_orders if p.item_id == item.item_id and p.status is PendingStatus.PENDING), None)
+        if waiting is not None:
+            _close_pending(state, waiting, status=PendingStatus.DISMISSED)
         request_id = f"auto:{close.close_id}:{item.item_id}"
         order = next((o for o in state.orders if o.request_id == request_id), None)
         if order is None:

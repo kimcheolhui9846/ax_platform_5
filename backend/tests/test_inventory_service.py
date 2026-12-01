@@ -903,6 +903,20 @@ def test_confirm_method_again_updates_the_same_pending_order():
     assert [a.kind for a in state.alerts] == [AlertKind.NEEDS_CONFIRM, AlertKind.NEEDS_CONFIRM]
 
 
+def test_switching_to_auto_closes_the_waiting_pending_order_before_ordering():
+    """확인 대기를 둔 채 자동 주문으로 바꾸면, 다음 마감의 자동 주문과 남은 확인 대기가 겹쳐 두 번 주문되지 않게 넘김으로 닫는다."""
+    state, item = auto_ready(method=AutoMethod.CONFIRM)
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+    service.set_auto_order(
+        state, item, AutoOrderRequest(enabled=True, consent=True, per_order_limit=D(100000), monthly_limit=D(500000), method=AutoMethod.AUTO)
+    )
+
+    service.run_auto_orders(state, close_to(state, item), MockSupplier())
+
+    [pending] = state.pending_orders
+    assert pending.status is PendingStatus.DISMISSED and len(state.orders) == 1
+
+
 def test_auto_method_with_notice_alerts_before_then_ordered():
     state, item = auto_ready(notify_before=True)
     service.run_auto_orders(state, close_to(state, item), MockSupplier())
