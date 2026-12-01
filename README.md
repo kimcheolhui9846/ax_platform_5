@@ -33,7 +33,8 @@
 | **디자인 검수** — 모바일 390px 화면 확인, `/preview`를 html.to.design으로 피그마에 가져와 다듬기 | 디자이너 | 미리보기 주소 준비됨 | 고칠 화면과 우선순위. 수정본(HTML)을 주면 개발이 바뀐 화면만 반영한다([`design/README.md`](design/README.md)) |
 | **AI 품질 튜닝** — 과제별 질문 순서·준비도 기준·프롬프트 다듬기 | 인수 기업 | Mock으로 흐름만 완성 | 실제 모델 호출 비용이 든다. 어떤 모델·노력 수준을 쓸지, 평가 시나리오(`evals/`)로 무엇을 잴지 |
 | **실제 AI 호출** — Mock 대신 Claude | 인수 기업 | 어댑터 준비 완료(`PROVIDER=claude` + API 키) | 사용할 모델과 월 예산. 방법은 → 아래 '인수 기업이 알아야 할 것' |
-| **결과 이미지 생성** — 지금은 회색 자리표시 이미지 | 인수 기업 | 연결 자리(`ImageProvider`)만 있음 | 이미지 생성 서비스 선택과 비용. 바꾸는 법은 → 아래 '인수 기업이 알아야 할 것' |
+| **결과 이미지 생성** — 기본은 회색 자리표시 이미지 | 인수 기업 | BAZE 게이트웨이 실제 어댑터 준비 완료(`IMAGE_PROVIDER=baze`, 기본 모델 `gpt-image-2.6-sunburst`, 한 장에 20~25초·webp 약 1MB). 브랜딩·마케팅에서 생성마다 한 장 | 쓸 이미지 모델과 비용, 생성마다 자동으로 그릴지 요청할 때만 그릴지(설계 [`docs/superpowers/specs/2026-11-27-usability-feedback-design.md`](docs/superpowers/specs/2026-11-27-usability-feedback-design.md) 4.3·5.2). 바꾸는 법은 → [`docs/DEPLOY.md`](docs/DEPLOY.md) BAZE 절 |
+| **결과 영상 생성** — 아직 없음 | 인수 기업 | 설계만 있음(같은 설계 4.3·5.2·5.3). BAZE에 영상 모델 25개가 있다(예: `kling/v4`, `bytedance/seedance-2.5`, `google/gemini-omni-flash/v1.2`, 2026-12-01 목록) | 영상은 파일이 수~수십 MB라 DB(Neon 무료 0.5GB)가 아닌 S3 호환 파일 저장소(예: Cloudflare R2 무료 10GB, 가입에 결제 카드 필요)가 먼저 필요하다. 만드는 데 오래 걸려 요청형 백그라운드 작업(진행률 조회·'결과에 넣기')으로 만든다 |
 | **근거 자료 웹 검색** — 지금은 상품기획 샘플 2건 | 인수 기업 | 바꿀 자리(`find_evidence`)만 있음 | 웹 검색 서비스 선택, 출처 표시·검증 방식. 바꾸는 법은 → 아래 '인수 기업이 알아야 할 것' |
 | **데이터 보관** — 지금은 Neon 무료 Postgres(0.5GB) | 인수 기업 | 무료 플랜 | 유료 DB로 `DATABASE_URL`을 바꿀지 → 아래 '인수 기업이 알아야 할 것' |
 | **보안·개인정보** | 인수 기업 | 보내기 전 거르기·고지 동의 동작(Mock) | AI 업체 계약·처리방침·암호화·보관 기간 등 무엇을 정할지 → 아래 '인수 기업이 알아야 할 것'. 이 표에서는 실제 모델로 주입 공격 평가와 자유 문장 속 비밀 처리를 상의한다 |
@@ -58,7 +59,7 @@
 | **외부 전송 보호** | 개인정보 자동 가림, 비공개 항목, 고지 동의, 프롬프트 주입 기본 방어 | 고지문을 바꾸면 `NOTICE_VERSION`(`backend/app/harness/privacy.py`의 상수)을 올린다. AI 업체와 데이터 보관·학습 계약, 개인정보 처리방침은 인수 기업이 정한다 | HANDOFF "남겨 둔 것·알려진 한계" |
 | **데이터 보관** | Neon 무료 Postgres(재시작해도 남음, 0.5GB), 평문 | 유료 DB, 저장 시 암호화(키 관리), 로그인 뒤 보관 기간·삭제 | [`docs/DEPLOY.md`](docs/DEPLOY.md) "나중에 바꿀 것" |
 | **로그인** | 브라우저 익명 ID(`X-Client-Id`) | `backend/app/api/owner.py`의 `current_owner` 하나만 바꾼다 | CLAUDE.md 하네스 원칙 |
-| **이미지·웹 검색** | 자리표시 이미지, 근거 자료 샘플 | `ImageProvider`(`app/providers/image.py`), `find_evidence` 단계만 바꾼다 | CLAUDE.md |
+| **이미지·웹 검색** | 이미지는 자리표시(기본)와 BAZE 실제 어댑터(`IMAGE_PROVIDER=baze`), 근거 자료는 샘플 | 다른 이미지 서비스는 `ImageProvider`(`app/providers/image.py`)를 구현해 더한다. 웹 검색은 `find_evidence` 단계만 바꾼다 | CLAUDE.md, [`docs/DEPLOY.md`](docs/DEPLOY.md) |
 | **비용 습관** | 테스트는 늘 Mock | 실제 호출 테스트는 따로 돌리고, `llm_validation`(생성마다 호출 하나 더)은 필요할 때만 켠다 | CLAUDE.md "비용" |
 
 ## 설계 고민 기록 — 서버를 늘릴 수 없을 때 메모리와 AI 속도
