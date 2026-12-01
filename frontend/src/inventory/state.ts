@@ -45,6 +45,7 @@ export type InventoryAction =
   | { type: "orderLineRemoved"; itemId: string }
   | { type: "orderCancelled" }
   | { type: "ordered"; seq: number; order: Order; view: InventoryView }
+  | { type: "pendingConfirmed"; seq: number; order: Order; view: InventoryView } // 확인 대기 주문하기(열어 둔 초안과 상관없다)
   | { type: "orderResultClosed" }
   | { type: "filterChanged"; filter: Partial<InventoryState["filter"]> }
   | { type: "countChanged"; itemId: string; text: string }
@@ -142,6 +143,12 @@ export function inventoryReducer(state: InventoryState, action: InventoryAction)
         orderResult: { status: action.order.status, holdReason: hold?.reason ?? null },
         pendingOrderIds,
       };
+    }
+    case "pendingConfirmed": {
+      // 수동 주문 초안·응답 못 받은 주문 번호(pendingOrderIds)는 다른 주문이므로 건드리지 않는다
+      if (!isCurrent(state, action.seq)) return state;
+      const hold = action.view.holds.find((h) => h.order_id === action.order.order_id);
+      return { ...state, inflight: null, view: action.view, loadFailed: false, orderResult: { status: action.order.status, holdReason: hold?.reason ?? null } };
     }
     case "orderResultClosed":
       return { ...state, orderResult: null };

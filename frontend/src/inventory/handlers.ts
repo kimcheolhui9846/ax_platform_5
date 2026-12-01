@@ -121,7 +121,8 @@ export function makeInventoryHandlers({ state, tab, run, dispatch, navigate, new
       void run({ kind: "save", form: "receipt", request: () => receive(orderId, { lines }), done: (r, seq) => loaded(seq, r.inventory) }),
     onResolveHold: (holdId) => void run({ kind: "resolve", request: () => resolveHold(holdId), done: (view, seq) => loaded(seq, view) }),
     onConfirmPending: (pendingId) =>
-      void run({ kind: "order", request: () => confirmPendingOrder(pendingId), done: (r, seq) => ({ type: "ordered", seq, order: r.order, view: r.inventory }) }),
+      // 종류가 order면 실패할 때 열어 둔 수동 초안의 번호를 기억하므로(pendingAfterFailure) resolve로 보낸다
+      void run({ kind: "resolve", request: () => confirmPendingOrder(pendingId), done: (r, seq) => ({ type: "pendingConfirmed", seq, order: r.order, view: r.inventory }) }),
     onDismissPending: (pendingId) =>
       void run({ kind: "resolve", request: () => dismissPendingOrder(pendingId), done: (view, seq) => loaded(seq, view) }),
     onReviewHold: (holdId) => {

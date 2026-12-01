@@ -267,7 +267,7 @@ describe("주문·입고·보류·자동 주문", () => {
     expect(none.calls).toEqual([]);
     expect(bad.calls).toEqual([]);
   });
-  it("확인 대기: 주문하기는 order 응답을 ordered로, 넘기기는 loaded로 보낸다", async () => {
+  it("확인 대기: 주문하기는 응답을 pendingConfirmed로, 넘기기는 loaded로 보낸다", async () => {
     const t = setup(withView);
     const view = { ...INVENTORY, alerts: [] };
     const placed = { order: { order_id: "o-9", supplier_id: "sup-1", status: "accepted" }, inventory: view };
@@ -275,13 +275,13 @@ describe("주문·입고·보류·자동 주문", () => {
     t.on.onConfirmPending("pa-1");
     t.on.onDismissPending("pa-2");
     expect(t.calls.map((c) => [c.kind, "form" in c ? c.form : undefined])).toEqual([
-      ["order", undefined],
+      ["resolve", undefined],
       ["resolve", undefined],
     ]);
     for (const c of t.calls) await c.request();
     expect(confirmPendingOrder).toHaveBeenCalledWith("pa-1");
     expect(dismissPendingOrder).toHaveBeenCalledWith("pa-2");
-    expect(t.calls[0].done(placed, 3)).toEqual({ type: "ordered", seq: 3, order: placed.order, view });
+    expect(t.calls[0].done(placed, 3)).toEqual({ type: "pendingConfirmed", seq: 3, order: placed.order, view });
     expect(t.calls[1].done(view, 4)).toEqual({ type: "loaded", seq: 4, view });
   });
   it("다시 확인·입고·보류 해결·자동 주문 저장 요청", async () => {
