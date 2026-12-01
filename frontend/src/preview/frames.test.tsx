@@ -21,6 +21,7 @@ describe("미리보기 프레임", () => {
       "guide-dialog",
       "home-new",
       "request",
+      "request-precise",
       "request-context",
       "request-notice",
       "mode",

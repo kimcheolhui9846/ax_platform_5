@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 
-import type { SessionContext, TaskForm, TaskSummary } from "../api/types";
+import type { CoachingMode, SessionContext, TaskForm, TaskSummary } from "../api/types";
+import { ChoiceCards } from "../components/ChoiceCards";
 import { Composer } from "../components/Composer";
 import { ContextBox } from "../components/ContextBox";
 import { CarryFailedNotice } from "../components/CarryFailedNotice";
 import { GuideDialog } from "../components/GuideDialog";
 import { PrivacyToggle } from "../components/PrivacyToggle";
+import { MODE_COPY, defaultMode } from "../lib/modes";
 import { NOTICE_TEXT } from "../lib/privacy";
 
 type Props = {
@@ -21,11 +23,14 @@ type Props = {
   onAcknowledge: (acknowledged: boolean) => void;
   onExcludeContext: () => void;
   onChange: (text: string) => void;
-  onSubmit: () => void;
+  onStart: (mode: CoachingMode) => void;
+  initialMode?: CoachingMode; // 미리보기에서 처음 고른 모드를 정한다
 };
 
-/** 01 내 요청: 하고 싶은 이야기를 보낸다. 글은 초안으로 남고, 세션은 다음 화면에서 모드를 고를 때 만든다. */
-export function RequestScreen({ task, form, draft, context, carryFailed, acknowledged, guideAutoOpen, busy, onGuideClosed, onAcknowledge, onExcludeContext, onChange, onSubmit }: Props) {
+/** 01 내 요청: 하고 싶은 이야기를 쓰고 코칭 방식을 골라 시작한다. 글은 초안으로 남고, '코칭 시작'이 세션을 만든다. */
+export function RequestScreen({ task, form, draft, context, carryFailed, acknowledged, guideAutoOpen, busy, onGuideClosed, onAcknowledge, onExcludeContext, onChange, onStart, initialMode }: Props) {
+  const modes = form.modes.map((m) => m.mode);
+  const [mode, setMode] = useState<CoachingMode>(initialMode ?? defaultMode(modes));
   const example = form.input_examples[0] ?? null;
   const [manual, setManual] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
@@ -46,7 +51,7 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
           </button>
         </header>
         <GuideDialog title={task.title} guide={task.guide} open={open} onClose={close} opener={opener} />
-        <p className="muted">질문이나 아이디어를 보내 주세요. 다음 단계에서 원하는 코칭 방식을 선택해요.</p>
+        <p className="muted">질문이나 아이디어를 보내 주세요. 코칭 방식을 고르고 시작해요.</p>
         {carryFailed && <CarryFailedNotice busy={busy} onContinue={onExcludeContext} />}
         {context && <ContextBox context={context} busy={busy} outdated={false} onExclude={onExcludeContext} />}
         <Composer
@@ -55,11 +60,11 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
           placeholder={form.input_placeholder}
           rows={3}
           maxLength={2000}
-          submitLabel="요청 전송 ↑"
-          busy={false}
-          canSubmit={acknowledged}
+          submitLabel={busy ? "코칭을 준비하는 중…" : "코칭 시작"}
+          busy={busy}
+          canSubmit={acknowledged && !carryFailed}
           onChange={onChange}
-          onSubmit={() => onSubmit()}
+          onSubmit={() => onStart(mode)}
         >
           {example && (
             <div className="request-example stack12">
@@ -70,6 +75,10 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
               </button>
             </div>
           )}
+          <div className="request-mode stack8">
+            <ChoiceCards legend="코칭 방식" options={modes.map((m) => ({ value: m, label: MODE_COPY[m].name }))} value={mode} disabled={busy} onChange={setMode} />
+            <p className="small muted">{`${MODE_COPY[mode].name} · ${MODE_COPY[mode].headline}`}</p>
+          </div>
         </Composer>
         <div className="request-notice stack8">
           <p className="label">외부 AI 전송 안내</p>

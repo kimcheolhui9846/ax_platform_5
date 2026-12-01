@@ -206,7 +206,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onAcknowledge={(acknowledged) => on.acknowledgeNotice(task, acknowledged)}
             onExcludeContext={() => on.dropCarry(task)}
             onChange={(text) => on.changeDraft(task, text)}
-            onSubmit={() => on.submitRequest(task)}
+            onStart={(mode) => on.pickMode(task, mode)}
           />
         ),
         side: null,

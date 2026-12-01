@@ -365,7 +365,7 @@ describe("이어가기 화면", () => {
     const send = (ack: boolean) => draw({ kind: "request", task, form, draft: "수제 향초", context: null, carryFailed: false, noticeAcknowledged: ack, guideAutoOpen: false }).main;
     expect(send(false)).toContain("외부 AI 서비스로 전송될 수 있어요");
     expect(send(false)).toContain("확인했어요");
-    expect(send(false)).toMatch(/<button type="submit"[^>]*disabled=""[^>]*>요청 전송/);
+    expect(send(false)).toMatch(/<button type="submit"[^>]*disabled=""[^>]*>코칭 시작/);
     expect(send(true)).not.toMatch(/<button type="submit"[^>]*disabled=""/);
   });
 

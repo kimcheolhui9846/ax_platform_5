@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { MODE_COPY, RECOMMENDED_MODE, modeName } from "./modes";
+import { MODE_COPY, RECOMMENDED_MODE, defaultMode, modeName } from "./modes";
 
 describe("모드 문구", () => {
   it("이름과 추천 모드", () => {
@@ -13,5 +13,12 @@ describe("모드 문구", () => {
     expect(MODE_COPY.standard.detail).toBe("질문을 주고받으며 아이디어와 실행 기준을 차근차근 구체화해요.");
     expect(MODE_COPY.precise.detail).toBe("배경과 세부 조건을 살펴보며, 제약과 판단 근거까지 확인해요.");
     for (const copy of Object.values(MODE_COPY)) expect(copy.detail).not.toMatch(/\d/);
+  });
+});
+
+describe("defaultMode", () => {
+  it("추천 모드가 있으면 그것, 없으면 첫 모드", () => {
+    expect(defaultMode(["quick", "standard", "precise"])).toBe("standard");
+    expect(defaultMode(["quick", "precise"])).toBe("quick");
   });
 });
