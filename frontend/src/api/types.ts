@@ -77,3 +77,4 @@ export type AlertKind = Schemas["AlertKind"];
 export type AutoOrderRequest = Schemas["AutoOrderRequest"];
 export type AutoOrderOutcome = Schemas["AutoOrderOutcome"];
 export type PolicySuggestion = Schemas["PolicySuggestion"];
+export type Estimates = Schemas["Estimates"];

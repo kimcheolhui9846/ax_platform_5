@@ -12,6 +12,7 @@ import type {
   VersionView,
 } from "../api/types";
 import { sectionText } from "../lib/document";
+import type { GenerationKind } from "../lib/remaining";
 import type { Images } from "../lib/document";
 import { answerDraftKey, refineDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
 import { carryKey } from "../lib/carry";
@@ -30,7 +31,7 @@ export type ScreenModel =
   | { kind: "request"; task: TaskSummary; form: TaskForm; draft: string; context: SessionContext | null; carryFailed: boolean; noticeAcknowledged: boolean; guideAutoOpen: boolean }
   | { kind: "question"; task: TaskSummary; session: SessionView; question: Question; draft: string; draftKey: string; helpOpen: boolean }
   | { kind: "revise"; task: TaskSummary; session: SessionView; item: EditableFlowItem; draft: string; draftKey: string }
-  | { kind: "generating"; task: TaskSummary; session: SessionView }
+  | { kind: "generating"; task: TaskSummary; session: SessionView; generation: GenerationKind; startedAt: number; estimateSeconds: number | null; now?: number } // now: 미리보기가 시각을 고정할 때만
   | { kind: "failed"; task: TaskSummary; session: SessionView }
   | { kind: "confirm"; task: TaskSummary; session: SessionView }
   | { kind: "result"; task: TaskSummary; session: SessionView; result: ResultView | null; images: Images }
@@ -89,7 +90,11 @@ function resolve(state: AppState): ScreenModel {
       const task = findTask(state.tasks, session.task_type);
       if (task === null) return LOADING;
       // 초안을 만드는 동안은 어느 세션 화면이든 생성 중 화면이다(주소는 그대로)
-      if (state.inflight?.generating) return { kind: "generating", task, session };
+      const inflight = state.inflight;
+      if (inflight?.generating) {
+        const estimateSeconds = state.estimates[session.task_type]?.[inflight.generating] ?? null;
+        return { kind: "generating", task, session, generation: inflight.generating, startedAt: inflight.startedAt, estimateSeconds };
+      }
       if (route.name === "failed") return { kind: "failed", task, session };
       if (route.name === "next") {
         const list = state.nextTasks;

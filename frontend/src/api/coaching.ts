@@ -5,6 +5,7 @@ import type { ApiResult } from "./client";
 import type {
   AnswerBody,
   CoachingMode,
+  Estimates,
   EvidenceItem,
   GlossaryTerm,
   NextTaskItem,
@@ -229,4 +230,9 @@ export function listNextTasks(sessionId: string, version: number): Promise<ApiRe
   return api.GET(`${BASE}/sessions/{session_id}/next-tasks`, {
     params: { path: { session_id: sessionId }, query: { version } },
   });
+}
+
+/** 생성·고쳐 쓰기의 예상 걸리는 시간(초). 사용자 헤더 없이 읽힌다. */
+export function getEstimates(task: string): Promise<ApiResult<Estimates>> {
+  return api.GET(`${BASE}/estimates`, { params: { query: { task } } });
 }

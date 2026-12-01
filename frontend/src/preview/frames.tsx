@@ -216,7 +216,11 @@ export const FRAMES: Frame[] = [
     session: { ...SESSION_READY, context: CONTEXT, context_outdated: true },
   }),
   frame("confirm-private", "03 답변 의미 확인 · AI에 보내지 않음 표시", confirm, { kind: "confirm", task: PRODUCT, session: SESSION_READY_PRIVATE }),
-  frame("generating", "초안 만드는 중", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY }, true),
+  frame("generating", "초안 만드는 중", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY, generation: "generate", startedAt: 0, estimateSeconds: null }, true),
+  // 시각(now)을 고정해 결정적으로 그린다: 예상 40초 기준 12초 / 41초 / 81초 지남
+  frame("generating-remaining", "초안 만드는 중 · 남은 시간", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY, generation: "generate", startedAt: 0, estimateSeconds: 40, now: 12_000 }, true),
+  frame("generating-over", "초안 만드는 중 · 예상보다 걸림", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY, generation: "generate", startedAt: 0, estimateSeconds: 40, now: 41_000 }, true),
+  frame("generating-long", "초안 만드는 중 · 예상보다 오래 걸림", confirm, { kind: "generating", task: PRODUCT, session: SESSION_READY, generation: "generate", startedAt: 0, estimateSeconds: 40, now: 81_000 }, true),
   frame("failed", "초안을 만들지 못했어요", failed, { kind: "failed", task: PRODUCT, session: SESSION_FAILED }),
   frame("failed-with-result", "초안 만들기 실패 · 이전 결과 있음", failed, {
     kind: "failed",

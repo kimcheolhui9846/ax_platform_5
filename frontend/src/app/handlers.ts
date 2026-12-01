@@ -116,7 +116,7 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, mar
         notice,
       }),
       ...PLAIN,
-      generating: true,
+      generating: "generate",
       failedRoute: { name: "failed", sessionId },
       outdatesSessionOnFail: true,
     });
@@ -217,7 +217,7 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, mar
           clearedDraft: refineDraftKey(sessionId, result.version.version),
         }),
         ...PLAIN,
-        generating: true,
+        generating: "refine",
         failedRoute: { name: "refine", sessionId },
         outdatesSessionOnFail: true,
       });

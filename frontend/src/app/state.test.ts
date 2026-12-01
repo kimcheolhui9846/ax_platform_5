@@ -12,16 +12,17 @@ const confirm: Route = { name: "confirm", sessionId: "sess_1" };
 const result: Route = { name: "result", sessionId: "sess_1" };
 
 function waiting(state: AppState, seq: number, load: string | null = null): AppState {
-  return reducer(state, { type: "requested", seq, load, generating: false });
+  return reducer(state, { type: "requested", seq, load, generating: null, startedAt: 0 });
 }
 
 it("requested가 generating을 inflight에 남긴다", () => {
-  const state = reducer(initialState(HOME), { type: "requested", seq: 1, load: null, generating: true });
-  expect(state.inflight?.generating).toBe(true);
+  const state = reducer(initialState(HOME), { type: "requested", seq: 1, load: null, generating: "generate", startedAt: 0 });
+  expect(state.inflight?.generating).toBe("generate");
+  expect(state.inflight?.startedAt).toBe(0);
 });
 
 describe("생성 요청 기록", () => {
-  const generating = () => reducer(initialState(confirm), { type: "requested", seq: 1, load: null, generating: true });
+  const generating = () => reducer(initialState(confirm), { type: "requested", seq: 1, load: null, generating: "generate", startedAt: 0 });
 
   it("응답이 오면 성공이든 실패든 inflight가 비워진다", () => {
     const done = reducer(generating(), { type: "resultLoaded", seq: 1, result: makeResult(), next: result, outdatesSession: true, notice: null });
@@ -417,7 +418,7 @@ describe("과제 단위 흐름", () => {
   const items = [{ task_type: "branding", title: "브랜딩", description: "d", carried_count: 2, started_session_id: null }];
 
   it("과제 고르기 목록을 받는다", () => {
-    let state = reducer(initialState(route), { type: "requested", seq: 1, load: "nextTasks:sess_1:1", generating: false });
+    let state = reducer(initialState(route), { type: "requested", seq: 1, load: "nextTasks:sess_1:1", generating: null, startedAt: 0 });
     state = reducer(state, { type: "nextTasksLoaded", seq: 1, sessionId: "sess_1", version: 1, items });
     expect(state.nextTasks).toEqual({ sessionId: "sess_1", version: 1, items });
   });
@@ -432,7 +433,7 @@ describe("과제 단위 흐름", () => {
   it("마무리하면 결과물로 가고 목록·결과를 다시 받는다", () => {
     const session = makeSession({ session_id: "sess_1", finished: true });
     let state: AppState = { ...initialState({ name: "result", sessionId: "sess_1" }), result: makeResult(), sessions: [] };
-    state = reducer(state, { type: "requested", seq: 1, load: null, generating: false });
+    state = reducer(state, { type: "requested", seq: 1, load: null, generating: null, startedAt: 0 });
     state = reducer(state, { type: "sessionFinished", seq: 1, session, notice: "n" });
     expect(state.route).toEqual({ name: "documents" });
     expect(state.session).toEqual(session);
@@ -454,6 +455,14 @@ describe("과제 단위 흐름", () => {
     const base: AppState = { ...initialState(route), session: makeSession({ session_id: "sess_1" }), nextTasks: { sessionId: "sess_1", version: 1, items } };
     const state = reducer(waiting(base, 1), { type: "sessionDeleted", seq: 1, sessionId: "sess_1", notice: "x" });
     expect(state.nextTasks).toBeNull();
+  });
+});
+
+describe("estimatesLoaded", () => {
+  it("그 과제의 예상을 둔다", () => {
+    const state = reducer(initialState(HOME), { type: "estimatesLoaded", task: "ir", estimates: { generate: 30, refine: 20 } });
+    expect(state.estimates).toEqual({ ir: { generate: 30, refine: 20 } });
+    expect(reducer(state, { type: "estimatesLoaded", task: "product", estimates: { generate: 3, refine: 3 } }).estimates.ir).toEqual({ generate: 30, refine: 20 });
   });
 });
 
