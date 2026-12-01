@@ -1,0 +1,12 @@
+{
+  "name": "sihyeon-ax-studio-handoff",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Current Figma 157-screen HTML implementation and developer handoff",
+  "scripts": {
+    "start": "python3 serve.py",
+    "test:source": "node tests/source.cjs",
+    "test:browser": "node tests/browser.cjs"
+  },
+  "devDependencies": {"playwright": "1.62.1"}
+}

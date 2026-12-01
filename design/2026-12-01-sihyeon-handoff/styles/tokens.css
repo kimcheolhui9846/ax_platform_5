@@ -1,0 +1,63 @@
+:root {
+  --ax-font-body: "Noto Sans KR", sans-serif;
+  --ax-font-brand: "Sora", sans-serif;
+  --ax-primary: #0055ff;
+  --ax-ink: #17243a;
+  --ax-selection: #f2f7ff;
+  --ax-border: #d4dce8;
+  --ax-canvas-width: 1512;
+  --ax-canvas-height: 982;
+  --ax-color-ink: rgba(21,34,56,1); /* color/ink · VariableID:1032:30 */
+  --ax-button-bg-default: rgba(0,86,255,1); /* button/bg/default · VariableID:1073:29 */
+  --ax-button-fg-inverse: rgba(255,255,255,1); /* button/fg/inverse · VariableID:1073:30 */
+  --ax-button-bg-surface: rgba(255,255,255,1); /* button/bg/surface · VariableID:1073:32 */
+  --ax-button-border-default: rgba(212,220,232,1); /* button/border/default · VariableID:1073:33 */
+  --ax-button-fg-default: rgba(21,34,56,1); /* button/fg/default · VariableID:1073:31 */
+  --ax-color-canvas: rgba(251,251,251,1); /* color/canvas · VariableID:10:16 */
+  --ax-primitive-space-12: 12px; /* primitive/space/12 · VariableID:1030:31 */
+  --ax-primitive-space-16: 16px; /* primitive/space/16 · VariableID:1030:32 */
+  --ax-button-gap: 8px; /* button/gap · VariableID:1073:46 */
+  --ax-button-padding-inline: 16px; /* button/padding/inline · VariableID:1073:45 */
+  --ax-button-height: 48px; /* button/height · VariableID:1073:44 */
+  --ax-radius-button: 12px; /* radius/button · VariableID:1039:32 */
+  --ax-radius-card: 16px; /* radius/card · VariableID:1039:34 */
+  --ax-primitive-space-8: 8px; /* primitive/space/8 · VariableID:1030:30 */
+  --ax-primitive-space-24: 24px; /* primitive/space/24 · VariableID:1030:33 */
+  --ax-primitive-space-4: 4px; /* primitive/space/4 · VariableID:1030:29 */
+  --ax-radius-modal: 24px; /* radius/modal · VariableID:1039:36 */
+  --ax-color-surface: rgba(255,255,255,1); /* color/surface · VariableID:10:14 */
+  --ax-color-border: rgba(212,212,212,1); /* color/border · VariableID:10:12 */
+  --ax-radius-input: 16px; /* radius/input · VariableID:1039:33 */
+  --ax-color-muted: rgba(122,122,122,1); /* color/muted · VariableID:10:10 */
+  --ax-button-bg-disabled: rgba(231,236,243,1); /* button/bg/disabled · VariableID:1073:41 */
+  --ax-button-fg-disabled: rgba(154,168,186,1); /* button/fg/disabled · VariableID:1073:43 */
+  --ax-icon-stroke: 2px; /* icon/stroke · VariableID:1030:53 */
+  --ax-primitive-space-32: 32px; /* primitive/space/32 · VariableID:1030:34 */
+  --ax-radius-panel: 24px; /* radius/panel · VariableID:1039:35 */
+  --ax-button-bg-selected: rgba(242,247,255,1); /* button/bg/selected · VariableID:1073:39 */
+  --ax-taskfill0: rgba(255,255,255,1); /* taskFill0 · VariableID:1473:29 */
+  --ax-taskstroke0: rgba(212,220,232,1); /* taskStroke0 · VariableID:1473:30 */
+  --ax-taskfill1: rgba(242,247,255,1); /* taskFill1 · VariableID:1473:31 */
+  --ax-taskstroke1: rgba(61,126,255,1); /* taskStroke1 · VariableID:1473:32 */
+  --ax-taskfill2: rgba(255,255,255,1); /* taskFill2 · VariableID:1473:33 */
+  --ax-taskstroke2: rgba(212,220,232,1); /* taskStroke2 · VariableID:1473:34 */
+  --ax-taskfill3: rgba(255,255,255,1); /* taskFill3 · VariableID:1473:35 */
+  --ax-taskstroke3: rgba(212,220,232,1); /* taskStroke3 · VariableID:1473:36 */
+  --ax-segmented-radius-track: 28px; /* segmented/radius/track · VariableID:1081:30 */
+  --ax-segmented-radius-indicator: 24px; /* segmented/radius/indicator · VariableID:1081:31 */
+  --ax-color-white: rgba(255,255,255,1); /* color/white · VariableID:1032:34 */
+  --ax-color-muted: rgba(71,85,105,1); /* color/muted · VariableID:1032:32 */
+  --ax-progress-completed-background: rgba(230,237,247,1); /* progress/completed/background · VariableID:1348:10353 */
+  --ax-primitive-radius-12: 12px; /* primitive/radius/12 · VariableID:1039:29 */
+  --ax-nav-bg-active: rgba(34,119,255,1); /* nav/bg/active · VariableID:1277:30 */
+  --ax-color-error: rgba(179,61,53,1); /* color/error · VariableID:920:49 */
+  --ax-color-ink: rgba(48,48,48,1); /* color/ink · VariableID:10:8 */
+  --ax-purposefill0: rgba(255,255,255,1); /* purposeFill0 · VariableID:1481:33 */
+  --ax-purposestroke0: rgba(212,220,232,1); /* purposeStroke0 · VariableID:1481:34 */
+  --ax-purposefill1: rgba(255,255,255,1); /* purposeFill1 · VariableID:1481:35 */
+  --ax-purposestroke1: rgba(212,220,232,1); /* purposeStroke1 · VariableID:1481:36 */
+  --ax-purposefill2: rgba(242,247,255,1); /* purposeFill2 · VariableID:1481:37 */
+  --ax-purposestroke2: rgba(61,126,255,1); /* purposeStroke2 · VariableID:1481:38 */
+  --ax-purposefill3: rgba(255,255,255,1); /* purposeFill3 · VariableID:1481:39 */
+  --ax-purposestroke3: rgba(212,220,232,1); /* purposeStroke3 · VariableID:1481:40 */
+}

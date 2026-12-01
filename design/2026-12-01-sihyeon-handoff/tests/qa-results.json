@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-01",
+  "source": "current Figma page 1448:28",
+  "checks": [
+    {
+      "name": "157개 화면 실제 DOM 진입",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "로컬 SVG 에셋 로딩",
+      "passed": true,
+      "detail": []
+    },
+    {
+      "name": "원본 글꼴 2종 로딩",
+      "passed": true
+    },
+    {
+      "name": "프로젝트 입력 후 생성",
+      "passed": true
+    },
+    {
+      "name": "동의 전 코칭 시작 비활성",
+      "passed": true
+    },
+    {
+      "name": "동의 전환 후 입력 유지",
+      "passed": true
+    },
+    {
+      "name": "선택 답변과 선택 표시",
+      "passed": true
+    },
+    {
+      "name": "답변 확인에 두 선택값 반영",
+      "passed": true
+    },
+    {
+      "name": "로딩 후 결과 자동 전환",
+      "passed": true
+    },
+    {
+      "name": "저장 결과 완성본 탭",
+      "passed": true
+    },
+    {
+      "name": "내보내기 닫기 시 진입 화면 복귀",
+      "passed": true
+    },
+    {
+      "name": "새로고침 후 저장 화면 이어가기",
+      "passed": true
+    },
+    {
+      "name": "직접 작성 후 다음 버튼 활성",
+      "passed": true
+    },
+    {
+      "name": "실제 타이핑 값으로 문답 진행",
+      "passed": true
+    },
+    {
+      "name": "직접 답변 수정 후 확인",
+      "passed": true
+    },
+    {
+      "name": "IR 필수 확인 전 저장 비활성",
+      "passed": true
+    },
+    {
+      "name": "IR 한 항목 확인만으로 완료 불가",
+      "passed": true
+    },
+    {
+      "name": "IR 두 항목 확인 후 저장 완료",
+      "passed": true
+    },
+    {
+      "name": "첨부를 유지한 모드 선택 표시",
+      "passed": true
+    },
+    {
+      "name": "텍스트 파일 실제 다운로드",
+      "passed": true
+    },
+    {
+      "name": "실제 파일 선택과 등록 준비",
+      "passed": true
+    },
+    {
+      "name": "지원하지 않는 파일 형식 오류",
+      "passed": true
+    },
+    {
+      "name": "스토어 연결·검토·명시적 승인 시뮬레이션",
+      "passed": true
+    },
+    {
+      "name": "개발 가이드 157개 화면 목록",
+      "passed": true
+    },
+    {
+      "name": "원본 컴포넌트 상태 6종 렌더",
+      "passed": true
+    },
+    {
+      "name": "단독 HTML 파일 직접 실행",
+      "passed": true
+    },
+    {
+      "name": "단독 HTML SVG 내장",
+      "passed": true
+    },
+    {
+      "name": "작은 창에서 캔버스 가로 넘침 없음",
+      "passed": true
+    },
+    {
+      "name": "브라우저 JavaScript 오류 없음",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "failures": [],
+  "consoleErrors": [],
+  "networkFailures": [],
+  "screens": 157,
+  "passed": 29,
+  "total": 29
+}

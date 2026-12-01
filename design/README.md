@@ -21,3 +21,7 @@
    - 그 값은 `frontend/src/styles/tokens.css` 한 곳에서 고친다.
 4. 수정본을 HTML로 내보내 새 `design/YYYY-MM-DD[-설명]/` 폴더에 넣는다.
 5. 개발은 위 "새 디자인을 받았을 때" 절차로 바뀐 화면을 반영한다.
+
+## 받은 디자인 기록
+
+- `2026-12-01-sihyeon-handoff/`: 시현 Figma 페이지 `1448:28`의 개발 인계 패키지(157개 화면). 받은 패키지에서 큰 파일 셋은 넣지 않았다: `design/snapshot.json`(19MB, Figma 레이어 원본 데이터), `src/data/design.js`(6MB, 같은 데이터를 JS로 묶은 것), `assets/fonts/NotoSansKR-Variable.ttf`(10MB, 앱은 Google Fonts로 불러온다). 이 셋이 없어 `index.html`·`handoff.html` 프로토타입은 이 폴더만으로는 돌지 않는다. 원본은 디자이너가 보낸 패키지에 있다. 이 버전부터 **화면 모양만 맞추고 기능은 지금 앱 기준**으로 둔다(디자인에만 있는 기능은 만들지 않고, 맞지 않으면 디자인을 앱 기능에 맞춘다).
