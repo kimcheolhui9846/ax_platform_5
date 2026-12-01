@@ -138,6 +138,25 @@ describe("ItemsScreen·품목 양식", () => {
     expect(unit(edit(row))).toContain("disabled");
     expect(unit(edit({ ...row, counted: false }))).not.toContain("disabled");
   });
+  it("품목 목록 표에서 고르면 오른쪽 편집 패널에 품목·보충 기준 양식이 뜬다", () => {
+    const model = itemsModel(view([suggested]), NO_SAVES);
+    const list = renderToString(<ItemsScreen model={model} busy={null} on={ON} />);
+    expect(list).toMatch(/<button[^>]*aria-label="원단 선택"/);
+    expect(list).not.toContain("inv-side");
+    const picked = renderToString(<ItemsScreen model={model} busy={null} on={ON} initialSelected="a" />);
+    expect(picked).toContain("inv-split two");
+    expect(picked).toMatch(/품목 편집: (<!-- -->)?원단/);
+    expect(picked).toMatch(/보충 기준: (<!-- -->)?원단/);
+    expect(picked).toContain("is-selected");
+  });
+  it("품목 종류·조달은 라디오 카드로 고른다", () => {
+    const row2 = itemsModel(view([suggested]), NO_SAVES).rows[0];
+    const html = renderToString(<ItemEditForm item={row2} suppliers={[]} busy={null} onSave={noop} onEdited={noop} />);
+    expect(html).toContain("<legend>종류</legend>");
+    expect(html).toContain("<legend>조달</legend>");
+    expect(html.match(/type="radio"/g)?.length).toBe(5);
+    expect(html).not.toMatch(/<select[^>]*edit-kind/);
+  });
   it("품목 탭은 요청 중이면 입력과 버튼을 막는다", () => {
     const html = renderToString(<ItemsScreen model={itemsModel(view([suggested]), NO_SAVES)} busy="save" on={ON} />);
     expect(html).toContain("저장 중…");

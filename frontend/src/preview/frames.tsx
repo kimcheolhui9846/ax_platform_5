@@ -341,6 +341,7 @@ export const FRAMES: Frame[] = [
   inventoryFrame("inventory-close-check", "이상 수량 확인", "close", { kind: "close", model: closeModel(INVENTORY, CLOSE_CHECKED, ALL), filter: ALL }),
   inventoryFrame("inventory-close-result", "저장 결과·자동 주문", "close", { kind: "close", model: closeModel(INVENTORY, CLOSE_DONE, ALL), filter: ALL }),
   inventoryFrame("inventory-items", "등록·기준·설정", "items", { kind: "items", model: itemsModel(INVENTORY, { bulk: 0, item: 0, supplier: 0, policy: 0, settings: 0, receipt: 0, auto: 0 }) }),
+  inventoryFrame("inventory-items-edit", "품목 편집·보충 기준 2열", "items", { kind: "items", model: itemsModel(INVENTORY, { bulk: 0, item: 0, supplier: 0, policy: 0, settings: 0, receipt: 0, auto: 0 }), initialSelected: "it-2" }),
   inventoryStateFrame("inventory-stock-proposal", "제안 묶음", "stock", INVENTORY_ORDERS_STATE),
   inventoryStateFrame("inventory-order-confirm", "주문 확인 카드", "stock", ORDER_CONFIRM),
   inventoryStateFrame("inventory-order-repriced", "새 단가 주문 초안", "orders", ORDER_REPRICED),

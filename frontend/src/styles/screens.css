@@ -15,6 +15,23 @@
 /* 요청·입력창 */
 .request { max-width: var(--request-max); gap: var(--space-6); }
 .notice > .btn { align-self: flex-start; }
+/* 요청: 큰 패널 하나. 제목은 가운데, 안은 입력 → 예시 → 보내기 → 외부 전송 안내 순서 */
+.request-panel {
+  padding: var(--space-8); gap: var(--space-5);
+  background: var(--color-surface); border: var(--line-width) solid var(--color-line-soft);
+  border-radius: var(--radius-xl); box-shadow: var(--shadow-panel);
+}
+.request-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }
+.request-panel .composer { padding: 0; gap: var(--space-3); background: none; border: 0; border-radius: 0; }
+.request-panel .composer:focus-within { outline: 0; }
+.request-panel .composer > label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-bold); color: var(--color-ink); }
+.request-panel .composer textarea {
+  padding: var(--space-4); background: var(--color-surface);
+  border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
+}
+.request-example { align-items: flex-start; padding: var(--space-4); background: var(--color-soft); border-radius: var(--radius-lg); }
+.request-notice { color: var(--color-muted); font-size: var(--text-sm); line-height: var(--text-sm-line); }
+.request-notice .label { color: var(--color-ink); }
 .composer {
   display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4);
   background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
@@ -219,6 +236,7 @@
 }
 
 @container app (max-width: 719px) {
+  .request-panel { padding: var(--space-5); }
   .stale-banner { padding: var(--space-4); }
   .state-actions { flex-direction: column; align-items: stretch; align-self: stretch; }
   .generation-card { padding: var(--space-6) var(--space-5); }

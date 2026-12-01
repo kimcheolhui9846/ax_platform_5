@@ -40,7 +40,7 @@ function AutoEditForm({ item, busy, onSave, onEdited }: { item: ItemView; busy: 
     if (request !== null && busy === null) onSave(item.item.item_id, request);
   };
   return (
-    <form className="card stack" onSubmit={submit}>
+    <form className="card stack inv-side" onSubmit={submit}>
       <h2>{`자동 주문 설정: ${item.item.name}`}</h2>
       <label className="row">
         <input type="checkbox" disabled={busy !== null} checked={f.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
@@ -92,9 +92,18 @@ export function AutoOrderScreen({ model, items, saved, busy, on, initialSelected
     },
   ];
   return (
-    <div className="stack">
-      {model.addressMissing && <p className="notice">배송지를 먼저 설정해 주세요</p>}
-      <DataTable caption="자동 주문" columns={columns} rows={model.rows} rowKey={(r) => r.itemId} empty="구매하는 품목이 없어요." />
+    <div className={selected !== null ? "inv-split two" : "inv-split"}>
+      <div className="stack inv-split-main">
+        {model.addressMissing && <p className="notice">배송지를 먼저 설정해 주세요</p>}
+        <DataTable
+          caption="자동 주문"
+          columns={columns}
+          rows={model.rows}
+          rowKey={(r) => r.itemId}
+          empty="구매하는 품목이 없어요."
+          rowClass={(r) => (r.itemId === selectedId ? "is-selected" : undefined)}
+        />
+      </div>
       {selected !== null && (
         <AutoEditForm
           key={autoFormKey(saved, selected)}

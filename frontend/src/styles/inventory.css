@@ -133,3 +133,45 @@
 @container app (max-width: 419px) {
   .inv-summary { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 탭: 지금 탭 앞에 ✓(장식이라 읽기에서는 빠진다) */
+.inv-tab[aria-current="page"]::before { content: "✓" / ""; margin-right: var(--space-2); }
+
+/* 2열: 왼쪽 목록·표, 오른쪽 편집 패널(자동 주문·품목·기준). 뼈대 폭 1099px 이하에서는 위아래로 쌓인다 */
+.inv-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.inv-split.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.inv-split-main { min-width: 0; }
+.inv-side, .inv-side-stack > .card {
+  border-color: var(--color-line); border-radius: var(--radius-xl); padding: var(--space-6); background: var(--color-surface);
+}
+.inv-side-stack { min-width: 0; }
+.data-table tr.is-selected td { background: var(--color-tint); }
+@container app (max-width: 1099px) {
+  .inv-split.two { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 편집 패널 안: 이름표는 입력 위에 굵게, 입력은 흰 칸 */
+.inv-side .field-row, .inv-side-stack .field-row {
+  grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: 0; background: none; border: 0;
+}
+.inv-side .field-row label, .inv-side-stack .field-row label { font-weight: var(--font-bold); }
+.inv-side .field-row > input, .inv-side-stack .field-row > input, .inv-side-stack .field-row > select {
+  padding: 10px var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
+}
+.inv-side-stack .field-row > select { width: 100%; }
+
+/* 고르는 버튼 카드 줄(라디오는 눌림만 받고 시각적으로 숨긴다, 포커스 링은 카드에) */
+.choice-cards { margin: 0; padding: 0; border: 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.choice-cards > legend { padding: 0; font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-bold); }
+.choice-cards-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.choice-card {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: var(--control-height); padding: 0 var(--space-6);
+  border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface);
+  font-size: var(--text-sm); cursor: pointer;
+}
+.choice-card input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: inherit; }
+.choice-card.is-checked { background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold); }
+.choice-card.is-checked > span::before { content: "✓" / ""; margin-right: var(--space-2); }
+.choice-card:has(input:focus-visible) { outline: var(--focus-ring) solid var(--color-accent); outline-offset: 3px; }
+.choice-card:has(input:disabled) { cursor: not-allowed; opacity: 0.6; }

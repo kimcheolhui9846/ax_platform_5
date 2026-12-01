@@ -28,7 +28,7 @@ export type InventoryScreenModel =
   | { kind: "close"; model: CloseModel; filter: Filter }
   | { kind: "orders"; orders: OrderCard[]; holds: HoldRow[]; saved: number }
   | { kind: "auto"; model: AutoModel; items: ItemView[]; saved: number; initialSelected?: string }
-  | { kind: "items"; model: ItemsModel };
+  | { kind: "items"; model: ItemsModel; initialSelected?: string };
 
 /** 재고 화면이 부르는 모든 콜백(Task 7이 구현한다). 인자는 id·글·작은 값만. */
 export type InventoryHandlers = CloseHandlers &
@@ -130,7 +130,7 @@ function TabScreen({ tab, model, busy, on }: Pick<ViewProps, "tab" | "model" | "
   }
   if (model.kind === "orders") return <OrdersScreen orders={model.orders} holds={model.holds} saved={model.saved} busy={busy} on={on} />;
   if (model.kind === "auto") return <AutoOrderScreen model={model.model} items={model.items} saved={model.saved} busy={busy} on={on} initialSelected={model.initialSelected} />;
-  return <ItemsScreen model={model.model} busy={busy} on={on} />;
+  return <ItemsScreen model={model.model} busy={busy} on={on} initialSelected={model.initialSelected} />;
 }
 
 /** 주문 확인 카드와 결과 안내(없으면 아무것도 그리지 않는다). */
