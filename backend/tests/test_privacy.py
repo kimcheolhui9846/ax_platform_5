@@ -106,9 +106,9 @@ def test_image_stage_is_filtered_too():
 
     harness.generate(state)
 
-    entry = next(t for t in state.trace if t.stage == "image")
-    assert "010-1234-5678" not in entry.input["user"]
-    assert entry.input["redactions"] == {"phone": 2}
+    prompt, redactions = harness.image_prompt(state, state.versions[-1], None)
+    assert "010-1234-5678" not in prompt.user
+    assert redactions == {"phone": 2}
 
 
 def test_image_prompt_hides_private_supplement_values():
@@ -120,9 +120,9 @@ def test_image_prompt_hides_private_supplement_values():
 
     harness.generate(state)
 
-    entry = next(t for t in state.trace if t.stage == "image")
-    assert "아주 비밀스러운 소재" not in entry.input["user"]
-    assert entry.input["redactions"] == {}
+    prompt, redactions = harness.image_prompt(state, state.versions[-1], None)
+    assert "아주 비밀스러운 소재" not in prompt.user
+    assert redactions == {}
 
 
 def test_private_raw_input_field_hides_the_request_text(harness):

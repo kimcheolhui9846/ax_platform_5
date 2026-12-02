@@ -618,3 +618,67 @@ cases:
   method: 자동
   tests:
   - backend:tests/acceptance/test_tc12_remaining_time.py::test_tc12_1_기록이_쌓이면_예상이_기본값에서_기록_기반_값으로_바뀐다
+- id: TC13-1
+  group: TC13
+  item: 요청형 이미지 만들기
+  title: 결과를 만들어도 이미지는 자동으로 그려지지 않는다
+  precondition: Mock 제공자, 이미지 만들기를 쓸 수 있는 과제
+  steps:
+  - 이미지를 쓸 수 있는 과제로 결과를 만든다
+  - 결과와 이미지 작업 목록을 읽는다
+  expected: 결과에 이미지가 없고 이미지 작업도 없다(이미지 제공자를 부르지 않는다)
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc13_image_jobs.py::test_tc13_1_결과를_만들어도_이미지는_자동으로_그려지지_않는다
+- id: TC13-2
+  group: TC13
+  item: 요청형 이미지 만들기
+  title: 이미지 만들기를 누르면 작업이 생기고 다 되면 결과에 넣을 수 있다
+  precondition: Mock 제공자, 결과가 있는 작업
+  steps:
+  - 결과 버전에서 이미지 만들기를 요청한다(202)
+  - 작업 목록에서 다 만든 작업을 확인한다
+  - 결과에 넣는다
+  - 같은 작업을 다시 넣는다
+  expected: 작업이 대기에서 다 됨으로 바뀌고 파일을 받을 수 있다. 넣으면 새 버전(media)에 이미지가 붙고, 다시 넣어도 버전이 늘지 않는다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc13_image_jobs.py::test_tc13_2_이미지_만들기를_누르면_작업이_생기고_다_되면_결과에_넣을_수_있다
+- id: TC13-3
+  group: TC13
+  item: 요청형 이미지 만들기
+  title: 이미지를 못 만들면 실패 문구가 보이고 결과는 그대로다
+  precondition: 이미지 제공자 실패 Mock
+  steps:
+  - 이미지 제공자가 실패하도록 하고 이미지 만들기를 요청한다
+  - 작업 목록과 결과를 읽는다
+  expected: 작업이 실패와 쉬운 문구로 보이고 결과는 바뀌지 않는다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc13_image_jobs.py::test_tc13_3_이미지를_못_만들면_실패_문구가_보이고_결과는_그대로다
+- id: TC13-4
+  group: TC13
+  item: 요청형 이미지 만들기
+  title: 하루 한도를 넘으면 더 만들 수 없다
+  precondition: 하루 한도 1장
+  steps:
+  - 하루 한도를 1장으로 둔다
+  - 이미지 만들기를 두 번 요청한다
+  - 작업 목록을 읽는다
+  expected: 두 번째 요청은 503과 한도 문구로 막히고 작업은 하나만 남으며 오늘 만든 수가 1로 보인다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc13_image_jobs.py::test_tc13_4_하루_한도를_넘으면_더_만들_수_없다
+- id: TC13-5
+  group: TC13
+  item: 요청형 이미지 만들기
+  title: 작업을 지우면 만든 이미지 파일도 지워진다
+  precondition: Mock 제공자
+  steps:
+  - 이미지를 만든다(결과에는 넣지 않는다)
+  - 작업(세션)을 지운다
+  - 그 이미지 파일을 읽는다
+  expected: 결과에 넣지 않은 이미지 파일도 함께 지워져 없다
+  method: 자동
+  tests:
+  - backend:tests/acceptance/test_tc13_image_jobs.py::test_tc13_5_작업을_지우면_만든_이미지_파일도_지워진다

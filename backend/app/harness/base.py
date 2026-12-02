@@ -17,11 +17,13 @@ from pydantic import BaseModel
 from app.core.assets import AssetStore, InMemoryAssetStore
 from app.core.messages import (
     EVIDENCE_NO_RECORD_MESSAGE,
-    IMAGE_FAILED_MESSAGE,
+    MEDIA_DISABLED_MESSAGE,
     PROMPT_LEAK_MESSAGE,
     RESULT_NOT_READY_MESSAGE,
+    SECTION_NOT_FOUND_MESSAGE,
     private_unknown_message,
 )
+from app.core.media import MediaJob
 from app.core.results import (
     GenerationResult,
     ImageBlock,
@@ -666,7 +668,7 @@ class BaseHarness:
     def refine(self, state: SessionState, request: str, section_order: int | None) -> bool:
         """[LLM] 고쳐 달라고 말하기: 지금 결과 글과 요청 글로 결과를 다시 쓴 새 버전(refine).
 
-        지금 세션의 기준(사실·가정·미정·보완 정보)으로 만드는 새 생성이라 원자성·실패·이미지·검증 규칙이 generate와 같다.
+        지금 세션의 기준(사실·가정·미정·보완 정보)으로 만드는 새 생성이라 원자성·실패·검증 규칙이 generate와 같다.
         섹션을 고르면 그 섹션만 고치라고 지시한다. 병렬 생성 정책과 상관없이 한 번 부른다.
         결과가 없으면 HarnessError(세션 그대로). 고른 섹션이 없으면 False(세션 그대로). 빈 요청이면 HarnessError.
 
@@ -703,7 +705,7 @@ class BaseHarness:
         return True
 
     def _produce(self, state: SessionState, reason: VersionReason, draft: Callable[[], GenerationResult]) -> None:
-        """[LLM] 초안(draft)을 만들고 가정 합치기·근거 옮기기·이미지·검증을 거쳐 새 버전으로 반영한다(generate·refine 공통).
+        """[LLM] 초안(draft)을 만들고 가정 합치기·근거 옮기기·검증을 거쳐 새 버전으로 반영한다(generate·refine 공통).
 
         먼저 계산하고 마지막에 반영한다. 실패하면 질문·입력은 그대로 두고 FAILED로만 표시한다.
         사용자에게 보일 문구는 하네스가 정하지 않는다. 뷰가 FAILED 상태에서 만든다.
@@ -719,9 +721,7 @@ class BaseHarness:
                 )
                 if state.result is not None:  # 반영해 둔 근거 기록은 다시 만든 초안으로 옮긴다
                     result.evidence = carry_evidence(state.result.evidence, result.sections)
-                result, image_issues = self.illustrate(state, result)
                 report = self.validate(state, result)
-                report = report.model_copy(update={"issues": [*report.issues, *image_issues]})
         except (HarnessError, ProviderBusy):
             raise
         except Exception as exc:
@@ -938,15 +938,24 @@ class BaseHarness:
         self._add_derived_version(state, VersionReason.EVIDENCE, with_evidence(state.result, record))
         return True
 
-    def illustrate(self, state: SessionState, result: GenerationResult) -> tuple[GenerationResult, list[ValidationIssue]]:
-        """[이미지] policy.image_generation일 때만 대표 섹션(image_target) 끝에 참고 이미지 한 장을 붙인다.
+    def image_prompt(
+        self, state: SessionState, version: ResultVersion, section_order: int | None
+    ) -> tuple[Prompt, dict[str, int]]:
+        """[코드] 그 버전 결과의 섹션(없으면 대표 섹션)을 그리는 image 단계 프롬프트와 가린 개수. 외부로 나가는 길목이다.
 
-        파일은 세션 주인 것으로 AssetStore에 둔다. 이미지는 보조라 제공자가 실패해도 결과는 살리고 경고 하나로 줄인다.
-        이 뒤의 단계가 실패하면 저장한 파일은 남는다(결과에서 가리키지 않을 뿐이다).
+        지금 세션의 비공개 설정으로 가린(masked_state) 뒤 개인정보 가림(outbound_prompt)을 거친다. 세션은 바꾸지 않는다.
+        이 과제에서 이미지를 끈 정책이거나 그 섹션이 없으면 HarnessError.
         """
-        target = image_target(result.sections) if self.policy.image_generation else None
+        if not self.policy.image_generation:
+            raise HarnessError(MEDIA_DISABLED_MESSAGE)
+        sections = version.result.sections
+        target = (
+            next((s for s in sections if s.order == section_order), None)
+            if section_order is not None
+            else image_target(sections)
+        )
         if target is None:
-            return result, []
+            raise HarnessError(SECTION_NOT_FOUND_MESSAGE)
         prompt = self.prompts.render(
             "image",
             state=masked_state(state, self.private(state), self.policy.raw_input_field),
@@ -955,38 +964,23 @@ class BaseHarness:
             heading=target.heading,
             text=section_text(target),
         )
-        prompt, redactions = outbound_prompt(prompt)
-        trace_input = {"system": prompt.system, "user": prompt.user, "redactions": redactions}
-        started = time.perf_counter()
-        try:
-            image = self.images.generate(task_type=self.task_type, prompt=prompt)
-        except ProviderError as exc:
-            state.trace.append(
-                TraceEntry(stage="image", input=trace_input, output={"error": str(exc)}, provider=self.images.name, duration_ms=_elapsed_ms(started))
-            )
-            return result, [ValidationIssue(rule="image_unavailable", message=IMAGE_FAILED_MESSAGE)]
-        duration_ms = _elapsed_ms(started)
-        try:
-            asset_id = self.assets.put(state.owner_id, image.data, image.mime)
-        except OSError as exc:  # 디스크 문제도 제공자 실패처럼 경고로 줄인다
-            state.trace.append(
-                TraceEntry(stage="image", input=trace_input, output={"error": str(exc)}, provider=self.images.name, duration_ms=duration_ms)
-            )
-            return result, [ValidationIssue(rule="image_unavailable", message=IMAGE_FAILED_MESSAGE)]
-        state.trace.append(
-            TraceEntry(
-                stage="image",
-                input=trace_input,
-                output={"asset_id": asset_id, "mime": image.mime, "bytes": len(image.data)},
-                provider=self.images.name,
-                model=image.model,
-                duration_ms=duration_ms,
-            )
-        )
+        return outbound_prompt(prompt)
+
+    def insert_image(self, state: SessionState, job: MediaJob) -> None:
+        """[코드] 다 만든 이미지 작업을 결과에 넣은 새 버전(media)을 만든다. LLM을 부르지 않는다.
+
+        그 작업의 섹션(없으면 대표 섹션, 지금 결과에 그 섹션이 없으면 첫 섹션) 끝에 이미지 블록을 붙이고
+        직전 버전의 기준을 이어받는다(_add_derived_version). 작업에 넣은 버전 번호를 적는다.
+        """
+        assert state.result is not None and job.asset_id is not None
+        sections = state.result.sections
+        target = next((s for s in sections if s.order == job.section_order), None) or image_target(sections)
+        assert target is not None
         block = ImageBlock(
-            asset_id=asset_id, alt=f"{target.heading} 참고 이미지", caption=IMAGE_CAPTION, origin=ImageOrigin.AI_GENERATED
+            asset_id=job.asset_id, alt=f"{target.heading} 참고 이미지", caption=IMAGE_CAPTION, origin=ImageOrigin.AI_GENERATED
         )
-        return with_image(result, target.order, block), []
+        self._add_derived_version(state, VersionReason.MEDIA, with_image(state.result, target.order, block))
+        job.inserted_version = state.versions[-1].version
 
     def validate(self, state: SessionState, result: GenerationResult) -> ValidationReport:
         """[코드 + LLM] 공통·과제 규칙을 돌린다. LLM 검토는 policy.llm_validation일 때만(비용)."""

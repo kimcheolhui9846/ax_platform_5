@@ -168,13 +168,17 @@ def list_glossary(glossary: Glossary) -> list[GlossaryTerm]:
 
 @router.get("/estimates", response_model=Estimates, responses=error_responses(404, 422))
 def get_estimates(task: str, registry: Registry, timings: Timings, llm: LLM) -> Estimates:
-    """초안 만들기·고쳐 쓰기의 예상 걸리는 시간(초). 개인 정보가 없어 사용자 헤더 없이 읽힌다."""
-    _harness(registry, task)
+    """초안 만들기·고쳐 쓰기·이미지 만들기의 예상 걸리는 시간(초). 개인 정보가 없어 사용자 헤더 없이 읽힌다."""
+    harness = _harness(registry, task)
 
-    def seconds(kind: TimingKind) -> int:
-        return estimate_seconds(timings.recent(kind, task, llm.name, RECENT_LIMIT), default_seconds(kind, llm.name))
+    images = harness.images.name
 
-    return Estimates(generate=seconds("generate"), refine=seconds("refine"))
+    def seconds(kind: TimingKind, provider: str) -> int:
+        return estimate_seconds(timings.recent(kind, task, provider, RECENT_LIMIT), default_seconds(kind, provider))
+
+    return Estimates(
+        generate=seconds("generate", llm.name), refine=seconds("refine", llm.name), image=seconds("image", images)
+    )
 
 
 @router.get("/tasks/{task_type}/form", response_model=TaskForm, responses=error_responses(404))

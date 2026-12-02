@@ -28,6 +28,7 @@ class VersionReason(StrEnum):
     SUPPLEMENT = "supplement"  # 보완 정보 반영
     EVIDENCE = "evidence"  # 근거 자료 반영
     REFINE = "refine"  # 고쳐 달라고 말하기(요청 글로 다시 쓴 초안)
+    MEDIA = "media"  # 만든 이미지를 결과에 넣음
 
 
 class ResultCard(ContractModel):

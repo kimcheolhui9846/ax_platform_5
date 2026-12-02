@@ -3,10 +3,13 @@ import shutil
 
 import pytest
 
+from app.api.media_runner import SyncExecutor
 from app.harness.errors import GenerationFailed
+from app.main import create_app
 from app.providers.image import MockImageProvider
 from app.providers.mock import MockProvider
-from tests.conftest import SAMPLE_TASK_DIR, SampleHarness
+from tests.acceptance.flow import BASE, finished
+from tests.conftest import SAMPLE_TASK_DIR, SampleHarness, api_client
 from tests.test_parallel import PARALLEL_POLICY, PartProvider
 
 
@@ -28,15 +31,12 @@ def test_failed_call_records_duration():
     assert isinstance(failed[0].duration_ms, int)
 
 
-def test_image_call_records_duration(tmp_path):
-    target = tmp_path / "sample_task"
-    shutil.copytree(SAMPLE_TASK_DIR, target)
-    policy = (target / "policy.yaml").read_text(encoding="utf-8") + "\nimage_generation: true\n"
-    (target / "policy.yaml").write_text(policy, encoding="utf-8")
-    harness = SampleHarness(target, MockProvider(), MockImageProvider())
-    state = harness.start("향초")
-    harness.generate(state)
-    [image] = [t for t in state.trace if t.stage == "image"]
+def test_image_call_records_duration():
+    app = create_app(provider=MockProvider(), images=MockImageProvider(), media_executor=SyncExecutor())
+    client = api_client(app)
+    sid = finished(client, "branding")
+    client.post(f"{BASE}/sessions/{sid}/versions/1/media", json={"kind": "image", "section_order": None})
+    [image] = [t for t in app.state.store.get(sid).trace if t.stage == "image"]
     assert isinstance(image.duration_ms, int)
 
 

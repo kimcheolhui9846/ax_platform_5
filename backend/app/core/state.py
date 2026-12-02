@@ -8,6 +8,7 @@ from uuid import uuid4
 from pydantic import BaseModel, Field, model_validator
 
 from app.core.contract import ContractModel
+from app.core.media import MediaJob
 from app.core.results import GenerationResult, ImageBlock, ValidationReport, VersionReason, utcnow
 
 
@@ -247,6 +248,7 @@ class SessionState(BaseModel):
     validation: ValidationReport | None = None
     versions: list[ResultVersion] = Field(default_factory=list)  # 만든 결과의 기록(1부터, 마지막이 지금 결과)
     finished_version: int | None = None  # 마무리한 버전 번호. '마무리됨'은 app/harness/finish.is_finished가 계산한다
+    media_jobs: list[MediaJob] = Field(default_factory=list)  # 요청형 이미지 만들기 작업 기록(app/core/media.py)
     trace: list[TraceEntry] = Field(default_factory=list)
     generation_parts: dict[str, PartCache] = Field(default_factory=dict)  # 병렬 생성의 끝난 조각(실패해도 남고, 성공하면 비운다)
     created_at: datetime = Field(default_factory=utcnow)
@@ -280,14 +282,15 @@ class SessionState(BaseModel):
 
 
 def session_asset_ids(state: SessionState) -> set[str]:
-    """[순수] 이 세션 결과(모든 버전과 지금 결과)의 이미지 블록이 가리키는 파일 id. 세션을 지울 때 함께 지울 파일이다."""
+    """[순수] 이 세션 결과(모든 버전과 지금 결과)의 이미지 블록과 이미지 작업이 가리키는 파일 id. 세션을 지울 때 함께 지울 파일이다."""
     results = [version.result for version in state.versions]
     if state.result is not None:
         results.append(state.result)
-    return {
+    in_results = {
         block.asset_id
         for result in results
         for section in result.sections
         for block in section.blocks
         if isinstance(block, ImageBlock)
     }
+    return in_results | {job.asset_id for job in state.media_jobs if job.asset_id is not None}

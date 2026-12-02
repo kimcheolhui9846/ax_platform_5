@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 MIN_SAMPLES = 5  # 이보다 적으면 기록을 믿지 않는다
 _PERCENTILE = 0.75
-_REAL_DEFAULTS = {"generate": 60, "refine": 45}
+_REAL_DEFAULTS = {"generate": 60, "refine": 45, "image": 40}
 _MOCK_SECONDS = 3
 MOCK_PROVIDER = "mock"
 

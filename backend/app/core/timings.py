@@ -16,7 +16,7 @@ from pydantic import BaseModel, Field
 
 from app.core.results import utcnow
 
-TimingKind = Literal["generate", "refine"]
+TimingKind = Literal["generate", "refine", "image"]
 RECENT_LIMIT = 20
 
 

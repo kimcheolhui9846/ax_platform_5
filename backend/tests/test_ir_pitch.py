@@ -85,12 +85,12 @@ def test_ir_pitch_is_registered_last():
     assert TASK_TYPES[-1] == "ir_pitch"
 
 
-def test_policy_keeps_money_private_and_images_off(harness):
+def test_policy_keeps_money_private_and_allows_image_jobs(harness):
     policy = harness.policy
     assert policy.title == "IR 피치덱"
     assert policy.raw_input_field == "company_idea"
     assert policy.private_fields == ["funding_amount", "current_revenue"]
-    assert policy.image_generation is False
+    assert policy.image_generation is True
 
 
 def test_carry_over_takes_ideas_and_customers_from_earlier_tasks(harness):

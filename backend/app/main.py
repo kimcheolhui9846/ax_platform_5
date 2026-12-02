@@ -1,12 +1,14 @@
 """FastAPI 앱. 실행: uv run --directory backend fastapi dev app/main.py"""
 from collections.abc import AsyncIterator
+from concurrent.futures import Executor, ThreadPoolExecutor
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import assets as assets_api, coaching, inventory as inventory_api
+from app.api import assets as assets_api, coaching, inventory as inventory_api, media as media_api
 from app.api.errors import install_error_handlers
 from app.api.locks import SessionLocks
+from app.api.media_runner import MediaRunner
 from app.api.responses import install_openapi
 from app.config import image_provider_options, provider_options, settings
 from app.core.assets import AssetStore
@@ -33,6 +35,8 @@ def create_app(
     inventories: InventoryStore | None = None,
     supplier: SupplierProvider | None = None,
     timings: TimingStore | None = None,
+    media_executor: Executor | None = None,
+    media_daily_limit: int | None = None,
 ) -> FastAPI:
     slots = slots or CallSlots(settings.ai_max_concurrent_calls, settings.ai_queue_wait_seconds)
     llm = LimitedProvider(
@@ -59,6 +63,7 @@ def create_app(
         try:
             yield
         finally:
+            app.state.media_runner.shutdown()
             if storage:
                 storage.close()
 
@@ -81,8 +86,18 @@ def create_app(
     app.state.inventories = inventories or storage.inventories
     app.state.inventory_locks = SessionLocks()  # 키는 owner id: 서로 다른 client id 수만큼만 늘고, 실패한 요청도 잠금을 만들 수 있다
     app.state.timings = timings or (storage.timings if storage else InMemoryTimingStore())
+    app.state.media_daily_limit = media_daily_limit or settings.media_daily_limit_image
+    app.state.media_runner = MediaRunner(
+        app.state.store,
+        app.state.locks,
+        app.state.registry,
+        app.state.assets,
+        app.state.timings,
+        media_executor or ThreadPoolExecutor(settings.ai_max_concurrent_media, thread_name_prefix="media"),
+    )
     app.state.debug = debug_on
     app.include_router(coaching.router)
+    app.include_router(media_api.router)
     app.include_router(assets_api.router)
     app.include_router(inventory_api.router)
     install_error_handlers(app)
