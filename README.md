@@ -33,7 +33,7 @@
 | **디자인 검수** — 모바일 390px 화면 확인, `/preview`를 html.to.design으로 피그마에 가져와 다듬기 | 디자이너 | 미리보기 주소 준비됨 | 고칠 화면과 우선순위. 수정본(HTML)을 주면 개발이 바뀐 화면만 반영한다([`design/README.md`](design/README.md)) |
 | **AI 품질 튜닝** — 과제별 질문 순서·준비도 기준·프롬프트 다듬기 | 인수 기업 | Mock으로 흐름만 완성 | 실제 모델 호출 비용이 든다. 어떤 모델·노력 수준을 쓸지, 평가 시나리오(`evals/`)로 무엇을 잴지 |
 | **실제 AI 호출** — Mock 대신 Claude | 인수 기업 | 어댑터 준비 완료(`PROVIDER=claude` + API 키) | 사용할 모델과 월 예산. 방법은 → 아래 '인수 기업이 알아야 할 것' |
-| **결과 이미지 생성** — 기본은 회색 자리표시 이미지 | 인수 기업 | BAZE 게이트웨이 실제 어댑터 준비 완료(`IMAGE_PROVIDER=baze`, 기본 모델 `gpt-image-2.6-sunburst`, 한 장에 20~25초·webp 약 1MB). 브랜딩·마케팅에서 생성마다 한 장 | 쓸 이미지 모델과 비용, 생성마다 자동으로 그릴지 요청할 때만 그릴지(설계 [`docs/superpowers/specs/2026-11-27-usability-feedback-design.md`](docs/superpowers/specs/2026-11-27-usability-feedback-design.md) 4.3·5.2). 바꾸는 법은 → [`docs/DEPLOY.md`](docs/DEPLOY.md) BAZE 절 |
+| **결과 이미지 생성** — 기본은 회색 자리표시 이미지 | 인수 기업 | BAZE 게이트웨이 실제 어댑터 준비 완료(`IMAGE_PROVIDER=baze`, 기본 모델 `gpt-image-2.6-sunburst`, 한 장에 20~25초·webp 약 1MB). 결과 화면의 '이미지 만들기'로 요청할 때만 뒤에서 한 장 만들고 '결과에 넣기'로 붙인다(사람마다 하루 10장, `MEDIA_DAILY_LIMIT_IMAGE`) | 쓸 이미지 모델과 비용, 하루 한도. 바꾸는 법은 → [`docs/DEPLOY.md`](docs/DEPLOY.md) BAZE 절 |
 | **결과 영상 생성** — 아직 없음 | 인수 기업 | 설계만 있음(같은 설계 4.3·5.2·5.3). BAZE에 영상 모델 25개가 있다(예: `kling/v4`, `bytedance/seedance-2.5`, `google/gemini-omni-flash/v1.2`, 2026-12-01 목록) | 영상은 파일이 수~수십 MB라 DB(Neon 무료 0.5GB)가 아닌 S3 호환 파일 저장소(예: Cloudflare R2 무료 10GB, 가입에 결제 카드 필요)가 먼저 필요하다. 만드는 데 오래 걸려 요청형 백그라운드 작업(진행률 조회·'결과에 넣기')으로 만든다 |
 | **근거 자료 웹 검색** — 지금은 상품기획 샘플 2건 | 인수 기업 | 바꿀 자리(`find_evidence`)만 있음 | 웹 검색 서비스 선택, 출처 표시·검증 방식. 바꾸는 법은 → 아래 '인수 기업이 알아야 할 것' |
 | **데이터 보관** — 지금은 Neon 무료 Postgres(0.5GB) | 인수 기업 | 무료 플랜 | 유료 DB로 `DATABASE_URL`을 바꿀지 → 아래 '인수 기업이 알아야 할 것' |
