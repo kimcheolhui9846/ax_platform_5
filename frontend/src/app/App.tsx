@@ -4,12 +4,13 @@ import { InventoryApp } from "../inventory/InventoryApp";
 import { inventoryTitle } from "../inventory/view";
 import { Toast } from "../components/Toast";
 import { toOutcome } from "../api/client";
-import { getEstimates, getGlossary } from "../api/coaching";
+import { getEstimates, getGlossary, getMedia } from "../api/coaching";
 import { exportDocument } from "../lib/download";
 import { draftToRestore, inputDraftWrites, readDraft, readInputDraft, writeDraft, writeInputDraft } from "../lib/drafts";
 import { carryScreenOf, isRouteHash, parseRoute, taskOf, toHash } from "../lib/routes";
 import { readGuideSeen, writeGuideSeen } from "../lib/guide";
 import { browserStorage } from "../lib/storage";
+import { mediaFetchDelay } from "../lib/media";
 import { TOAST_MS } from "../lib/toast";
 import { makeHandlers } from "./handlers";
 import { needsLoad } from "./load";
@@ -149,6 +150,34 @@ export default function App() {
         .finally(() => inFlightAssets.delete(assetId));
     }
   }, [pendingAssets, inFlightAssets]);
+
+  // 이미지 작업 목록은 이미지 패널이 보이는 결과 화면에서 받는다: 들어오면 한 번, 진행 중인 작업이 있는 동안 3초마다.
+  // 타이머는 세션·화면을 떠나거나 상태가 바뀌면 지워져(cleanup) StrictMode의 effect 두 번 실행에도 요청이 겹치지 않는다. 늦은 응답은 reducer가 세션 id로 버린다.
+  const mediaSession = model.kind === "result" && model.result !== null && model.task.image ? model.session.session_id : null;
+  const mediaJobs = state.media !== null && state.media.sessionId === mediaSession ? state.media.view.jobs : null;
+  const mediaPending = useRef(false); // 받는 중이면 같은 요청을 겹쳐 보내지 않는다(끝나면 상태가 바뀌어 effect가 다시 돈다)
+  const [mediaFailures, setMediaFailures] = useState(0);
+  useEffect(() => setMediaFailures(0), [mediaSession]); // 다른 세션에서는 실패 횟수를 새로 센다
+  const mediaDelay = mediaFetchDelay({ sessionId: mediaSession, jobs: mediaJobs, failures: mediaFailures });
+  useEffect(() => {
+    if (mediaSession === null || mediaDelay === null) return;
+    const sessionId = mediaSession;
+    const timer = window.setTimeout(() => {
+      if (mediaPending.current) return;
+      mediaPending.current = true;
+      void getMedia(sessionId)
+        .then(toOutcome)
+        .then((outcome) => {
+          if (outcome.ok) dispatch({ type: "mediaLoaded", sessionId, view: outcome.data });
+          setMediaFailures(outcome.ok ? 0 : (n) => n + 1);
+        })
+        .catch(() => setMediaFailures((n) => n + 1))
+        .finally(() => {
+          mediaPending.current = false;
+        });
+    }, mediaDelay);
+    return () => window.clearTimeout(timer);
+  }, [mediaSession, mediaDelay, state.media, mediaFailures]);
 
   const title = state.route.name === "inventory" ? inventoryTitle(state.route.tab) : pageTitle(model); // 제목은 여기서만 정한다
   useEffect(() => {

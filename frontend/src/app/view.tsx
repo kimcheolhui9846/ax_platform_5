@@ -33,6 +33,7 @@ import { HomeScreen } from "../screens/HomeScreen";
 import { NextTasksMain } from "../screens/NextTasksScreen";
 import { RefineMain, RefineSide } from "../screens/RefineScreen";
 import { RequestScreen } from "../screens/RequestScreen";
+import { MediaPanel } from "../components/MediaPanel";
 import { ResultMain, ResultSide } from "../screens/ResultScreen";
 import { SavedMain, SavedSide } from "../screens/SavedScreen";
 import { LoadingScreen, UnavailableScreen } from "../screens/StatusScreens";
@@ -85,6 +86,8 @@ export type Handlers = {
   refineRequest: (text: string, sectionOrder: number | null) => void;
   deepen: () => void;
   pickNext: (row: NextTaskRow, from: CarrySource) => void;
+  requestImage: () => void; // 지금 결과로 이미지 한 장 만들기(확인 창을 거친 뒤)
+  insertImage: (jobId: string) => void; // 다 만든 이미지를 결과에 넣기
 };
 
 export type ScreenParts = { main: JSX.Element; side: JSX.Element | null };
@@ -281,6 +284,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               onBeforeEvidence={versionBeforeEvidence(model.result.version) === null ? null : on.openBeforeEvidence}
               busy={busy}
               supplements={supplementProps(model.session, model.result, on)}
+              media={model.media ? <MediaPanel view={model.media.view} estimateSeconds={model.media.estimateSeconds} images={model.images} busy={busy} now={model.media.now} onRequest={on.requestImage} onInsert={on.insertImage} /> : null}
               onEditText={editTextOf(model.result, on)}
               onRegenerate={on.generate}
               onSave={on.saveVersion}

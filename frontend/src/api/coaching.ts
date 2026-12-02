@@ -8,6 +8,8 @@ import type {
   Estimates,
   EvidenceItem,
   GlossaryTerm,
+  MediaJob,
+  MediaJobsView,
   NextTaskItem,
   ResultView,
   ReviseBody,
@@ -235,4 +237,24 @@ export function listNextTasks(sessionId: string, version: number): Promise<ApiRe
 /** 생성·고쳐 쓰기의 예상 걸리는 시간(초). 사용자 헤더 없이 읽힌다. */
 export function getEstimates(task: string): Promise<ApiResult<Estimates>> {
   return api.GET(`${BASE}/estimates`, { params: { query: { task } } });
+}
+
+/** 그 버전의 결과로 참고 이미지 한 장을 만들어 달라고 요청한다(바로 대기 작업이 돌아오고, 그리는 일은 서버가 따로 한다). */
+export function requestImage(sessionId: string, version: number): Promise<ApiResult<MediaJob>> {
+  return api.POST(`${BASE}/sessions/{session_id}/versions/{version}/media`, {
+    params: { path: { session_id: sessionId, version } },
+    body: { kind: "image", section_order: null },
+  });
+}
+
+/** 이 세션의 이미지 작업 목록(최근 것 먼저)과 오늘 한도. */
+export function getMedia(sessionId: string): Promise<ApiResult<MediaJobsView>> {
+  return api.GET(`${BASE}/sessions/{session_id}/media`, { params: { path: { session_id: sessionId } } });
+}
+
+/** 다 만든 이미지를 결과에 붙인 새 버전을 만든다(LLM 호출 없음). */
+export function insertMedia(sessionId: string, jobId: string): Promise<ApiResult<ResultView>> {
+  return api.POST(`${BASE}/sessions/{session_id}/media/{job_id}/insert`, {
+    params: { path: { session_id: sessionId, job_id: jobId } },
+  });
 }

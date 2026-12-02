@@ -47,6 +47,7 @@ export function makeTask(overrides: Partial<TaskSummary> = {}): TaskSummary {
     heading: "만들고 싶은 상품을 구체화하고 싶어요",
     deliverable: "상품 콘셉트 · 첫 제작 기획서",
     evidence_sources: 0,
+    image: false,
     guide: { summary: "상품 콘셉트를 정리해요.", when: ["처음 정리할 때"], receive: ["첫 기획서"], effort: "10분 안팎", prepare: ["생각 한두 줄"] },
     ...overrides,
   };

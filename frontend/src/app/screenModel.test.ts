@@ -207,10 +207,10 @@ describe("이미지를 받아 둔 상태", () => {
   it("생성 중 화면은 그 과제 그 종류의 예상을 싣고, 없으면 null이다", () => {
     const session = makeSession();
     const route: Route = { name: "confirm", sessionId: "sess_1" };
-    const estimates = { [session.task_type]: { generate: 40, refine: 25 } };
+    const estimates = { [session.task_type]: { generate: 40, refine: 25, image: 3 } };
     const refining = { seq: 1, load: null, generating: "refine" as const, startedAt: 700 };
     expect(screenModel(at(route, { session, estimates, inflight: refining }))).toMatchObject({ kind: "generating", generation: "refine", startedAt: 700, estimateSeconds: 25 });
-    expect(screenModel(at(route, { session, estimates: { other: { generate: 1, refine: 1 } }, inflight: refining }))).toMatchObject({ estimateSeconds: null });
+    expect(screenModel(at(route, { session, estimates: { other: { generate: 1, refine: 1, image: 1 } }, inflight: refining }))).toMatchObject({ estimateSeconds: null });
   });
 
   it("초안을 만드는 동안은 세션 화면이 생성 중 화면이다", () => {
@@ -329,5 +329,25 @@ describe("과제 단위 흐름 화면", () => {
   it("보완 메뉴의 요청 글 칸은 초안 키를 낸다", () => {
     const model = { kind: "refine", draftKey: "k" } as unknown as ScreenModel;
     expect(inputDraftKey(model)).toBe("k");
+  });
+});
+
+describe("screenModel — 이미지 패널", () => {
+  const route: Route = { name: "result", sessionId: "sess_1" };
+  const view = { jobs: [], daily_limit: 10, used_today: 1 };
+  const withImage = { ...task, image: true };
+  const base = () => ({ session: makeSession({ has_result: true }), result: makeResult(), tasks: [withImage] });
+
+  it("이미지를 쓰는 과제에서 이 세션의 목록을 받았으면 목록과 예상 시간을 싣는다", () => {
+    const estimates = { [withImage.task_type]: { generate: 1, refine: 1, image: 40 } };
+    const model = screenModel(at(route, { ...base(), estimates: { ...estimates, [base().session.task_type]: { generate: 1, refine: 1, image: 40 } }, media: { sessionId: "sess_1", view } }));
+    expect(model).toMatchObject({ kind: "result", media: { view, estimateSeconds: 40 } });
+  });
+
+  it("목록을 아직 못 받았거나 다른 세션 것이거나 과제가 이미지를 쓰지 않으면 없다", () => {
+    const mediaOf = (state: AppState) => (screenModel(state) as Extract<ScreenModel, { kind: "result" }>).media;
+    expect(mediaOf(at(route, base()))).toBeUndefined();
+    expect(mediaOf(at(route, { ...base(), media: { sessionId: "sess_other", view } }))).toBeUndefined();
+    expect(mediaOf(at(route, { ...base(), tasks: [task], media: { sessionId: "sess_1", view } }))).toBeUndefined();
   });
 });

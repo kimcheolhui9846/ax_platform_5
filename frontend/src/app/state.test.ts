@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { HOME } from "../lib/routes";
 import type { Route } from "../lib/routes";
-import type { EvidenceItem } from "../api/types";
+import type { EvidenceItem, MediaJob, MediaJobsView } from "../api/types";
 import { makeContext, makeForm, makeResult, makeSession, makeSessionSummary, makeTask, makeVersionView } from "../testing/factories";
 import { initialState, isBusy, reducer } from "./state";
 import type { AppState } from "./state";
@@ -460,9 +460,9 @@ describe("과제 단위 흐름", () => {
 
 describe("estimatesLoaded", () => {
   it("그 과제의 예상을 둔다", () => {
-    const state = reducer(initialState(HOME), { type: "estimatesLoaded", task: "ir", estimates: { generate: 30, refine: 20 } });
-    expect(state.estimates).toEqual({ ir: { generate: 30, refine: 20 } });
-    expect(reducer(state, { type: "estimatesLoaded", task: "product", estimates: { generate: 3, refine: 3 } }).estimates.ir).toEqual({ generate: 30, refine: 20 });
+    const state = reducer(initialState(HOME), { type: "estimatesLoaded", task: "ir", estimates: { generate: 30, refine: 20, image: 3 } });
+    expect(state.estimates).toEqual({ ir: { generate: 30, refine: 20, image: 3 } });
+    expect(reducer(state, { type: "estimatesLoaded", task: "product", estimates: { generate: 3, refine: 3, image: 3 } }).estimates.ir).toEqual({ generate: 30, refine: 20, image: 3 });
   });
 });
 
@@ -471,5 +471,59 @@ describe("glossaryLoaded", () => {
     const glossary = [{ term: "IR", aliases: [], meaning: "투자 설명", example: "예" }];
     expect(initialState(HOME).glossary).toEqual([]);
     expect(reducer(initialState(HOME), { type: "glossaryLoaded", glossary }).glossary).toEqual(glossary);
+  });
+});
+
+describe("이미지 작업 상태", () => {
+  const job = (id: string, overrides: Partial<MediaJob> = {}): MediaJob => ({
+    id, kind: "image", status: "queued", version: 1, section_order: null, created_at: "2026-12-02T05:00:00Z",
+    started_at: null, finished_at: null, asset_id: null, error: null, inserted_version: null, ...overrides,
+  });
+  const view = (jobs: MediaJob[], used = 0): MediaJobsView => ({ jobs, daily_limit: 10, used_today: used });
+  const base = (): AppState => ({ ...initialState(result), session: makeSession({ session_id: "sess_1" }) });
+
+  it("mediaLoaded는 지금 보는 세션의 목록만 받는다(늦은 응답은 세션 id로 버린다)", () => {
+    const a = view([job("m1")]);
+    expect(reducer(base(), { type: "mediaLoaded", sessionId: "sess_1", view: a }).media).toEqual({ sessionId: "sess_1", view: a });
+    expect(reducer(base(), { type: "mediaLoaded", sessionId: "sess_other", view: a }).media).toBeNull();
+  });
+
+  it("늦게 온 조회가 방금 요청한 작업을 지우지 않는다", () => {
+    const requested = reducer(waiting({ ...base(), media: { sessionId: "sess_1", view: view([]) } }, 1), { type: "mediaRequested", seq: 1, sessionId: "sess_1", job: job("m2") });
+    const stale = reducer(requested, { type: "mediaLoaded", sessionId: "sess_1", view: view([job("m1", { status: "done" })], 1) });
+    expect(stale.media?.view.jobs.map((j) => j.id)).toEqual(["m2", "m1"]);
+  });
+
+  it("mediaRequested는 새 작업을 맨 앞에 넣고 오늘 수를 늘린다", () => {
+    const state = waiting({ ...base(), media: { sessionId: "sess_1", view: view([job("m1")], 2) } }, 1);
+    const done = reducer(state, { type: "mediaRequested", seq: 1, sessionId: "sess_1", job: job("m2") });
+    expect(done.media?.view).toMatchObject({ used_today: 3, jobs: [{ id: "m2" }, { id: "m1" }] });
+    expect(done.inflight).toBeNull();
+  });
+
+  it("요청 번호가 다르면 mediaRequested를 버린다", () => {
+    const state = waiting({ ...base(), media: { sessionId: "sess_1", view: view([]) } }, 2);
+    expect(reducer(state, { type: "mediaRequested", seq: 1, sessionId: "sess_1", job: job("m2") })).toBe(state);
+  });
+
+  it("imageInserted는 결과를 바꾸고 그 작업에 넣은 버전을 적는다", () => {
+    const state = waiting({ ...base(), media: { sessionId: "sess_1", view: view([job("m1", { status: "done" })]) } }, 1);
+    const next = makeResult({ version: { ...makeResult().version, version: 4 } });
+    const done = reducer(state, { type: "imageInserted", seq: 1, jobId: "m1", result: next, notice: "넣었어요" });
+    expect(done.result).toBe(next);
+    expect(done.toast).toBe("넣었어요");
+    expect(done.media?.view.jobs[0].inserted_version).toBe(4);
+    expect(done.sessionOutdated).toBe(false);
+  });
+
+  it("같은 세션 안에서는 목록을 두고 다른 세션으로 가면 버린다", () => {
+    const state: AppState = { ...base(), media: { sessionId: "sess_1", view: view([]) } };
+    expect(reducer(state, { type: "navigated", route: confirm }).media).toBe(state.media);
+    expect(reducer(state, { type: "navigated", route: { name: "result", sessionId: "sess_2" } }).media).toBeNull();
+  });
+
+  it("작업을 지우면 그 세션의 목록도 지운다", () => {
+    const state = waiting({ ...base(), media: { sessionId: "sess_1", view: view([]) } }, 1);
+    expect(reducer(state, { type: "sessionDeleted", seq: 1, sessionId: "sess_1", notice: "x" }).media).toBeNull();
   });
 });

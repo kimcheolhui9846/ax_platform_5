@@ -76,3 +76,16 @@ describe("받는 중에 세션을 떠났다 돌아온 경우", () => {
     expect(state.assets).toEqual({ a: "data:late" });
   });
 });
+
+describe("이미지 패널의 이미지", () => {
+  const job = (id: string, status: "queued" | "done" | "failed", assetId: string | null) => ({
+    id, kind: "image" as const, status, version: 1, section_order: null, created_at: "2026-12-02T05:00:00Z",
+    started_at: null, finished_at: null, asset_id: assetId, error: null, inserted_version: null,
+  });
+
+  it("다 만든 작업의 이미지도 받고, 결과 안 이미지와 겹치면 한 번만 센다", () => {
+    const media = { view: { jobs: [job("m1", "done", "b"), job("m2", "queued", null), job("m3", "failed", null), job("m4", "done", "a")], daily_limit: 10, used_today: 4 }, estimateSeconds: null };
+    const model: ScreenModel = { kind: "result", task: makeTask(), session: makeSession(), result: withImages(["a"]), images: {}, media };
+    expect(imageIdsOf(model)).toEqual(["a", "b"]);
+  });
+});

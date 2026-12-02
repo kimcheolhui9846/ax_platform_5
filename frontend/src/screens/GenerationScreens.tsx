@@ -1,19 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { FlowItem } from "../api/types";
 import { FlowSummary } from "../components/FlowSummary";
 import { remainingView } from "../lib/remaining";
+import { useClock } from "../lib/useClock";
 import type { GenerationKind } from "../lib/remaining";
-
-/** 지금 시각(밀리초). 고정값(now)이 없으면 1초마다 다시 읽어 화면을 다시 그린다(부품 안 UI 상태). */
-function useClock(fixed: number | undefined): number {
-  const [tick, setTick] = useState(() => Date.now());
-  useEffect(() => {
-    if (fixed !== undefined) return;
-    const id = setInterval(() => setTick(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, [fixed]);
-  return fixed ?? tick;
-}
 
 /** 초안 만드는 중. 서버가 끝까지 처리하는 요청이라 취소 버튼은 두지 않는다. */
 export function GeneratingMain({ generation, startedAt, estimateSeconds, now }: { generation: GenerationKind; startedAt: number; estimateSeconds: number | null; now?: number }) {

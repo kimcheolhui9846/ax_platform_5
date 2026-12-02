@@ -50,6 +50,11 @@ describe("미리보기 프레임", () => {
       "result-terms",
       "term-popover",
       "result-image",
+      "result-media-running",
+      "result-media-done",
+      "result-media-failed",
+      "result-media-limit",
+      "media-confirm",
       "result-download",
       "supplement-form",
       "edit",
@@ -131,5 +136,22 @@ describe("이어가기 샘플", () => {
       ["product_idea", "상품 아이디어"],
       ["user", "사용자"],
     ]);
+  });
+});
+
+describe("이미지 만들기 프레임", () => {
+  const html = (id: string) => renderToString(FRAMES.find((f) => f.id === id)!.render("main-x"));
+
+  it("만드는 중은 시각을 고정해 남은 시간을 그린다", () => {
+    const page = html("result-media-running");
+    expect(page).toContain("이미지를 만들고 있어요");
+    expect(page).toContain("예상 남은 시간 약 25초");
+  });
+
+  it("준비됨·실패·한도·확인 창", () => {
+    expect(html("result-media-done")).toContain("결과에 넣기");
+    expect(html("result-media-failed")).toContain("다시 만들기");
+    expect(html("result-media-limit")).toContain("오늘 만들 수 있는 이미지를 모두 만들었어요. 내일 다시 만들 수 있어요.");
+    expect(html("media-confirm")).toContain("이미지를 만들까요?");
   });
 });
