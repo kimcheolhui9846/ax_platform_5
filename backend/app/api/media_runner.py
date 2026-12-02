@@ -67,11 +67,15 @@ class MediaRunner:
     def shutdown(self) -> None:
         self._executor.shutdown(wait=False, cancel_futures=True)
 
+    def reserve(self, job_id: str) -> None:
+        """곧 넘길 작업을 미리 알린다. 요청이 잠금 안에서 작업을 저장한 뒤 실행기에 넘기기 전 틈에 멈춘 작업으로 보이지 않게 한다."""
+        with self._guard:
+            self._active.add(job_id)
+
     def submit(
         self, session_id: str, owner: str, job_id: str, prompt: Prompt, redactions: dict[str, int], task_type: str
     ) -> None:
-        with self._guard:
-            self._active.add(job_id)
+        self.reserve(job_id)
         try:
             self._executor.submit(self._run, session_id, owner, job_id, prompt, redactions, task_type)
         except Exception:

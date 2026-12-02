@@ -13,7 +13,7 @@ from pydantic import Field
 from app.core.contract import ContractModel
 from app.core.messages import MEDIA_STALLED_MESSAGE
 from app.core.results import utcnow
-from app.inventory.rules import KST  # 한국 시간 하루(재고 월 한도와 같은 시차)
+from app.core.korea import KST
 
 if TYPE_CHECKING:
     from app.core.state import SessionState

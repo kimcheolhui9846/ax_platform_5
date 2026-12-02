@@ -48,6 +48,7 @@ def request_media(
         job = MediaJob(kind=body.kind, version=version, section_order=body.section_order)
         state.media_jobs.append(job)
         task_type = state.task_type
+        runner.reserve(job.id)  # 저장과 실행기 넘김 사이에 조회해도 멈춘 작업으로 보이지 않게
     runner.submit(session_id, owner, job.id, prompt, redactions, task_type)  # 잠금을 놓은 뒤(동기 실행기는 바로 잠근다)
     return job
 

@@ -1,10 +1,11 @@
 """재고 계산. 모두 값을 받아 값을 돌려주는 순수 함수다. 상태를 바꾸지 않는다."""
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
 from enum import StrEnum
 
 from app.core.contract import ContractModel
+from app.core.korea import KST
 from app.core.messages import (
     INVENTORY_ADDRESS_REQUIRED_MESSAGE,
     INVENTORY_CONFIRM_AUTO_OFF_MESSAGE,
@@ -29,7 +30,6 @@ from app.inventory.models import (
 )
 
 
-KST = timezone(timedelta(hours=9))  # 사용자는 한국에 있다. 서머타임이 없어 고정 시차로 충분하다(tzdata 불필요)
 CENT = Decimal("0.01")
 
 

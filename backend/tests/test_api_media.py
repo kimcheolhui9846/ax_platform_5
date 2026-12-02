@@ -225,6 +225,21 @@ def test_a_stored_unfinished_job_the_runner_does_not_know_is_shown_as_stalled():
     assert (job["status"], job["error"]) == ("failed", MEDIA_STALLED_MESSAGE)
 
 
+def test_a_job_reserved_inside_the_lock_is_not_shown_as_stalled_before_it_reaches_the_runner():
+    """요청은 잠금 안에서 작업을 저장하고 잠금을 놓은 뒤 실행기에 넘긴다. 그 틈에 조회해도 멈춘 작업으로 보이지 않게 미리 알린다."""
+    app, client, _ = make(executor=DeferredExecutor())
+    sid = finished(client, TASK)
+    state = app.state.store.get(sid)
+    job = MediaJob(version=1)
+    state.media_jobs.append(job)
+    app.state.store.save(state)
+
+    app.state.media_runner.reserve(job.id)
+
+    [shown] = jobs(client, sid)["jobs"]
+    assert shown["status"] == "queued"
+
+
 def test_jobs_are_listed_newest_first():
     _, client, _ = make()
     sid = finished(client, TASK)
