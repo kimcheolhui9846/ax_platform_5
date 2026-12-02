@@ -3,8 +3,8 @@
 세션이 바뀌어도 이 문서만 읽고 이어서 일할 수 있게 둔다. **PR을 머지할 때마다 같은 PR에서 "지금 상태"와 "다음 할 일"을 고친다**(WBS와 같이).
 
 - 기준일: 2026-12-01
-- main: `4566cc3` (PR #53까지 머지, 2026-12-01). 예상 시간 불러오기 보강은 브랜치 `task/54-estimates-load`(PR #54)
-- 테스트: 백엔드 1342 passed, 프론트 870 passed, 빌드 OK
+- main: `a25c00f` (PR #54까지 머지, 2026-12-01). 실제 이미지(BAZE)는 브랜치 `task/55-real-image`
+- 테스트: 백엔드 1362 passed, 프론트 870 passed, 빌드 OK
 - 배포(개인 계정, 무료): 앱 https://ax-platform-5.vercel.app · 미리보기 https://ax-platform-5.vercel.app/preview · API https://ax-coaching-api.onrender.com (문서 `/docs`)
 
 새 세션에서는 "docs/HANDOFF.md 읽고 이어서 해"라고 하면 된다. 프로젝트 규칙은 `CLAUDE.md`, 팀 공유용 작업 현황은 `docs/WBS.xlsx`다.
@@ -59,6 +59,7 @@
 | 디자인 V3 기능 2: 자동 주문 방식·앱 안 알림 | #51 | 자동 주문 설정에 주문 방식(`method`: 알림 후 확인 `confirm` 기본 / 자동 `auto`)·주문 전 알림(`notify_before`). 알림 후 확인은 마감 뒤 거래처를 부르지 않고 확인 대기(`pending_orders`, 품목마다 하나)를 남기고 주문·입고 탭의 '주문하기'(`POST /inventory/pending-orders/{id}/confirm`, 그때 `confirm_blocker`로 다시 검사)·'넘기기'. 자동 주문으로 바꾼 품목의 남은 확인 대기는 주문 전에 넘김으로 닫는다. 앱 안 알림(`alerts`, 100개 상한, 보류는 새로 생길 때만, 외부 발송 없음)을 자동 주문 탭 아래에. TC9-7. **주의: 이미 켜 둔 옛 설정은 `method`가 없어 알림 후 확인으로 읽힌다(확인 전에는 주문하지 않음)** |
 | 사용성 피드백 묶음 C1: 남은 시간 표시 | #53 | 생성·고쳐 쓰기가 성공할 때마다 잠금 안에서 잰 걸린 시간을 기록(`core/timings.py`, 메모리·SQLite·Postgres `timings`, 계약 `tests/test_timing_store_contract.py`)하고, `GET /coaching/estimates?task=`가 같은 종류·과제·제공자의 최근 20건 75백분위(5건 미만이면 기본값: 실제 모델 생성 60초·고쳐 쓰기 45초, Mock 3초)를 낸다(`harness/estimate.py`). 생성 중 화면에 진행 막대와 '예상 남은 시간 약 …'(예상을 넘으면 안내 문구, 막대 95% 상한, 예상을 모르면 숨김, `lib/remaining.ts`), 고쳐 쓰기는 제목이 '고쳐 쓰는 중'. TC12-1. **같이 고침: 테스트가 개발자 `.env`의 `PROVIDER=claude`를 따라 실제 호출하던 것을 `conftest.py`에서 Mock으로 고정(`tests/test_test_env.py`)** |
 | 예상 시간 불러오기 보강 | #54 | 예상 시간을 받을지를 순수 함수 `estimatesShouldLoad`(`frontend/src/app/estimates.ts`, 테스트 있음)로 정한다. 처음 실패하면(렌더가 깨어나는 중 등) 생성을 시작할 때 한 번 더 받는다(과제마다 최대 두 번) |
+| 실제 이미지 생성(BAZE) | #55 | `IMAGE_PROVIDER=baze`이면 `BazeImageProvider`(`providers/baze_image.py`)가 BAZE `POST /v1/gateway/images/generate/`로 그린다(기본 `gpt-image-2.6-sunburst`, `IMAGE_OPTIONS` 기본 1536x1024·medium·webp, 주소·키 `IMAGE_BASE_URL`·`IMAGE_API_KEY`). 응답 data URL·http(s) 주소 모두 받는다. 지금 흐름(브랜딩·마케팅에서 생성마다 한 장) 그대로. 2026-12-01 실제 확인: 브랜딩 생성 33초(이미지 포함), webp 1536×1024 약 1.4MB. 기본값은 여전히 Mock. 영상은 README에만 적어 둠(R2 필요) |
 
 계획 문서는 `docs/superpowers/plans/`에 묶음마다 있다(무엇을 왜 그렇게 정했는지는 각 계획의 "결정 사항").
 
@@ -66,7 +67,7 @@
 
 **디자인 V3 반영(2026-12-01 결정: 디자인만 맞추고 기능은 지금 앱이 우선, 맞지 않으면 디자인을 앱에 맞춘다)**: #48 토큰·뼈대 배치·주요 화면 세부 → #49 남은 화면 세부와 디자인 준거 배치(2026-12-01 결정: 배치·마크업도 디자인 그림에 맞추되 기능·정보·문구는 앱 기준, 디자인에만 있는 기능은 만들지 않는다). 다음: 디자이너 검토(PR 미리보기 `/preview`), 디자인에만 있던 기능 추가(2026-12-01 결정, 설계 `docs/superpowers/specs/2026-12-01-design-v3-features-design.md`): #50 요청 화면 모드 전환 → #51 자동 주문 방식(알림 후 확인·자동)·확인 대기·앱 안 알림. 남긴 차이: 디자인의 '거래처·최대 주문 수량' 칸(앱은 거래처가 품목에 묶이고 수량은 기준이 정한다), 알림 읽음 표시·외부 발송. 비교는 디자이너 원본 프로토타입을 정적 서버로 띄워 캡처(`python -I -m http.server --directory <원본 폴더>`, `index.html?persist=0&timers=0&scale=1#screen=<노드 ID>`, 노드 ID는 `design/screen-map.json`). 디자인에만 있는 기능(회원가입·프로젝트·브랜드 가이드 채택·제안서·자료실·스토어 연결 등)은 만들지 않는다. 디자이너에게 물을 것: 토큰 파일의 `--ax-color-ink`·`--ax-color-muted` 이름 중복(값 둘), 메뉴 활성 `#2277ff` 위 흰 글자 대비 4.08:1(작은 글씨 기준 4.5 미달), 모바일 배치 없음.
 
-**사용성 피드백 묶음 C(남은 시간 #53 완료 → 미디어 작업) → D(완성본·실제 이미지·영상: BAZE 모델 목록·R2·단가 확인 필요).** 설계 `docs/superpowers/specs/2026-11-27-usability-feedback-design.md`.
+**사용성 피드백 묶음 C(남은 시간 #53 완료 → 미디어 작업: 실제 이미지 어댑터 #55 완료, 다음은 요청형 이미지 작업(설계 4.3·5.2: 하루 한도·'결과에 넣기'), 영상은 R2 준비 뒤) → D(완성본·실제 이미지·영상: BAZE 모델 목록·R2·단가 확인 필요).** 설계 `docs/superpowers/specs/2026-11-27-usability-feedback-design.md`.
 
 **재고 관리 묶음**: #40 재고 핵심 → #42 주문·자동 주문·AI 기준 추천 → #44 재고 화면 1(현황·하루 마감·품목·기준) → #45 재고 화면 2(주문·입고·보류·자동 주문, TC9). **다음**: 디자이너 와이어프레임을 받아 재고 화면 시각 디자인, 미룬 작은 것(아래 '알려진 한계'). 실제 거래처 연동·예약 실행은 설계 범위 밖.
 

@@ -73,6 +73,7 @@ source = { virtual = "." }
 dependencies = [
     { name = "anthropic" },
     { name = "fastapi", extra = ["standard"] },
+    { name = "httpx" },
     { name = "jinja2" },
     { name = "openai" },
     { name = "psycopg", extra = ["binary"] },
@@ -93,6 +94,7 @@ dev = [
 requires-dist = [
     { name = "anthropic", specifier = ">=1.15.0" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.143.2" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "jinja2", specifier = ">=3.1.6" },
     { name = "openai", specifier = ">=3.42.1" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.6" },

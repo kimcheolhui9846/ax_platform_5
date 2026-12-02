@@ -85,6 +85,7 @@ BAZE(https://api.baze.co) 키 하나로 Claude와 GPT를 모두 부른다. 요�
    |---|---|
    | Claude | `PROVIDER=claude`, `CLAUDE_BASE_URL=https://api.baze.co/v1/gateway/claude`, `CLAUDE_API_KEY=<키>`, `CLAUDE_MODEL`(예: `claude-sonnet-5-5`) |
    | GPT | `PROVIDER=openai`, `OPENAI_BASE_URL=https://api.baze.co/v1/gateway`, `OPENAI_API_KEY=<키>`, `OPENAI_MODEL`(기본 `gpt-6.1-terra`, 싸게 `gpt-6-luna`), `OPENAI_EFFORT` |
+   | 결과 이미지 | `IMAGE_PROVIDER=baze`, `IMAGE_BASE_URL=https://api.baze.co/v1/gateway`, `IMAGE_API_KEY=<키>`(같은 BAZE 키), `IMAGE_MODEL`(기본 `gpt-image-2.6-sunburst`), `IMAGE_OPTIONS`(모델별 옵션 JSON, 기본 `{"n":1,"size":"1536x1024","quality":"medium","output_format":"webp"}`). 한 장에 20~25초, 주소·키가 없으면 서버가 시작하지 못한다 |
 
    두 쪽 주소·키를 모두 넣어 두면 `PROVIDER`만 바꿔 오간다. 단계별 라우팅(`CLAUDE_STAGE_*`)은 Claude에만 쓴다.
 
