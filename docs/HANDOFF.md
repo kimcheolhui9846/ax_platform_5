@@ -3,7 +3,7 @@
 세션이 바뀌어도 이 문서만 읽고 이어서 일할 수 있게 둔다. **PR을 머지할 때마다 같은 PR에서 "지금 상태"와 "다음 할 일"을 고친다**(WBS와 같이).
 
 - 기준일: 2026-12-03
-- main: `f890814` (PR #56까지 머지, 2026-12-03). 회귀·통합 테스트 수정은 브랜치 `task/57-regression`(PR #57)
+- main: `6fea654` (PR #57까지 머지, 2026-12-03). 실제 모델 측정·문서는 브랜치 `task/58-measure-docs`(PR #58)
 - 테스트: 백엔드 1394 passed, 프론트 908 passed, 빌드 OK
 - 배포(개인 계정, 무료): 앱 https://ax-platform-5.vercel.app · 미리보기 https://ax-platform-5.vercel.app/preview · API https://ax-coaching-api.onrender.com (문서 `/docs`)
 
@@ -62,6 +62,7 @@
 | 실제 이미지 생성(BAZE) | #55 | `IMAGE_PROVIDER=baze`이면 `BazeImageProvider`(`providers/baze_image.py`)가 BAZE `POST /v1/gateway/images/generate/`로 그린다(기본 `gpt-image-2.6-sunburst`, `IMAGE_OPTIONS` 기본 1536x1024·medium·webp, 주소·키 `IMAGE_BASE_URL`·`IMAGE_API_KEY`). 응답 data URL·http(s) 주소 모두 받는다. 지금 흐름(브랜딩·마케팅에서 생성마다 한 장) 그대로. 2026-12-01 실제 확인: 브랜딩 생성 33초(이미지 포함), webp 1536×1024 약 1.4MB. 기본값은 여전히 Mock. 영상은 README에만 적어 둠(R2 필요) |
 | 요청형 이미지 만들기 | #56 | 생성마다 그리던 이미지를 없애고, 다섯 과제 결과 화면의 '이미지 만들기'(확인 창: 예상 시간·오늘 남은 장수) → 뒤에서 한 장(`MediaRunner`, `AI_MAX_CONCURRENT_MEDIA` 기본 2) → 3초마다 진행 조회 → '결과에 넣기'(LLM 없는 `media` 버전). 작업 기록은 세션 상태 `media_jobs`(저장소 셋 그대로, 세션 삭제 때 파일도 지움), 서버가 다시 시작돼 멈춘 작업은 화면에서 실패로 보인다. 사람마다 하루 한도 `MEDIA_DAILY_LIMIT_IMAGE`(기본 10, 한국 시간, 넘으면 503). 걸린 시간은 `timings`의 `image`, 예상 시간 `Estimates.image`. API `POST /sessions/{id}/versions/{n}/media`·`GET …/media`·`POST …/media/{job}/insert`. TC13. 2026-12-02 실제 BAZE로 브라우저에서 만들기→결과에 넣기 확인. 한계: 서로 다른 세션 동시 요청은 한도를 한 장쯤 넘을 수 있고, 세션을 지우면 그날 센 수도 줄어든다 |
 | 회귀·통합 테스트(2026-12-03) | #57 | 회귀: 백엔드 1393(외부 게이트웨이 차단)·프론트·빌드·테스트 케이스 문서 실행 통과. 통합: 실제 서버(SQLite)와 브라우저로 질문(직접 입력·아직 모르겠어요·다른 예시)→확인→생성→문구 고치기→저장→HTML·Word 내려받기→고쳐 달라고 말하기→마무리→결과물, 다른 과제로 이어가기→이미지 만들기→결과에 넣기, 서버 재시작 뒤 작업·결과·이미지 유지, 재고(거래처·품목 등록·하루 마감·현황), 390px 폭 가로 넘침 없음. 고친 것: 첫 생성 직후 결과를 받기 전 '아직 만든 결과가 없어요'가 잠깐 보이던 것(`screenModel`), 과제 고르기 버튼 이름에 과제 이름(화면 읽기 도구 구분), 셸 환경 변수에 흔들리던 설정 테스트, 이미지 실패 카드에서 제목과 같은 말이 겹치던 문구(`MEDIA_FAILED_MESSAGE` → "잠시 뒤 다시 만들어 주세요.") |
+| 실제 모델 측정·문서(2026-12-03) | #58 | 로드맵 0단계 첫 측정(Sonnet 5.5·BAZE, 다섯 과제 × 시나리오 2 × 한 번 호출·병렬, 결과 `docs/HARNESS-ROADMAP.md` 2-1절). README "결과 영상을 붙이는 방법"(R2 → `VideoProvider` → 작업 실행기 → `VideoBlock` → 화면, 구현하지 않음). 사용성 테스트는 하지 않기로 함(README·`docs/EVALUATION.md`·이 문서). 이미지 키 넣는 법 `docs/DEPLOY.md` "결과 이미지를 실제로 만들기"(렌더·로컬). `render.yaml`의 `IMAGE_PROVIDER`를 고정값 `mock`에서 대시보드 선택(`sync: false`)으로, `IMAGE_BASE_URL`·`IMAGE_API_KEY` 칸 추가 |
 
 계획 문서는 `docs/superpowers/plans/`에 묶음마다 있다(무엇을 왜 그렇게 정했는지는 각 계획의 "결정 사항").
 
@@ -69,7 +70,7 @@
 
 **디자인 V3 반영(2026-12-01 결정: 디자인만 맞추고 기능은 지금 앱이 우선, 맞지 않으면 디자인을 앱에 맞춘다)**: #48 토큰·뼈대 배치·주요 화면 세부 → #49 남은 화면 세부와 디자인 준거 배치(2026-12-01 결정: 배치·마크업도 디자인 그림에 맞추되 기능·정보·문구는 앱 기준, 디자인에만 있는 기능은 만들지 않는다). 다음: 디자이너 검토(PR 미리보기 `/preview`), 디자인에만 있던 기능 추가(2026-12-01 결정, 설계 `docs/superpowers/specs/2026-12-01-design-v3-features-design.md`): #50 요청 화면 모드 전환 → #51 자동 주문 방식(알림 후 확인·자동)·확인 대기·앱 안 알림. 남긴 차이: 디자인의 '거래처·최대 주문 수량' 칸(앱은 거래처가 품목에 묶이고 수량은 기준이 정한다), 알림 읽음 표시·외부 발송. 비교는 디자이너 원본 프로토타입을 정적 서버로 띄워 캡처(`python -I -m http.server --directory <원본 폴더>`, `index.html?persist=0&timers=0&scale=1#screen=<노드 ID>`, 노드 ID는 `design/screen-map.json`). 디자인에만 있는 기능(회원가입·프로젝트·브랜드 가이드 채택·제안서·자료실·스토어 연결 등)은 만들지 않는다. 디자이너에게 물을 것: 토큰 파일의 `--ax-color-ink`·`--ax-color-muted` 이름 중복(값 둘), 메뉴 활성 `#2277ff` 위 흰 글자 대비 4.08:1(작은 글씨 기준 4.5 미달), 모바일 배치 없음.
 
-**사용성 피드백 묶음 C(남은 시간 #53 완료 → 미디어 작업: 실제 이미지 어댑터 #55·요청형 이미지 #56 완료, 영상은 R2 준비 뒤) → D(완성본·실제 이미지·영상: BAZE 모델 목록·R2·단가 확인 필요).** 설계 `docs/superpowers/specs/2026-11-27-usability-feedback-design.md`.
+**사용성 피드백 묶음 C(남은 시간 #53 완료 → 미디어 작업: 실제 이미지 어댑터 #55·요청형 이미지 #56 완료, 영상은 만들지 않기로 하고 방법만 README에 #58) → D(완성본·실물 모양 결과: 남음).** 설계 `docs/superpowers/specs/2026-11-27-usability-feedback-design.md`.
 
 **재고 관리 묶음**: #40 재고 핵심 → #42 주문·자동 주문·AI 기준 추천 → #44 재고 화면 1(현황·하루 마감·품목·기준) → #45 재고 화면 2(주문·입고·보류·자동 주문, TC9). **다음**: 디자이너 와이어프레임을 받아 재고 화면 시각 디자인, 미룬 작은 것(아래 '알려진 한계'). 실제 거래처 연동·예약 실행은 설계 범위 밖.
 
@@ -87,13 +88,13 @@
      - `backend/.env`에 `PROVIDER=claude`와 `ANTHROPIC_API_KEY=…`를 넣는다(키가 없으면 서버 시작 때 실패한다). 모델·노력은 `CLAUDE_MODEL`(기본 `claude-opus-5-5`)·`CLAUDE_EFFORT`(기본 `medium`).
      - 세션 하나 확인(그쪽용 스크립트): `uv run --directory backend python ../scripts/claude_smoke.py product_planning "외국인 관광객 선물용 한글 북백"`(진단 → '아직 모르겠어요' 한 번 → 생성, 단계별 모델·토큰 출력). `generate`의 `output_tokens`가 상한 `MAX_TOKENS`(16000)에 가까우면 잘림(`ProviderOutputError`)이 나기 쉬우니 상한이나 결과 분량을 조정한다.
      - 참고 단가(1M 토큰당 입력/출력): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50.
-   - 이미지: `ImageProvider` 구현(`app/providers/image.py` 계약). 근거 자료: `BaseHarness.find_evidence`만 웹 검색으로 바꾼다.
+   - 이미지: BAZE 어댑터 완료(#55·#56). 켜는 법(렌더 Environment·로컬 `.env`에 `IMAGE_PROVIDER=baze`·`IMAGE_API_KEY`)은 `docs/DEPLOY.md` "결과 이미지를 실제로 만들기". 영상은 만들지 않고 붙이는 방법만 README "결과 영상을 붙이는 방법"에 남겼다. 근거 자료: `BaseHarness.find_evidence`만 웹 검색으로 바꾼다.
    - 과제별 하네스 튜닝(준비도 기준·가중치·프롬프트)은 시나리오(`evals/*.yaml`)로 측정하며 정한다.
    - 실제 호출을 켜면 동시 호출 상한(`AI_MAX_CONCURRENT_CALLS`·`AI_QUEUE_WAIT_SECONDS`)을 서버 메모리와 API 사용 한도(분당 요청)에 맞춘다. 상한은 프로세스 하나 기준이다.
-5. **인수 팀(또는 팀이 비용을 내서): 로드맵 0단계 측정 → 라우팅·병렬 생성 설정** — `uv run --directory backend python ../scripts/measure.py --provider claude --budget-usd 2`(측정 도구, 상한 필수)로 평가 시나리오를 돌려 `docs/HARNESS-ROADMAP.md` 0단계 표(병렬 생성 측정표 포함)를 채운 뒤, 필요할 때만 `CLAUDE_STAGE_MODELS`·`CLAUDE_STAGE_EFFORTS`나 과제 정책의 `parallel_generation`을 켠다. 병렬이 어긋나면 '미리 모아 두고 한 번에 종합'(설계 문서 7장)을 구현한다.
+5. **로드맵 0단계 첫 측정 완료(2026-12-03, #58, Sonnet 5.5·BAZE, 20회 모두 성공·형식 실패·유출 0, 생성 p50 17~21초·IR 33초, 병렬은 약 20% 빠르고 비용 약 25% 늘어 끈 채로 둠) → 남은 것: 결과 품질 사람 채점, 병렬 조각 일관성, Haiku·낮은 노력 비교** — 결과 표 `docs/HARNESS-ROADMAP.md` 2-1절. 다시 잴 때: `uv run --directory backend python ../scripts/measure.py --provider claude --budget-usd 2`(측정 도구, 상한 필수)로 평가 시나리오를 돌려 `docs/HARNESS-ROADMAP.md` 0단계 표(병렬 생성 측정표 포함)를 채운 뒤, 필요할 때만 `CLAUDE_STAGE_MODELS`·`CLAUDE_STAGE_EFFORTS`나 과제 정책의 `parallel_generation`을 켠다. 병렬이 어긋나면 '미리 모아 두고 한 번에 종합'(설계 문서 7장)을 구현한다.
 6. **평가·발표** — WBS 7.1·7.2 (기획서 14장 지표).
    - 시연은 `docs/DEMO.md` 순서대로(시연 10분 전 렌더 깨우기, 시크릿 창, `/preview` 예비 탭).
-   - 사용성 테스트는 비용 0으로 지금 할 수 있다: 로컬 `STORE=sqlite`로 띄우고 참가자 5~8명 → `scripts/session_stats.py`로 과제별 지표 표(필수정보 충족률·이탈률·답한 질문·채택률 등). 절차·설문은 `docs/EVALUATION.md` 2장.
+   - **사용성 테스트는 하지 않는다(2026-12-03 결정).** 절차는 인수 기업용으로 `docs/EVALUATION.md` 2장에 남겼다. 발표 지표는 테스트 케이스 문서·`scripts/session_stats.py`·실제 모델 측정(로드맵 0단계)으로 보인다.
    - 비교 실험(자유 프롬프트·긴 폼·적응형)은 실제 모델 비용과 긴 폼 화면이 필요하다(3장).
 
 ## 개인 계정·키·로컬 데이터 (인수 시 교체·삭제)

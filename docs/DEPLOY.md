@@ -85,12 +85,52 @@ BAZE(https://api.baze.co) 키 하나로 Claude와 GPT를 모두 부른다. 요�
    |---|---|
    | Claude | `PROVIDER=claude`, `CLAUDE_BASE_URL=https://api.baze.co/v1/gateway/claude`, `CLAUDE_API_KEY=<키>`, `CLAUDE_MODEL`(예: `claude-sonnet-5-5`) |
    | GPT | `PROVIDER=openai`, `OPENAI_BASE_URL=https://api.baze.co/v1/gateway`, `OPENAI_API_KEY=<키>`, `OPENAI_MODEL`(기본 `gpt-6.1-terra`, 싸게 `gpt-6-luna`), `OPENAI_EFFORT` |
-   | 결과 이미지 | `IMAGE_PROVIDER=baze`, `IMAGE_BASE_URL=https://api.baze.co/v1/gateway`, `IMAGE_API_KEY=<키>`(같은 BAZE 키), `IMAGE_MODEL`(기본 `gpt-image-2.6-sunburst`), `IMAGE_OPTIONS`(모델별 옵션 JSON, 기본 `{"n":1,"size":"1536x1024","quality":"medium","output_format":"webp"}`). 한 장에 20~25초, 주소·키가 없으면 서버가 시작하지 못한다 |
+   | 결과 이미지 | `IMAGE_PROVIDER=baze`, `IMAGE_BASE_URL=https://api.baze.co/v1/gateway`, `IMAGE_API_KEY=<키>`(같은 BAZE 키), `IMAGE_MODEL`(기본 `gpt-image-2.6-sunburst`), `IMAGE_OPTIONS`(모델별 옵션 JSON, 기본 `{"n":1,"size":"1536x1024","quality":"medium","output_format":"webp"}`). 한 장에 20~25초, 주소·키가 없으면 서버가 시작하지 못한다. 자세한 절차는 아래 "결과 이미지를 실제로 만들기" |
 
    두 쪽 주소·키를 모두 넣어 두면 `PROVIDER`만 바꿔 오간다. 단계별 라우팅(`CLAUDE_STAGE_*`)은 Claude에만 쓴다.
 
    **렌더:** `render.yaml`이 주소·모델(`CLAUDE_MODEL=claude-sonnet-5-5`, `OPENAI_MODEL=gpt-6.1-terra`)을 넣고, 대시보드 Environment에는 `PROVIDER`(`mock`|`claude`|`openai`)와 키 `CLAUDE_API_KEY`·`OPENAI_API_KEY`(같은 BAZE 키)만 넣는다. 키 없이 `PROVIDER`만 바꾸면 서버가 시작하지 못한다. 공개 주소라 누구나 생성하면 BAZE 계정에 과금되므로 시연·테스트가 끝나면 `PROVIDER=mock`으로 되돌린다. 생성 요청은 버셀 프록시를 거치는데 첫 바이트까지 120초를 기다린다(Sonnet 생성은 그 안에 끝난다).
 3. 세션 하나 확인: `uv run --directory backend python ../scripts/claude_smoke.py product_planning "집들이 선물용 수제 향초"`(제공자는 `PROVIDER`를 따른다). 여러 시나리오는 `scripts/measure.py --provider claude|openai --budget-usd 1`.
+
+## 결과 이미지를 실제로 만들기 (BAZE 이미지 키)
+
+기본은 회색 자리표시 이미지(`IMAGE_PROVIDER=mock`)다. 실제 이미지는 결과 화면의 '이미지 만들기'를 눌렀을 때만 한 장 만든다(사람마다 하루 10장). 글 생성 제공자(`PROVIDER`)와 따로 켜고 끈다.
+
+**1. BAZE 키 준비.** 글 생성에 쓰는 BAZE 키(`CLAUDE_API_KEY`)를 그대로 써도 된다. 새로 만들려면 https://api.baze.co 로그인 → 왼쪽 아래 **API Gateway** → 키 만들기 → 바로 복사(한 번만 보인다). 키가 이미지 모델을 부를 수 있는지 확인:
+
+```bash
+curl -s -H "Authorization: Bearer <키>" https://api.baze.co/v1/gateway/models/gpt-image-2.6-sunburst/
+```
+
+모델 설명 JSON이 나오면 된다(401이면 키가 틀렸다). 다른 이미지 모델은 `GET /v1/gateway/models/` 목록에서 종류가 image인 것을 고르고, 그 모델의 옵션은 위 주소처럼 모델 id로 본다.
+
+**2-a. 렌더(배포 서버).** 렌더 대시보드 → 서비스 `ax-coaching-api` → 왼쪽 **Environment** → **Add Environment Variable**로 넣는다.
+
+| Key | Value | 필수 |
+|---|---|---|
+| `IMAGE_PROVIDER` | `baze` | 예 |
+| `IMAGE_API_KEY` | BAZE 키(앞뒤 공백·따옴표 없이) | 예 |
+| `IMAGE_BASE_URL` | `https://api.baze.co/v1/gateway` (`render.yaml`이 넣는다. 없으면 직접) | 예 |
+| `IMAGE_MODEL` | 기본 `gpt-image-2.6-sunburst` | 아니오 |
+| `IMAGE_OPTIONS` | 기본 `{"n":1,"size":"1536x1024","quality":"medium","output_format":"webp"}` (모델이 받는 옵션 JSON 한 줄) | 아니오 |
+| `MEDIA_DAILY_LIMIT_IMAGE` | 사람마다 하루(한국 시간) 장수, 기본 `10` | 아니오 |
+| `AI_MAX_CONCURRENT_MEDIA` | 동시에 그리는 장수, 기본 `2` | 아니오 |
+
+**Save Changes**(또는 Save, rebuild, and deploy)를 누르면 다시 배포된다(1~3분). 로그(**Logs**)에 오류 없이 `Application startup complete`가 나오면 된다. `IMAGE_PROVIDER=baze`인데 키나 주소가 비어 있으면 서버가 시작하지 못하고 로그에 이유가 나온다(키 값은 나오지 않는다).
+
+**2-b. 로컬.** `backend/.env`에 세 줄을 넣고(저장소에 커밋되지 않는다) 서버를 다시 켠다.
+
+```
+IMAGE_PROVIDER=baze
+IMAGE_BASE_URL=https://api.baze.co/v1/gateway
+IMAGE_API_KEY=<BAZE 키>
+```
+
+**3. 확인.** 앱에서 과제 하나를 결과까지 만든다(글은 Mock이어도 된다) → 결과 화면 '이미지 만들기' → 확인 창의 '만들기' → 20~40초 뒤 '이미지가 준비됐어요' → '결과에 넣기'를 누르면 새 버전 'V2 · 이미지 넣기'에 이미지가 붙는다. 실패하면 카드에 '이미지를 만들지 못했어요'와 '다시 만들기'가 뜬다. 원인은 `DEBUG=true`(로컬)일 때 `GET /api/v1/coaching/sessions/{id}/trace`의 `image` 항목에 남는다.
+
+**4. 끄기.** `IMAGE_PROVIDER=mock`으로 바꾸거나 지운다(키는 두어도 쓰지 않는다). 공개 주소라 누구나 이미지를 만들 수 있으므로 시연이 끝나면 끈다.
+
+**알아 둘 것.** 이미지는 webp 1536×1024로 한 장 약 1~1.4MB이고 Neon(무료 0.5GB)에 저장된다(약 300장이면 반). 세션을 지우면 그 이미지도 지워진다. 렌더가 다시 시작되면 그리던 중인 작업은 '서버가 다시 시작돼 멈췄어요'로 보이고 다시 만들면 된다.
 
 GPT는 Chat Completions의 strict JSON Schema로 구조를 강제한다(`app/providers/openai_chat.py`). 하네스가 보내는 모든 응답 모델이 strict 변환을 통과하는지는 `tests/test_openai_provider.py`가 돈 없이 확인한다.
 
