@@ -3,7 +3,8 @@
 세션이 바뀌어도 이 문서만 읽고 이어서 일할 수 있게 둔다. **PR을 머지할 때마다 같은 PR에서 "지금 상태"와 "다음 할 일"을 고친다**(WBS와 같이).
 
 - 기준일: 2026-12-03
-- main: `6fea654` (PR #57까지 머지, 2026-12-03). 실제 모델 측정·문서는 브랜치 `task/58-measure-docs`(PR #58)
+- main: `45e0b21` (PR #58까지 머지, 2026-12-03)
+- **지금: 디자이너의 새 디자인 자료를 기다리는 중(2026-12-03).** 개발 쪽 남은 작업은 그 자료 반영뿐이다. 받으면 아래 "다음 할 일"의 "디자인 다시 적용" 순서대로 한다
 - 테스트: 백엔드 1394 passed, 프론트 908 passed, 빌드 OK
 - 배포(개인 계정, 무료): 앱 https://ax-platform-5.vercel.app · 미리보기 https://ax-platform-5.vercel.app/preview · API https://ax-coaching-api.onrender.com (문서 `/docs`)
 
@@ -62,11 +63,13 @@
 | 실제 이미지 생성(BAZE) | #55 | `IMAGE_PROVIDER=baze`이면 `BazeImageProvider`(`providers/baze_image.py`)가 BAZE `POST /v1/gateway/images/generate/`로 그린다(기본 `gpt-image-2.6-sunburst`, `IMAGE_OPTIONS` 기본 1536x1024·medium·webp, 주소·키 `IMAGE_BASE_URL`·`IMAGE_API_KEY`). 응답 data URL·http(s) 주소 모두 받는다. 지금 흐름(브랜딩·마케팅에서 생성마다 한 장) 그대로. 2026-12-01 실제 확인: 브랜딩 생성 33초(이미지 포함), webp 1536×1024 약 1.4MB. 기본값은 여전히 Mock. 영상은 README에만 적어 둠(R2 필요) |
 | 요청형 이미지 만들기 | #56 | 생성마다 그리던 이미지를 없애고, 다섯 과제 결과 화면의 '이미지 만들기'(확인 창: 예상 시간·오늘 남은 장수) → 뒤에서 한 장(`MediaRunner`, `AI_MAX_CONCURRENT_MEDIA` 기본 2) → 3초마다 진행 조회 → '결과에 넣기'(LLM 없는 `media` 버전). 작업 기록은 세션 상태 `media_jobs`(저장소 셋 그대로, 세션 삭제 때 파일도 지움), 서버가 다시 시작돼 멈춘 작업은 화면에서 실패로 보인다. 사람마다 하루 한도 `MEDIA_DAILY_LIMIT_IMAGE`(기본 10, 한국 시간, 넘으면 503). 걸린 시간은 `timings`의 `image`, 예상 시간 `Estimates.image`. API `POST /sessions/{id}/versions/{n}/media`·`GET …/media`·`POST …/media/{job}/insert`. TC13. 2026-12-02 실제 BAZE로 브라우저에서 만들기→결과에 넣기 확인. 한계: 서로 다른 세션 동시 요청은 한도를 한 장쯤 넘을 수 있고, 세션을 지우면 그날 센 수도 줄어든다 |
 | 회귀·통합 테스트(2026-12-03) | #57 | 회귀: 백엔드 1393(외부 게이트웨이 차단)·프론트·빌드·테스트 케이스 문서 실행 통과. 통합: 실제 서버(SQLite)와 브라우저로 질문(직접 입력·아직 모르겠어요·다른 예시)→확인→생성→문구 고치기→저장→HTML·Word 내려받기→고쳐 달라고 말하기→마무리→결과물, 다른 과제로 이어가기→이미지 만들기→결과에 넣기, 서버 재시작 뒤 작업·결과·이미지 유지, 재고(거래처·품목 등록·하루 마감·현황), 390px 폭 가로 넘침 없음. 고친 것: 첫 생성 직후 결과를 받기 전 '아직 만든 결과가 없어요'가 잠깐 보이던 것(`screenModel`), 과제 고르기 버튼 이름에 과제 이름(화면 읽기 도구 구분), 셸 환경 변수에 흔들리던 설정 테스트, 이미지 실패 카드에서 제목과 같은 말이 겹치던 문구(`MEDIA_FAILED_MESSAGE` → "잠시 뒤 다시 만들어 주세요.") |
-| 실제 모델 측정·문서(2026-12-03) | #58 | 로드맵 0단계 첫 측정(Sonnet 5.5·BAZE, 다섯 과제 × 시나리오 2 × 한 번 호출·병렬, 결과 `docs/HARNESS-ROADMAP.md` 2-1절). README "결과 영상을 붙이는 방법"(R2 → `VideoProvider` → 작업 실행기 → `VideoBlock` → 화면, 구현하지 않음). 사용성 테스트는 하지 않기로 함(README·`docs/EVALUATION.md`·이 문서). 이미지 키 넣는 법 `docs/DEPLOY.md` "결과 이미지를 실제로 만들기"(렌더·로컬). `render.yaml`의 `IMAGE_PROVIDER`를 고정값 `mock`에서 대시보드 선택(`sync: false`)으로, `IMAGE_BASE_URL`·`IMAGE_API_KEY` 칸 추가 |
+| 실제 모델 측정·문서(2026-12-03) | #58 | 로드맵 0단계 첫 측정(Sonnet 5.5·BAZE, 다섯 과제 × 시나리오 2 × 한 번 호출·병렬, 결과 `docs/HARNESS-ROADMAP.md` 2-1절). README "결과 영상을 붙이는 방법"(R2 → `VideoProvider` → 작업 실행기 → `VideoBlock` → 화면, 구현하지 않음). 사용성 테스트는 하지 않기로 함(README·`docs/EVALUATION.md`·이 문서). 이미지 키 넣는 법 `docs/DEPLOY.md` "결과 이미지를 실제로 만들기"(렌더·로컬). `render.yaml`의 `IMAGE_PROVIDER`를 고정값 `mock`에서 대시보드 선택(`sync: false`)으로, `IMAGE_BASE_URL`·`IMAGE_API_KEY` 칸 추가. 머지 뒤 렌더에서 실제 이미지 켬(2026-12-03, API로 생성 → 이미지 만들기 34초·webp 약 1MB → 결과에 넣기 확인) |
 
 계획 문서는 `docs/superpowers/plans/`에 묶음마다 있다(무엇을 왜 그렇게 정했는지는 각 계획의 "결정 사항").
 
 ## 다음 할 일 (WBS 순서)
+
+**디자인 다시 적용(대기 중, 2026-12-03):** 디자이너가 새 자료(HTML)를 다시 주기로 했다. 그 전에는 화면을 고치지 않는다. 받으면 `design/README.md` 절차대로: ① `design/YYYY-MM-DD-…/`에 받은 그대로 넣는다(원본은 고치지 않는다) → ② 직전 원본(`design/2026-12-01-sihyeon-handoff/`)과 비교해 바뀐 화면만 고른다 → ③ 바뀐 화면은 배치까지 디자인에 맞추고 기능·정보·문구는 지금 앱 기준, 디자인에만 있는 기능은 만들지 않는다(아래 V3 결정 그대로) → ④ 디자인 때문에 API가 바뀌면 `CLAUDE.md` "API 계약이 바뀔 때"를 먼저 → ⑤ `/preview` 데스크톱·390px로 디자이너 원본과 비교, 테스트·빌드 → PR(새 화면 상태는 `frames.tsx`에 프레임 추가). 자료와 함께 물을 것: 아래 V3 끝의 세 가지(토큰 이름 중복, 메뉴 활성 대비, 모바일 배치).
 
 **디자인 V3 반영(2026-12-01 결정: 디자인만 맞추고 기능은 지금 앱이 우선, 맞지 않으면 디자인을 앱에 맞춘다)**: #48 토큰·뼈대 배치·주요 화면 세부 → #49 남은 화면 세부와 디자인 준거 배치(2026-12-01 결정: 배치·마크업도 디자인 그림에 맞추되 기능·정보·문구는 앱 기준, 디자인에만 있는 기능은 만들지 않는다). 다음: 디자이너 검토(PR 미리보기 `/preview`), 디자인에만 있던 기능 추가(2026-12-01 결정, 설계 `docs/superpowers/specs/2026-12-01-design-v3-features-design.md`): #50 요청 화면 모드 전환 → #51 자동 주문 방식(알림 후 확인·자동)·확인 대기·앱 안 알림. 남긴 차이: 디자인의 '거래처·최대 주문 수량' 칸(앱은 거래처가 품목에 묶이고 수량은 기준이 정한다), 알림 읽음 표시·외부 발송. 비교는 디자이너 원본 프로토타입을 정적 서버로 띄워 캡처(`python -I -m http.server --directory <원본 폴더>`, `index.html?persist=0&timers=0&scale=1#screen=<노드 ID>`, 노드 ID는 `design/screen-map.json`). 디자인에만 있는 기능(회원가입·프로젝트·브랜드 가이드 채택·제안서·자료실·스토어 연결 등)은 만들지 않는다. 디자이너에게 물을 것: 토큰 파일의 `--ax-color-ink`·`--ax-color-muted` 이름 중복(값 둘), 메뉴 활성 `#2277ff` 위 흰 글자 대비 4.08:1(작은 글씨 기준 4.5 미달), 모바일 배치 없음.
 
@@ -106,7 +109,7 @@
 | GitHub 저장소 | `kimcheolhui9846/ax_platform_5` | 개인 계정 | 저장소 이전(Transfer)이나 인수 기업 쪽으로 복제 |
 | 렌더 서비스 `ax-coaching-api` (https://ax-coaching-api.onrender.com) | render.com 개인 계정(Free) | 개인 서비스, Mock·데이터 휘발 | 인수 기업 계정에서 `render.yaml`로 새로 만들고 개인 서비스 삭제. 주소가 바뀌면 `frontend/vercel.json`의 `rewrites` 교체 |
 | 버셀 프로젝트 `ax-platform-5` (https://ax-platform-5.vercel.app) | vercel.com 개인 계정(Hobby) | 개인 프로젝트 | 인수 기업 계정에서 새로 가져오고 개인 프로젝트 삭제 |
-| BAZE API 키(`CLAUDE_API_KEY`·`OPENAI_API_KEY`) | 로컬 `backend/.env`(git 제외) | 개인 키(BAZE 개인 계정 과금) | BAZE에서 개인 키 폐기, 인수 기업 키로 교체 |
+| BAZE API 키(`CLAUDE_API_KEY`·`OPENAI_API_KEY`·`IMAGE_API_KEY`) | 로컬 `backend/.env`(git 제외), 렌더 Environment(2026-12-03부터 렌더에서 실제 이미지 켬: `IMAGE_PROVIDER=baze`) | 개인 키(BAZE 개인 계정, 사용자에게 무한 제공) | BAZE에서 개인 키 폐기, 인수 기업 키로 교체 |
 | Anthropic API 키 `ANTHROPIC_API_KEY` | 로컬 `backend/.env`(git 제외) 또는 렌더 환경 변수 | 개인 키(연결 확인용, 기본 `PROVIDER=mock`이라 호출되지 않음) | 콘솔에서 개인 키 폐기(revoke), 인수 기업 키로 교체 |
 | 렌더·버셀 API 토큰(만들었다면) | 각 대시보드 | 개인 토큰 | 폐기 |
 | `frontend/vercel.json`의 `rewrites` 주소 | 저장소 | 개인 렌더 서비스 주소 | 인수 기업 렌더 주소로 교체 |
