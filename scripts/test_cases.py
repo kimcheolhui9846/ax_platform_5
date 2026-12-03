@@ -112,7 +112,7 @@ def _backend_outcomes(refs: list[str], tmp: Path) -> dict[str, bool]:
         return {}
     report = tmp / "backend.xml"
     files = sorted({r.removeprefix("backend:").split("::")[0] for r in refs})
-    subprocess.run(["uv", "run", "--directory", str(ROOT / "backend"), "pytest", *files, f"--junitxml={report}", "-q"], check=False)
+    subprocess.run(["uv", "run", "--directory", str(ROOT / "backend"), "python", "-m", "pytest", *files, f"--junitxml={report}", "-q"], check=False)
     if not report.exists():
         print("backend 테스트 보고서가 없습니다. backend 자동 테스트를 모두 실패로 처리합니다.", file=sys.stderr)
         return {r: False for r in refs}

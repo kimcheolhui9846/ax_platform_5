@@ -146,9 +146,15 @@ def test_api_generate_is_503_when_busy_and_session_unchanged(client, slots):
     assert client.post(f"{BASE}/sessions/{sid}/generate").status_code == 200
 
 
+# 이미지 만들기 요청의 503은 AI 붐빔이 아니라 하루 한도다(그리기는 뒤에서 하므로 502는 없다)
+DAILY_LIMIT_503 = {("post", "/api/v1/coaching/sessions/{session_id}/versions/{version}/media")}
+
+
 def test_openapi_lists_503_wherever_502_is_listed(client):
     paths = client.get("/openapi.json").json()["paths"]
     for path, operations in paths.items():
         for method, operation in operations.items():
+            if (method, path) in DAILY_LIMIT_503:
+                continue
             codes = set(operation["responses"])
             assert ("502" in codes) == ("503" in codes), f"{method.upper()} {path}"

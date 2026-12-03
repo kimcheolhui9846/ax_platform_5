@@ -24,7 +24,7 @@ def _recent(client, kind):
 def test_estimates_default_for_mock_without_owner_header():
     response = api_client(create_app(provider=MockProvider()), client_id=None).get(f"{BASE}/estimates", params={"task": TASK})
     assert response.status_code == 200
-    assert response.json() == {"generate": 3, "refine": 3}
+    assert response.json() == {"generate": 3, "refine": 3, "image": 3}
 
 
 def test_unknown_task_is_404_with_detail():

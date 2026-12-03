@@ -10,7 +10,7 @@ const OVER_TEXT = "예상보다 조금 더 걸려요. 거의 다 됐어요.";
 const LONG_TEXT = "예상보다 오래 걸리고 있어요. 입력한 내용은 그대로 있어요.";
 
 /** [순수] 남은 초를 5초 단위로 내림(최소 5초)해 '40초'·'1분 30초'·'2분'으로. */
-function durationText(seconds: number): string {
+export function durationText(seconds: number): string {
   const rounded = Math.max(STEP_SECONDS, Math.floor(seconds / STEP_SECONDS) * STEP_SECONDS);
   if (rounded < SECONDS_PER_MINUTE) return `${rounded}초`;
   const minutes = Math.floor(rounded / SECONDS_PER_MINUTE);

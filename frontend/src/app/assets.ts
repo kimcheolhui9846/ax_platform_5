@@ -17,9 +17,16 @@ function shownResult(model: ScreenModel): LabeledResult | null {
   }
 }
 
-/** [순수] 지금 화면이 그릴 결과 이미지의 id(섹션 순서대로). */
+/** [순수] 이미지 패널이 보여 줄 만든 이미지의 id(다 만든 작업만). */
+function mediaImageIds(model: ScreenModel): string[] {
+  if (model.kind !== "result" || !model.media) return [];
+  return model.media.view.jobs.flatMap((job) => (job.status === "done" && job.asset_id !== null ? [job.asset_id] : []));
+}
+
+/** [순수] 지금 화면이 그릴 이미지의 id: 결과 안 이미지(섹션 순서대로)와 이미지 패널의 만든 이미지. 같은 id는 한 번만. */
 export function imageIdsOf(model: ScreenModel): string[] {
-  return (shownResult(model)?.sections ?? []).flatMap((s) => s.blocks.flatMap((b) => (b.type === "image" ? [b.asset_id] : [])));
+  const inResult = (shownResult(model)?.sections ?? []).flatMap((s) => s.blocks.flatMap((b) => (b.type === "image" ? [b.asset_id] : [])));
+  return [...new Set([...inResult, ...mediaImageIds(model)])];
 }
 
 /** [순수] 아직 받지도 부르지도 않은 이미지. 실패한 것(null)은 다시 부르지 않는다. */

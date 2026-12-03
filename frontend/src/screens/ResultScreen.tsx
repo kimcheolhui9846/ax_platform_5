@@ -72,6 +72,7 @@ type SideProps = {
   onBeforeEvidence: (() => void) | null;
   busy: boolean;
   supplements: SupplementProps;
+  media: JSX.Element | null; // 이미지 패널(이 과제에서 이미지를 쓸 수 있고 목록을 받았을 때만)
   onEditText: (() => void) | null;
   onRegenerate: () => void;
   onSave: () => void;
@@ -91,6 +92,7 @@ export function ResultSide({
   onBeforeEvidence,
   busy,
   supplements,
+  media,
   onEditText,
   onRegenerate,
   onSave,
@@ -115,6 +117,7 @@ export function ResultSide({
       {session.context_outdated && <ContextOutdatedNote />}
       <FlowSummary flow={session.flow} />
       <SupplementPanel {...supplements} busy={busy} />
+      {media}
       <div className="stack8">
         {evidence && (
           <button type="button" className={evidence.primary ? "btn primary full" : "btn full"} disabled={busy} onClick={evidence.onReview}>

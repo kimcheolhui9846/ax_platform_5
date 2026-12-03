@@ -61,6 +61,7 @@ def test_task_views_take_only_the_policy():
         "heading": "하고 싶어요",
         "deliverable": "기획서",
         "evidence_sources": 2,
+        "image": False,
         "guide": {"summary": "소개", "when": ["언제"], "receive": ["결과"], "effort": "5분", "prepare": ["준비"]},
     }
     form = to_task_form(policy)

@@ -1,5 +1,6 @@
 import type {
   EvidenceItem,
+  MediaJobsView,
   NextTaskItem,
   Question,
   ResultSection,
@@ -20,6 +21,9 @@ import { isEditable } from "../lib/flowView";
 import type { EditableFlowItem } from "../lib/flowView";
 import type { AppState } from "./state";
 
+/** 결과 화면의 이미지 패널 값. now는 미리보기가 시각을 고정할 때만. */
+export type MediaModel = { view: MediaJobsView; estimateSeconds: number | null; now?: number };
+
 /** 지금 그릴 화면과 그 화면에 필요한 값. 화면은 이 값만 보고 그린다. */
 export type ScreenModel =
   | { kind: "loading" }
@@ -34,7 +38,7 @@ export type ScreenModel =
   | { kind: "generating"; task: TaskSummary; session: SessionView; generation: GenerationKind; startedAt: number; estimateSeconds: number | null; now?: number } // now: 미리보기가 시각을 고정할 때만
   | { kind: "failed"; task: TaskSummary; session: SessionView }
   | { kind: "confirm"; task: TaskSummary; session: SessionView }
-  | { kind: "result"; task: TaskSummary; session: SessionView; result: ResultView | null; images: Images }
+  | { kind: "result"; task: TaskSummary; session: SessionView; result: ResultView | null; images: Images; media?: MediaModel }
   | { kind: "edit"; task: TaskSummary; session: SessionView; result: ResultView; section: ResultSection; images: Images; draft: string; draftKey: string }
   | { kind: "evidence"; task: TaskSummary; session: SessionView; result: ResultView; items: EvidenceItem[] }
   | { kind: "refine"; task: TaskSummary; session: SessionView; result: ResultView; draft: string; draftKey: string }
@@ -127,7 +131,7 @@ function resolve(state: AppState): ScreenModel {
         const draftKey = sectionDraftKey(session.session_id, result.version.version, section?.order ?? 0);
         return section
           ? { kind: "edit", task, session, result, section, images: state.assets, draft: state.drafts[draftKey] ?? sectionText(section), draftKey }
-          : { kind: "result", task, session, result, images: state.assets };
+          : { kind: "result", task, session, result, images: state.assets, media: mediaOf(state, task, session) };
       }
       if (route.name === "revise") {
         const item = session.flow.find((i) => i.question?.question_id === route.questionId);
@@ -144,6 +148,13 @@ function resolve(state: AppState): ScreenModel {
       return { kind: "confirm", task, session };
     }
   }
+}
+
+/** [순수] 이미지 패널 값. 이 과제에서 이미지를 쓸 수 있고 이 세션의 목록을 받았을 때만 있다(아니면 없음). */
+function mediaOf(state: AppState, task: TaskSummary, session: SessionView): MediaModel | undefined {
+  const media = state.media;
+  if (!task.image || media === null || media.sessionId !== session.session_id) return undefined;
+  return { view: media.view, estimateSeconds: state.estimates[session.task_type]?.image ?? null };
 }
 
 function findTask(tasks: TaskSummary[] | null, taskType: string): TaskSummary | null {

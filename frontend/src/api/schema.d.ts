@@ -50,7 +50,7 @@ export interface paths {
         };
         /**
          * Get Estimates
-         * @description 초안 만들기·고쳐 쓰기의 예상 걸리는 시간(초). 개인 정보가 없어 사용자 헤더 없이 읽힌다.
+         * @description 초안 만들기·고쳐 쓰기·이미지 만들기의 예상 걸리는 시간(초). 개인 정보가 없어 사용자 헤더 없이 읽힌다.
          */
         get: operations["get_estimates_api_v1_coaching_estimates_get"];
         put?: never;
@@ -507,6 +507,80 @@ export interface paths {
         get: operations["get_trace_api_v1_coaching_sessions__session_id__trace_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coaching/sessions/{session_id}/versions/{version}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Request Media
+         * @description 그 버전의 결과로 이미지 한 장 만들기를 시작한다. 이 과제에서 끈 종류·없는 섹션은 422, 오늘 한도를 다 썼으면 503.
+         */
+        post: operations["request_media_api_v1_coaching_sessions__session_id__versions__version__media_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coaching/sessions/{session_id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Media */
+        get: operations["list_media_api_v1_coaching_sessions__session_id__media_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coaching/sessions/{session_id}/media/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Media */
+        get: operations["get_media_api_v1_coaching_sessions__session_id__media__job_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coaching/sessions/{session_id}/media/{job_id}/insert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Insert Media
+         * @description 다 만든 이미지를 결과에 넣은 새 버전(media). LLM을 부르지 않는다. 같은 작업을 다시 넣어도 버전을 만들지 않는다.
+         */
+        post: operations["insert_media_api_v1_coaching_sessions__session_id__media__job_id__insert_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1108,13 +1182,15 @@ export interface components {
         };
         /**
          * Estimates
-         * @description 예상 걸리는 시간(초, 1 이상). 초안 만들기와 고쳐 달라고 말하기.
+         * @description 예상 걸리는 시간(초, 1 이상). 초안 만들기·고쳐 달라고 말하기·이미지 만들기.
          */
         Estimates: {
             /** Generate */
             generate: number;
             /** Refine */
             refine: number;
+            /** Image */
+            image: number;
         };
         /**
          * EvidenceItem
@@ -1463,6 +1539,67 @@ export interface components {
              * Format: date-time
              */
             generated_at: string;
+        };
+        /** MediaJob */
+        MediaJob: {
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @default image
+             * @constant
+             */
+            kind: "image";
+            /**
+             * Status
+             * @default queued
+             * @enum {string}
+             */
+            status: "queued" | "running" | "done" | "failed";
+            /** Version */
+            version: number;
+            /** Section Order */
+            section_order: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Started At */
+            started_at: string | null;
+            /** Finished At */
+            finished_at: string | null;
+            /** Asset Id */
+            asset_id: string | null;
+            /** Error */
+            error: string | null;
+            /** Inserted Version */
+            inserted_version: number | null;
+        };
+        /**
+         * MediaJobsView
+         * @description 이 작업의 이미지 만들기 기록(최근 것 먼저)과 오늘 한도.
+         */
+        MediaJobsView: {
+            /** Jobs */
+            jobs: components["schemas"]["MediaJob"][];
+            /** Daily Limit */
+            daily_limit: number;
+            /** Used Today */
+            used_today: number;
+        };
+        /**
+         * MediaRequest
+         * @description 이미지 만들기. section_order가 없으면(null) 대표 섹션(첫 섹션)을 바탕으로 한다.
+         */
+        MediaRequest: {
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "image";
+            /** Section Order */
+            section_order: number | null;
         };
         /**
          * MockOutcome
@@ -2042,6 +2179,8 @@ export interface components {
             deliverable: string;
             /** Evidence Sources */
             evidence_sources: number;
+            /** Image */
+            image: boolean;
             guide: components["schemas"]["TaskGuideView"];
         };
         /**
@@ -2124,7 +2263,7 @@ export interface components {
          * @description 결과 버전이 생긴 까닭.
          * @enum {string}
          */
-        VersionReason: "first" | "regenerate" | "edit" | "supplement" | "evidence" | "refine";
+        VersionReason: "first" | "regenerate" | "edit" | "supplement" | "evidence" | "refine" | "media";
         /** VersionSummary */
         VersionSummary: {
             /** Version */
@@ -2425,7 +2564,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -2877,7 +3016,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -2948,7 +3087,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3020,7 +3159,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3087,7 +3226,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3154,7 +3293,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3221,7 +3360,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3544,7 +3683,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;
@@ -3726,6 +3865,218 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TraceEntry"][];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    request_media_api_v1_coaching_sessions__session_id__versions__version__media_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                version: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaJob"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_media_api_v1_coaching_sessions__session_id__media_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaJobsView"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_media_api_v1_coaching_sessions__session_id__media__job_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MediaJob"];
+                };
+            };
+            /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description 요청 형식(사용자 식별 헤더 포함)이나 답변·재고 규칙에 맞지 않음 */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestErrorBody"];
+                };
+            };
+            /** @description 예상하지 못한 서버 오류 */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    insert_media_api_v1_coaching_sessions__session_id__media__job_id__insert_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResultView"];
                 };
             };
             /** @description 찾는 대상(과제·세션·결과·파일·품목·거래처)이 없음 */
@@ -4658,7 +5009,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorBody"];
                 };
             };
-            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) */
+            /** @description AI 호출이 몰려 자리가 없음(Retry-After 뒤 다시 시도) 또는 하루 이미지 한도를 다 씀 */
             503: {
                 headers: {
                     [name: string]: unknown;

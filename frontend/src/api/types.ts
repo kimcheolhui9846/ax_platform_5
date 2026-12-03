@@ -78,3 +78,5 @@ export type AutoOrderRequest = Schemas["AutoOrderRequest"];
 export type AutoOrderOutcome = Schemas["AutoOrderOutcome"];
 export type PolicySuggestion = Schemas["PolicySuggestion"];
 export type Estimates = Schemas["Estimates"];
+export type MediaJob = Schemas["MediaJob"];
+export type MediaJobsView = Schemas["MediaJobsView"];

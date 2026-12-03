@@ -96,3 +96,9 @@ describe("listShrank", () => {
     expect(listShrank(2, 3)).toBe(false);
   });
 });
+
+describe("versionLine — 이미지 넣기", () => {
+  it("이미지를 넣어 만든 버전은 쉬운 말로 보인다", () => {
+    expect(versionLine({ version: 3, reason: "media" })).toBe("V3 · 이미지 넣기");
+  });
+});

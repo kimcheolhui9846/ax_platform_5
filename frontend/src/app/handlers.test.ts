@@ -19,10 +19,13 @@ vi.mock("../api/coaching", () => ({
   deepenSession: vi.fn(),
   refineResult: vi.fn(),
   listNextTasks: vi.fn(),
+  requestImage: vi.fn(),
+  insertMedia: vi.fn(),
 }));
 
-import { applyEvidence, deepenSession, finishSession, refineResult, clearContext, continueSession, createSession, deleteSession, editResultSection, generateResult, reviseAnswer, saveSupplements, saveVersion, showOriginalQuestion, submitAnswer, unsaveVersion, renameSession } from "../api/coaching";
+import { applyEvidence, insertMedia, requestImage, deepenSession, finishSession, refineResult, clearContext, continueSession, createSession, deleteSession, editResultSection, generateResult, reviseAnswer, saveSupplements, saveVersion, showOriginalQuestion, submitAnswer, unsaveVersion, renameSession } from "../api/coaching";
 import { EVIDENCE_APPLIED_NOTICE } from "../lib/evidence";
+import { IMAGE_INSERTED_NOTICE } from "../lib/media";
 import { refineDraftKey } from "../lib/drafts";
 import { FINISHED_NOTICE } from "../lib/nextSteps";
 import { HOME, carryScreenOf } from "../lib/routes";
@@ -547,5 +550,40 @@ describe("makeHandlers — 과제 단위 흐름", () => {
       { type: "navigated", route: { name: "request", task: "branding", from } },
       { type: "navigated", route: { name: "question", sessionId: "sess_9" } },
     ]);
+  });
+});
+
+describe("makeHandlers — 이미지 만들기", () => {
+  const session = makeSession({ session_id: "sess_1" });
+  const job = { id: "media_1", kind: "image" as const, status: "queued" as const, version: 2, section_order: null, created_at: "2026-12-02T05:00:00Z", started_at: null, finished_at: null, asset_id: null, error: null, inserted_version: null };
+
+  it("지금 보는 버전으로 요청하고 받은 작업을 목록에 넣는 액션이 된다", async () => {
+    const result = makeResult({ version: { version: 2, created_at: "2026-12-02T05:00:00Z", reason: "first", saved: false } });
+    const { on, calls } = setup({ session, result });
+    on.requestImage();
+    await calls[0].request();
+    expect(requestImage).toHaveBeenCalledWith("sess_1", 2);
+    expect(calls[0].done(job, 4)).toEqual({ type: "mediaRequested", seq: 4, sessionId: "sess_1", job });
+    expect(calls[0].generating).toBeNull();
+    expect(calls[0].failedRoute).toBeNull();
+  });
+
+  it("결과에 넣으면 세션은 그대로 두고 결과를 바꾸는 액션이 된다", async () => {
+    const { on, calls } = setup({ session });
+    on.insertImage("media_1");
+    await calls[0].request();
+    expect(insertMedia).toHaveBeenCalledWith("sess_1", "media_1");
+    const result = makeResult();
+    expect(calls[0].done(result, 5)).toEqual({ type: "imageInserted", seq: 5, jobId: "media_1", result, notice: IMAGE_INSERTED_NOTICE });
+  });
+
+  it("세션이나 결과가 없으면 아무것도 하지 않는다", () => {
+    const { on, calls } = setup();
+    on.requestImage();
+    on.insertImage("media_1");
+    expect(calls).toEqual([]);
+    const noResult = setup({ session });
+    noResult.on.requestImage();
+    expect(noResult.calls).toEqual([]);
   });
 });

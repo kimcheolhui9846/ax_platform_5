@@ -54,6 +54,7 @@ def to_task_summary(policy: TaskPolicy, evidence_sources: int, guide: TaskGuide)
         heading=policy.heading,
         deliverable=policy.deliverable,
         evidence_sources=evidence_sources,
+        image=policy.image_generation,
         guide=TaskGuideView(**guide.model_dump()),
     )
 

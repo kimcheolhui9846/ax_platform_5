@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, Request
 
 from app.api.locks import SessionLocks
+from app.api.media_runner import MediaRunner
 from app.api.owner import current_owner
 from app.core.assets import AssetStore
 from app.core.store import SessionStore
@@ -46,6 +47,14 @@ def get_inventory_locks(request: Request) -> SessionLocks:
     return request.app.state.inventory_locks
 
 
+def get_media_runner(request: Request) -> MediaRunner:
+    return request.app.state.media_runner
+
+
+def get_media_daily_limit(request: Request) -> int:
+    return request.app.state.media_daily_limit
+
+
 Registry = Annotated[HarnessRegistry, Depends(get_registry)]
 Glossary = Annotated[list[GlossaryEntry], Depends(get_glossary)]
 Store = Annotated[SessionStore, Depends(get_store)]
@@ -53,6 +62,8 @@ Locks = Annotated[SessionLocks, Depends(get_locks)]
 Assets = Annotated[AssetStore, Depends(get_assets)]
 Timings = Annotated[TimingStore, Depends(get_timings)]
 Inventories = Annotated[InventoryStore, Depends(get_inventories)]
+MediaRunnerDep = Annotated[MediaRunner, Depends(get_media_runner)]
+MediaDailyLimit = Annotated[int, Depends(get_media_daily_limit)]
 InventoryLocks = Annotated[SessionLocks, Depends(get_inventory_locks)]
 
 

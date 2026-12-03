@@ -8,6 +8,7 @@ const REASON_LABEL: Record<VersionReason, string> = {
   supplement: "보완 정보 반영",
   evidence: "근거 검토 반영",
   refine: "고쳐 달라고 한 초안",
+  media: "이미지 넣기",
 };
 
 /** "V2 · 다시 만든 초안" */

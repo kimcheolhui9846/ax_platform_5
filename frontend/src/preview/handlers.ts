@@ -47,6 +47,8 @@ export const NOOP_HANDLERS: Handlers = {
   refineRequest: noop,
   deepen: noop,
   pickNext: noop,
+  requestImage: noop,
+  insertImage: noop,
 };
 
 /** 미리보기용 재고 핸들러. */

@@ -1,5 +1,5 @@
 // 미리보기 갤러리의 샘플 값. 생성된 API 타입을 쓰므로 계약이 바뀌면 빌드가 깨져 바로 알 수 있다.
-import type { GlossaryTerm, NextTaskItem, AutoOrderSetting, CloseView, EvidenceItem, Order, InventoryView, InventoryItem as Item, ItemView, ReorderPolicy, FlowItem, Question, ResultView, SessionContext, SessionSummary, SessionView, SummaryItem, SupplementItem, TaskForm, TaskGuideView, TaskSummary, VersionView } from "../api/types";
+import type { GlossaryTerm, MediaJob, MediaJobsView, NextTaskItem, AutoOrderSetting, CloseView, EvidenceItem, Order, InventoryView, InventoryItem as Item, ItemView, ReorderPolicy, FlowItem, Question, ResultView, SessionContext, SessionSummary, SessionView, SummaryItem, SupplementItem, TaskForm, TaskGuideView, TaskSummary, VersionView } from "../api/types";
 import type { EditableFlowItem } from "../lib/flowView";
 import { initialInventoryState } from "../inventory/state";
 import type { InventoryState } from "../inventory/state";
@@ -17,6 +17,7 @@ export const TASKS: TaskSummary[] = [
     heading: "아이디어를 사업으로 시작하고 싶어요",
     deliverable: "사업 가설 · 실행 계획서",
     evidence_sources: 0,
+    image: true,
     guide: guideSample("사업 아이디어를 실행 계획으로 정리해요."),
   },
   {
@@ -26,6 +27,7 @@ export const TASKS: TaskSummary[] = [
     heading: "만들고 싶은 상품을 구체화하고 싶어요",
     deliverable: "상품 콘셉트 · 첫 제작 기획서",
     evidence_sources: 2,
+    image: true,
     guide: guideSample("상품 콘셉트와 첫 제작 방향을 정리해요."),
   },
   {
@@ -35,6 +37,7 @@ export const TASKS: TaskSummary[] = [
     heading: "내 브랜드만의 인상을 만들고 싶어요",
     deliverable: "브랜드 콘셉트 · 표현 가이드",
     evidence_sources: 0,
+    image: true,
     guide: guideSample("브랜드의 성격과 표현 방향을 정리해요."),
   },
   {
@@ -44,6 +47,7 @@ export const TASKS: TaskSummary[] = [
     heading: "사람들에게 보여줄 홍보 글이 필요해요",
     deliverable: "게시글 · 행동 유도 문구",
     evidence_sources: 0,
+    image: true,
     guide: guideSample("홍보 글 초안을 만들어요."),
   },
   {
@@ -53,6 +57,7 @@ export const TASKS: TaskSummary[] = [
     heading: "투자자 앞에서 발표할 자료가 필요해요",
     deliverable: "피치덱 슬라이드 · 발표 원고",
     evidence_sources: 0,
+    image: true,
     guide: guideSample("투자자 앞 발표 흐름과 원고를 정리해요."),
   },
 ];
@@ -419,6 +424,26 @@ export const SESSIONS: SessionSummary[] = [
 const PREVIEW_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect width="640" height="360" fill="#f4f1ee"/><circle cx="250" cy="170" r="56" fill="#e3d6cf"/><rect x="330" y="120" width="120" height="100" rx="12" fill="#d6c3b8"/><rect x="190" y="250" width="260" height="14" rx="7" fill="#e3d6cf"/></svg>';
 export const PREVIEW_IMAGE_ID = "asset_preview";
+/** 이미지 작업 샘플. 시각은 에포크 0으로 고정해 미리보기의 now(밀리초)와 맞춘다. */
+const MEDIA_JOB: MediaJob = {
+  id: "media_preview",
+  kind: "image",
+  status: "queued",
+  version: 1,
+  section_order: null,
+  created_at: "1970-01-01T00:00:00Z",
+  started_at: null,
+  finished_at: null,
+  asset_id: null,
+  error: null,
+  inserted_version: null,
+};
+const mediaView = (jobs: MediaJob[], used_today: number): MediaJobsView => ({ jobs, daily_limit: 10, used_today });
+export const MEDIA_RUNNING = mediaView([{ ...MEDIA_JOB, status: "running", started_at: "1970-01-01T00:00:00Z" }], 3);
+export const MEDIA_DONE = mediaView([{ ...MEDIA_JOB, status: "done", asset_id: PREVIEW_IMAGE_ID, finished_at: "1970-01-01T00:00:30Z" }], 3);
+export const MEDIA_FAILED = mediaView([{ ...MEDIA_JOB, status: "failed", error: "이미지를 만들지 못했어요. 잠시 뒤 다시 만들어 주세요." }], 3);
+export const MEDIA_LIMIT = mediaView([{ ...MEDIA_JOB, status: "done", asset_id: PREVIEW_IMAGE_ID, inserted_version: 2 }], 10);
+
 export const PREVIEW_IMAGES = { [PREVIEW_IMAGE_ID]: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PREVIEW_SVG)}` };
 
 /** backend/app/harness/tasks/product_planning/evidence.yaml과 같은 두 자료. */

@@ -8,6 +8,7 @@ from typing import Annotated, Any, Literal
 from pydantic import ConfigDict, Field, field_validator
 
 from app.core.contract import ContractModel
+from app.core.media import MediaJob, MediaKind
 from app.core.results import CardType, EvidenceRecord, ResultSection, ValidationReport, VersionReason
 from app.core.state import SESSION_NAME_MAX, AnswerType, CoachingMode, InfoSource, Question, SessionStatus
 from app.harness.flow import FlowItem
@@ -38,10 +39,11 @@ class RequestErrorBody(ErrorBody):
 
 
 class Estimates(ContractModel):
-    """예상 걸리는 시간(초, 1 이상). 초안 만들기와 고쳐 달라고 말하기."""
+    """예상 걸리는 시간(초, 1 이상). 초안 만들기·고쳐 달라고 말하기·이미지 만들기."""
 
     generate: int
     refine: int
+    image: int
 
 
 class GlossaryTerm(ContractModel):
@@ -66,6 +68,7 @@ class TaskSummary(ContractModel):
     heading: str
     deliverable: str
     evidence_sources: int  # 결과를 검토할 근거 자료 수(0이면 검토 버튼이 없다)
+    image: bool  # 이 과제에서 이미지 만들기를 쓸 수 있는가(정책 image_generation)
     guide: TaskGuideView  # '이게 뭐예요?' 과제 소개
 
 
@@ -140,6 +143,21 @@ class EditSectionRequest(RequestModel):
 
 
 REFINE_REQUEST_MAX = 500
+
+
+class MediaRequest(RequestModel):
+    """이미지 만들기. section_order가 없으면(null) 대표 섹션(첫 섹션)을 바탕으로 한다."""
+
+    kind: MediaKind
+    section_order: int | None
+
+
+class MediaJobsView(ContractModel):
+    """이 작업의 이미지 만들기 기록(최근 것 먼저)과 오늘 한도."""
+
+    jobs: list[MediaJob]
+    daily_limit: int
+    used_today: int
 
 
 class RefineRequest(RequestModel):

@@ -47,6 +47,10 @@ import {
   RESULT,
   RESULT_EVIDENCE,
   RESULT_IMAGE,
+  MEDIA_DONE,
+  MEDIA_FAILED,
+  MEDIA_LIMIT,
+  MEDIA_RUNNING,
   RESULT_SUPPLEMENTED,
   SAVED_VERSION,
   SESSIONS,
@@ -63,6 +67,8 @@ import {
   SESSION_SUPPLEMENTED,
   TASKS,
 } from "./fixtures";
+import { ImageConfirm } from "../components/MediaPanel";
+import { imageConfirmText } from "../lib/media";
 import { DeleteConfirm, RenameForm } from "../components/WorkItemDialogs";
 import { TermPopover, TermText } from "../components/TermText";
 import { markTerms } from "../lib/terms";
@@ -262,6 +268,18 @@ export const FRAMES: Frame[] = [
     </p>,
   ),
   frame("result-image", "결과 · 이미지 블록", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT_IMAGE, images: PREVIEW_IMAGES }),
+  // 시각(now)을 고정해 결정적으로 그린다: 예상 40초 기준 12초 지남
+  frame("result-media-running", "결과 · 이미지 만드는 중", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {}, media: { view: MEDIA_RUNNING, estimateSeconds: 40, now: 12_000 } }),
+  frame("result-media-done", "결과 · 이미지 준비됨", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: PREVIEW_IMAGES, media: { view: MEDIA_DONE, estimateSeconds: 40, now: 40_000 } }),
+  frame("result-media-failed", "결과 · 이미지 만들기 실패", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {}, media: { view: MEDIA_FAILED, estimateSeconds: 40, now: 40_000 } }),
+  frame("result-media-limit", "결과 · 오늘 한도 다 씀", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: PREVIEW_IMAGES, media: { view: MEDIA_LIMIT, estimateSeconds: 40, now: 40_000 } }),
+  dialogFrame(
+    "media-confirm",
+    "이미지 만들기 확인",
+    result,
+    { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {}, media: { view: MEDIA_DONE, estimateSeconds: 40, now: 40_000 } },
+    (titleId) => <ImageConfirm titleId={titleId} text={imageConfirmText(40, 7)} busy={false} onMake={() => {}} onClose={() => {}} />,
+  ),
   dialogFrame(
     "result-download",
     "결과 · 문서 내려받기 형식 고르기",

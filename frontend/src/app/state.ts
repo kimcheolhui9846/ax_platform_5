@@ -1,4 +1,4 @@
-import type { Estimates, EvidenceItem, GlossaryTerm, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
+import type { Estimates, EvidenceItem, GlossaryTerm, MediaJob, MediaJobsView, NextTaskItem, ResultView, SessionContext, SessionSummary, SessionView, TaskForm, TaskSummary, VersionView } from "../api/types";
 import { carryIsFrom } from "../lib/carry";
 import type { Images } from "../lib/document";
 import type { GenerationKind } from "../lib/remaining";
@@ -22,6 +22,7 @@ export type AppState = {
   carry: { task: string; key: string; context: SessionContext } | null; // 이어 갈 이전 작업에서 가져올 내용 미리보기(요청 화면)
   evidence: { sessionId: string; items: EvidenceItem[] } | null; // 근거 검토 화면의 자료
   nextTasks: { sessionId: string; version: number; items: NextTaskItem[] } | null; // 과제 고르기 목록(그 결과 버전에서 이어 갈 과제)
+  media: { sessionId: string; view: MediaJobsView } | null; // 이 세션의 이미지 작업 목록(결과 화면의 이미지 패널). 화면 불러오기와 따로 받는다
   assets: Images; // 결과 이미지(asset_id → data URL). 화면 불러오기와 따로 받는다
   drafts: Record<string, string>; // 쓰다 만 글: 과제별 요청 글(키=과제)과 입력 초안(키=lib/drafts의 answerDraftKey 등)
   notices: Record<string, boolean>; // 과제별 외부 전송 고지 확인(세션을 만들 때 서버에 알린다)
@@ -51,6 +52,9 @@ export type Action =
   | { type: "sessionFinished"; seq: number; session: SessionView; notice: string }
   | { type: "carryLoaded"; seq: number; task: string; key: string; context: SessionContext }
   | { type: "evidenceLoaded"; seq: number; sessionId: string; items: EvidenceItem[] }
+  | { type: "mediaLoaded"; sessionId: string; view: MediaJobsView } // 요청 번호 없이: 조회는 버튼을 막지 않고, 지금 보는 세션이 아니면 버린다
+  | { type: "mediaRequested"; seq: number; sessionId: string; job: MediaJob }
+  | { type: "imageInserted"; seq: number; jobId: string; result: ResultView; notice: string }
   | { type: "assetRequested"; assetId: string }
   | { type: "assetLoaded"; assetId: string; url: string | null }
   | { type: "draftChanged"; key: string; text: string }
@@ -80,6 +84,7 @@ export function initialState(route: Route): AppState {
     evidence: null,
     carry: null,
     nextTasks: null,
+    media: null,
     assets: {},
     drafts: {},
     notices: {},
@@ -113,6 +118,11 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, notices: { ...state.notices, [action.task]: action.acknowledged } };
     case "noticed":
       return { ...state, toast: action.message };
+    case "mediaLoaded":
+      // 목록 조회는 세션 id로 가린다. 다른 세션으로 떠난 뒤 온 것은 버린다
+      return action.sessionId === sessionIdOf(state.route)
+        ? { ...state, media: { sessionId: action.sessionId, view: mergeMedia(state.media, action.sessionId, action.view) } }
+        : state;
     case "assetRequested":
       return { ...state, assets: { ...state.assets, [action.assetId]: null } };
     case "assetLoaded":
@@ -160,8 +170,32 @@ function navigate(state: AppState, route: Route): AppState {
     evidence: state.evidence !== null && state.evidence.sessionId === sessionId ? state.evidence : null,
     carry: keepCarry(state.carry, route),
     nextTasks: keepNextTasks(state.nextTasks, route),
+    media: state.media !== null && state.media.sessionId === sessionId ? state.media : null,
     assets: sameSession ? state.assets : {},
   };
+}
+
+/**
+ * 받은 이미지 작업 목록. 조회가 요청보다 먼저 떠나 늦게 오면 방금 요청한 작업이 빠져 있을 수 있어,
+ * 지금 목록에만 있는 작업은 앞에 남긴다(서버는 작업을 지우지 않는다).
+ */
+function mergeMedia(current: AppState["media"], sessionId: string, incoming: MediaJobsView): MediaJobsView {
+  if (current === null || current.sessionId !== sessionId) return incoming;
+  const known = new Set(incoming.jobs.map((job) => job.id));
+  const newer = current.view.jobs.filter((job) => !known.has(job.id));
+  return newer.length === 0 ? incoming : { ...incoming, jobs: [...newer, ...incoming.jobs] };
+}
+
+/** 이미지 작업을 요청해 받은 새 작업을 목록 맨 앞에 넣고 오늘 만든 수를 늘린다(그 세션의 목록을 이미 받았을 때만). */
+function withRequestedJob(media: AppState["media"], sessionId: string, job: MediaJob): AppState["media"] {
+  if (media === null || media.sessionId !== sessionId) return media;
+  return { sessionId, view: { ...media.view, jobs: [job, ...media.view.jobs], used_today: media.view.used_today + 1 } };
+}
+
+/** 그 작업이 결과에 들어가 만든 버전을 적는다. */
+function withInsertedJob(media: AppState["media"], jobId: string, version: number): AppState["media"] {
+  if (media === null) return media;
+  return { ...media, view: { ...media.view, jobs: media.view.jobs.map((job) => (job.id === jobId ? { ...job, inserted_version: version } : job)) } };
 }
 
 /** 같은 과제의 요청 화면으로 옮기면 미리보기를 둔다. */
@@ -240,6 +274,7 @@ function settle(done: AppState, inflight: Inflight, action: Settled): AppState {
         version: current ? null : done.version,
         evidence: current ? null : done.evidence,
         nextTasks: current ? null : done.nextTasks,
+        media: current ? null : done.media,
         carry: done.carry !== null && carryIsFrom(done.carry.key, action.sessionId) ? null : done.carry,
         toast: action.notice,
       };
@@ -255,8 +290,16 @@ function settle(done: AppState, inflight: Inflight, action: Settled): AppState {
         version: current ? null : done.version,
         evidence: current ? null : done.evidence,
         nextTasks: current ? null : done.nextTasks,
+        media: current ? null : done.media,
         toast: action.notice,
       };
+    }
+    case "mediaRequested":
+      return { ...done, media: withRequestedJob(done.media, action.sessionId, action.job) };
+    case "imageInserted": {
+      // 이미지 넣기는 근거 반영처럼 세션(답·보완 정보·최신 여부)을 바꾸지 않는다
+      const next = settle(done, inflight, { type: "resultLoaded", seq: action.seq, result: action.result, next: null, outdatesSession: false, notice: action.notice });
+      return { ...next, media: withInsertedJob(next.media, action.jobId, action.result.version.version) };
     }
     case "nextTasksLoaded":
       return { ...done, nextTasks: { sessionId: action.sessionId, version: action.version, items: action.items } };

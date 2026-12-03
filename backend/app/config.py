@@ -46,6 +46,8 @@ class Settings(BaseSettings):
     image_base_url: str | None = None
     image_api_key: SecretStr | None = None
     image_timeout_seconds: PositiveFloat = 120
+    media_daily_limit_image: PositiveInt = 10  # 사람마다 하루(한국 시간)에 만들 수 있는 이미지 수
+    ai_max_concurrent_media: PositiveInt = 2  # 백그라운드로 동시에 그리는 이미지 수
     supplier: str = "mock"  # 재고 주문 거래처(app/inventory/supplier.py). 지금은 mock만 있다
     # AI 동시 호출 상한(LLM·이미지 합쳐서). 자리를 이 시간 안에 못 얻으면 503. app/providers/limit.py
     ai_max_concurrent_calls: PositiveInt = 4

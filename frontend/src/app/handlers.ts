@@ -9,7 +9,9 @@ import {
   editResultSection,
   finishSession,
   generateResult,
+  insertMedia,
   refineResult,
+  requestImage as requestImageRequest,
   renameSession as renameSessionRequest,
   reviseAnswer,
   saveSupplements as saveSupplementsRequest,
@@ -25,6 +27,7 @@ import type { DocumentFormat } from "../lib/documentFormats";
 import { EVIDENCE_APPLIED_NOTICE, versionBeforeEvidence } from "../lib/evidence";
 import { answerDraftKey, refineDraftKey, reviseDraftKey, sectionDraftKey } from "../lib/drafts";
 import type { CarrySource } from "../lib/carry";
+import { IMAGE_INSERTED_NOTICE } from "../lib/media";
 import { FINISHED_NOTICE } from "../lib/nextSteps";
 import type { NextTaskRow } from "../lib/nextSteps";
 import { HOME } from "../lib/routes";
@@ -309,6 +312,26 @@ export function makeHandlers({ state, carryScreen, run, dispatch, saveDraft, mar
           outdatesSession: false,
           notice: EVIDENCE_APPLIED_NOTICE,
         }),
+        ...PLAIN,
+      });
+    },
+    requestImage: () => {
+      const result = state.result;
+      if (!session || !result) return;
+      const sessionId = session.session_id;
+      // 503(하루 한도)의 서버 문구는 알림으로 나간다. 작업은 곧바로 대기로 돌아오고, 그리는 일은 서버가 따로 한다
+      void run({
+        request: () => requestImageRequest(sessionId, result.version.version),
+        done: (job, seq) => ({ type: "mediaRequested", seq, sessionId, job }),
+        ...PLAIN,
+      });
+    },
+    insertImage: (jobId) => {
+      if (!session) return;
+      const sessionId = session.session_id;
+      void run({
+        request: () => insertMedia(sessionId, jobId),
+        done: (result, seq) => ({ type: "imageInserted", seq, jobId, result, notice: IMAGE_INSERTED_NOTICE }),
         ...PLAIN,
       });
     },
