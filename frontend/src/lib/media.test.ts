@@ -77,9 +77,9 @@ describe("mediaCards", () => {
     expect(mediaCards(view([{ ...done, inserted_version: 3 }]), 40, T0)[0]).toMatchObject({ title: "결과에 넣었어요", assetId: "asset_1", action: null });
   });
   it("실패는 서버 문구와 '다시 만들기'", () => {
-    expect(mediaCards(view([job({ status: "failed", error: "이미지를 만들지 못했어요. 잠시 뒤 다시 만들어 주세요." })]), 40, T0)[0]).toMatchObject({
+    expect(mediaCards(view([job({ status: "failed", error: "잠시 뒤 다시 만들어 주세요." })]), 40, T0)[0]).toMatchObject({
       title: "이미지를 만들지 못했어요",
-      detail: "이미지를 만들지 못했어요. 잠시 뒤 다시 만들어 주세요.",
+      detail: "잠시 뒤 다시 만들어 주세요.",
       action: { kind: "retry", label: "다시 만들기" },
     });
   });
