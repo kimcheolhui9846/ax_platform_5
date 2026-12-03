@@ -544,8 +544,8 @@ describe("makeHandlers — 과제 단위 흐름", () => {
   it("과제 고르기: 새 과제는 이어가기 요청 화면, 이미 한 과제는 그 작업", () => {
     const { on, actions } = setup({ session: done, result });
     const from = { sessionId: "sess_1", version: 1 };
-    on.pickNext({ taskType: "branding", title: "", description: "", carried: "", started: false, startedSessionId: null, actionLabel: "" }, from);
-    on.pickNext({ taskType: "ir_pitch", title: "", description: "", carried: "", started: true, startedSessionId: "sess_9", actionLabel: "" }, from);
+    on.pickNext({ taskType: "branding", title: "", description: "", carried: "", started: false, startedSessionId: null, actionLabel: "", actionName: "" }, from);
+    on.pickNext({ taskType: "ir_pitch", title: "", description: "", carried: "", started: true, startedSessionId: "sess_9", actionLabel: "", actionName: "" }, from);
     expect(actions).toEqual([
       { type: "navigated", route: { name: "request", task: "branding", from } },
       { type: "navigated", route: { name: "question", sessionId: "sess_9" } },

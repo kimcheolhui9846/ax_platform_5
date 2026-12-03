@@ -56,3 +56,11 @@ def test_find_job_returns_none_for_an_unknown_id():
     first = MediaJob(version=1)
     assert find_job([first], first.id) is first
     assert find_job([first], "media_none") is None
+
+
+def test_job_error_messages_give_only_the_reason_because_the_card_title_already_says_it_failed():
+    """화면 카드 제목이 '이미지를 만들지 못했어요'라 작업 문구는 같은 말을 되풀이하지 않는다."""
+    from app.core.messages import MEDIA_FAILED_MESSAGE, MEDIA_STALLED_MESSAGE
+
+    for message in (MEDIA_FAILED_MESSAGE, MEDIA_STALLED_MESSAGE):
+        assert "만들지 못했어요" not in message

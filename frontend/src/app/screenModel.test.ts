@@ -88,6 +88,14 @@ describe("screenModel", () => {
     expect(screenModel(at(route, { session: never }))).toEqual({ kind: "result", task, session: never, result: null, images: {} });
   });
 
+  it("첫 생성 직후 세션을 다시 받기 전(has_result가 아직 false)이어도 받은 결과가 그 세션 것이면 결과를 그린다", () => {
+    const route: Route = { name: "result", sessionId: "sess_1" };
+    const stale = makeSession({ session_id: "sess_1", next_question: null, has_result: false });
+    const result = makeResult({ session_id: "sess_1" });
+    expect(screenModel(at(route, { session: stale, result }))).toMatchObject({ kind: "result", result });
+    expect(screenModel(at(route, { session: stale, result: makeResult({ session_id: "sess_2" }) }))).toMatchObject({ kind: "result", result: null });
+  });
+
   it("결과가 있는 세션의 결과를 아직 받지 못했으면 불러오는 중, 못 받았으면 열 수 없다", () => {
     const route: Route = { name: "result", sessionId: "sess_1" };
     const session = makeSession({ next_question: null, has_result: true });

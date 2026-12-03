@@ -63,17 +63,21 @@ export function refineItems(input: RefineInput): RefineItem[] {
 }
 
 /** 과제 고르기 목록의 행. */
-export type NextTaskRow = { taskType: string; title: string; description: string; carried: string; started: boolean; startedSessionId: string | null; actionLabel: string };
+export type NextTaskRow = { taskType: string; title: string; description: string; carried: string; started: boolean; startedSessionId: string | null; actionLabel: string; actionName: string }; // actionName: 화면 읽기 도구용 버튼 이름(과제 이름 포함)
 
 /** [순수] 과제 고르기 행. 이미 이어 온 과제는 그 작업으로 이어서 간다. */
 export function nextTaskRows(items: NextTaskItem[]): NextTaskRow[] {
-  return items.map((item) => ({
-    taskType: item.task_type,
-    title: item.title,
-    description: item.description,
-    carried: item.carried_count > 0 ? `가져올 수 있는 내용 ${item.carried_count}개` : "가져올 내용이 없어요",
-    started: item.started_session_id !== null,
-    startedSessionId: item.started_session_id,
-    actionLabel: item.started_session_id !== null ? "이어서 하기" : "이 결과로 시작",
-  }));
+  return items.map((item) => {
+    const actionLabel = item.started_session_id !== null ? "이어서 하기" : "이 결과로 시작";
+    return {
+      taskType: item.task_type,
+      title: item.title,
+      description: item.description,
+      carried: item.carried_count > 0 ? `가져올 수 있는 내용 ${item.carried_count}개` : "가져올 내용이 없어요",
+      started: item.started_session_id !== null,
+      startedSessionId: item.started_session_id,
+      actionLabel,
+      actionName: `${item.title}: ${actionLabel}`,
+    };
+  });
 }

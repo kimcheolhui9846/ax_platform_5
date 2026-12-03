@@ -441,7 +441,7 @@ const MEDIA_JOB: MediaJob = {
 const mediaView = (jobs: MediaJob[], used_today: number): MediaJobsView => ({ jobs, daily_limit: 10, used_today });
 export const MEDIA_RUNNING = mediaView([{ ...MEDIA_JOB, status: "running", started_at: "1970-01-01T00:00:00Z" }], 3);
 export const MEDIA_DONE = mediaView([{ ...MEDIA_JOB, status: "done", asset_id: PREVIEW_IMAGE_ID, finished_at: "1970-01-01T00:00:30Z" }], 3);
-export const MEDIA_FAILED = mediaView([{ ...MEDIA_JOB, status: "failed", error: "이미지를 만들지 못했어요. 잠시 뒤 다시 만들어 주세요." }], 3);
+export const MEDIA_FAILED = mediaView([{ ...MEDIA_JOB, status: "failed", error: "잠시 뒤 다시 만들어 주세요." }], 3);
 export const MEDIA_LIMIT = mediaView([{ ...MEDIA_JOB, status: "done", asset_id: PREVIEW_IMAGE_ID, inserted_version: 2 }], 10);
 
 export const PREVIEW_IMAGES = { [PREVIEW_IMAGE_ID]: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(PREVIEW_SVG)}` };

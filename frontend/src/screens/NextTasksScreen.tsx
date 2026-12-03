@@ -18,7 +18,7 @@ export function NextTasksMain({ rows, from, busy, onPick, onBack }: Props) {
             </div>
             <p className="small muted">{row.description}</p>
             <p className="small">{row.carried}</p>
-            <button type="button" className="btn" disabled={busy} onClick={() => onPick(row, from)}>
+            <button type="button" className="btn" aria-label={row.actionName} disabled={busy} onClick={() => onPick(row, from)}>
               {row.actionLabel}
             </button>
           </li>
