@@ -33,12 +33,12 @@
 | **디자인 검수** — 모바일 390px 화면 확인, `/preview`를 html.to.design으로 피그마에 가져와 다듬기 | 디자이너 | 미리보기 주소 준비됨 | 고칠 화면과 우선순위. 수정본(HTML)을 주면 개발이 바뀐 화면만 반영한다([`design/README.md`](design/README.md)) |
 | **AI 품질 튜닝** — 과제별 질문 순서·준비도 기준·프롬프트 다듬기 | 인수 기업 | Mock으로 흐름만 완성 | 실제 모델 호출 비용이 든다. 어떤 모델·노력 수준을 쓸지, 평가 시나리오(`evals/`)로 무엇을 잴지 |
 | **실제 AI 호출** — Mock 대신 Claude | 인수 기업 | 어댑터 준비 완료(`PROVIDER=claude` + API 키) | 사용할 모델과 월 예산. 방법은 → 아래 '인수 기업이 알아야 할 것' |
-| **결과 이미지 생성** — 기본은 회색 자리표시 이미지 | 인수 기업 | BAZE 게이트웨이 실제 어댑터 준비 완료(`IMAGE_PROVIDER=baze`, 기본 모델 `gpt-image-2.6-sunburst`, 한 장에 20~25초·webp 약 1MB). 결과 화면의 '이미지 만들기'로 요청할 때만 뒤에서 한 장 만들고 '결과에 넣기'로 붙인다(사람마다 하루 10장, `MEDIA_DAILY_LIMIT_IMAGE`) | 쓸 이미지 모델과 비용, 하루 한도. 바꾸는 법은 → [`docs/DEPLOY.md`](docs/DEPLOY.md) BAZE 절 |
-| **결과 영상 생성** — 아직 없음 | 인수 기업 | 설계만 있음(같은 설계 4.3·5.2·5.3). BAZE에 영상 모델 25개가 있다(예: `kling/v4`, `bytedance/seedance-2.5`, `google/gemini-omni-flash/v1.2`, 2026-12-01 목록) | 영상은 파일이 수~수십 MB라 DB(Neon 무료 0.5GB)가 아닌 S3 호환 파일 저장소(예: Cloudflare R2 무료 10GB, 가입에 결제 카드 필요)가 먼저 필요하다. 만드는 데 오래 걸려 요청형 백그라운드 작업(진행률 조회·'결과에 넣기')으로 만든다 |
+| **결과 이미지 생성** — 기본은 회색 자리표시 이미지 | 인수 기업 | BAZE 게이트웨이 실제 어댑터 준비 완료(`IMAGE_PROVIDER=baze`, 기본 모델 `gpt-image-2.6-sunburst`, 한 장에 20~25초·webp 약 1MB). 결과 화면의 '이미지 만들기'로 요청할 때만 뒤에서 한 장 만들고 '결과에 넣기'로 붙인다(사람마다 하루 10장, `MEDIA_DAILY_LIMIT_IMAGE`) | 쓸 이미지 모델과 비용, 하루 한도. 켜는 법(키 넣기)은 → [`docs/DEPLOY.md`](docs/DEPLOY.md) "결과 이미지를 실제로 만들기" |
+| **결과 영상 생성** — 아직 없음 | 인수 기업 | 설계만 있음(같은 설계 4.3·5.2·5.3). BAZE에 영상 모델 25개가 있다(예: `kling/v4`, `bytedance/seedance-2.5`, `google/gemini-omni-flash/v1.2`, 2026-12-01 목록) | 이 프로토타입에서는 만들지 않는다. 붙이는 순서(R2 저장소 → 영상 제공자 → 작업 실행기 → 결과에 넣기 → 화면)는 → 아래 '결과 영상을 붙이는 방법' |
 | **근거 자료 웹 검색** — 지금은 상품기획 샘플 2건 | 인수 기업 | 바꿀 자리(`find_evidence`)만 있음 | 웹 검색 서비스 선택, 출처 표시·검증 방식. 바꾸는 법은 → 아래 '인수 기업이 알아야 할 것' |
 | **데이터 보관** — 지금은 Neon 무료 Postgres(0.5GB) | 인수 기업 | 무료 플랜 | 유료 DB로 `DATABASE_URL`을 바꿀지 → 아래 '인수 기업이 알아야 할 것' |
 | **보안·개인정보** | 인수 기업 | 보내기 전 거르기·고지 동의 동작(Mock) | AI 업체 계약·처리방침·암호화·보관 기간 등 무엇을 정할지 → 아래 '인수 기업이 알아야 할 것'. 이 표에서는 실제 모델로 주입 공격 평가와 자유 문장 속 비밀 처리를 상의한다 |
-| **평가·발표** | 팀 | 시연 순서([`docs/DEMO.md`](docs/DEMO.md))·평가 계획([`docs/EVALUATION.md`](docs/EVALUATION.md))·지표 표 도구 준비 | 사용성 테스트 참가자·일정(비용 0, Mock으로 질문 흐름을 잰다), 발표에서 보여 줄 지표 |
+| **평가·발표** | 팀 | 시연 순서([`docs/DEMO.md`](docs/DEMO.md))·평가 계획([`docs/EVALUATION.md`](docs/EVALUATION.md))·지표 표 도구 준비 | 사용성 테스트는 하지 않기로 했다(2026-12-03). 발표 지표는 자동 측정(테스트 케이스 문서·`scripts/measure.py`·`scripts/session_stats.py`)으로만 보인다 |
 
 진행 현황은 [`docs/WBS.xlsx`](docs/WBS.xlsx)에 있고, PR을 머지할 때마다 갱신합니다.
 
@@ -61,6 +61,26 @@
 | **로그인** | 브라우저 익명 ID(`X-Client-Id`) | `backend/app/api/owner.py`의 `current_owner` 하나만 바꾼다 | CLAUDE.md 하네스 원칙 |
 | **이미지·웹 검색** | 이미지는 자리표시(기본)와 BAZE 실제 어댑터(`IMAGE_PROVIDER=baze`), 근거 자료는 샘플 | 다른 이미지 서비스는 `ImageProvider`(`app/providers/image.py`)를 구현해 더한다. 웹 검색은 `find_evidence` 단계만 바꾼다 | CLAUDE.md, [`docs/DEPLOY.md`](docs/DEPLOY.md) |
 | **비용 습관** | 테스트는 늘 Mock | 실제 호출 테스트는 따로 돌리고, `llm_validation`(생성마다 호출 하나 더)은 필요할 때만 켠다 | CLAUDE.md "비용" |
+
+## 결과 영상을 붙이는 방법 (아직 구현하지 않음)
+
+영상은 이 프로토타입에서 만들지 않는다. 요청형 이미지(#56)와 같은 작업 실행기 위에 올리도록 자리를 맞춰 두었으므로, 붙일 때는 아래 순서를 따른다. 설계 근거는 [`docs/superpowers/specs/2026-11-27-usability-feedback-design.md`](docs/superpowers/specs/2026-11-27-usability-feedback-design.md) 4.3·5.2·5.3절이다.
+
+1. **파일 저장소부터(R2).** 영상은 한 편에 수~수십 MB라 지금처럼 Neon(무료 0.5GB)에 바이트로 넣을 수 없고, 버셀 프록시의 응답 크기 제한에도 걸린다. Cloudflare R2(무료 10GB, 가입에 결제 카드 필요) 같은 S3 호환 저장소에 버킷과 키(액세스 키·비밀 키·엔드포인트)를 만든다.
+   - `app/core/assets.py`의 `AssetStore`(`put`·`get`·`delete`)를 구현한 `R2AssetStore`를 더하고 `build_storage`가 `ASSET_STORE=r2`로 고르게 한다. 키는 렌더 대시보드에만 둔다(`render.yaml`은 `sync: false`).
+   - `new_asset_id`가 지금은 이미지 형식(`IMAGE_MIMES`)만 받으므로 `video/mp4`(필요하면 `video/webm`)를 더한다.
+   - 계약 테스트 `tests/test_store_contract.py`에 R2 구현을 더한다(가짜 S3나 메모리로, 네트워크 없이).
+   - 내려보내기: `GET /assets/{id}/url`이 주인 확인 뒤 짧게 유효한 서명 주소(presigned URL)를 JSON으로 준다(`Cache-Control: private, no-store`). 영상은 브라우저가 이 주소로 바로 재생한다(범위 요청). 이미지는 지금 `GET /assets/{id}`(바이트)를 그대로 두고, 프론트 `loadAsset`이 종류에 따라 길을 고른다.
+2. **영상 제공자.** `app/providers/`에 `VideoProvider`를 둔다. 영상은 한 번 호출로 끝나지 않으므로 `submit(prompt) → 서비스 작업 id`와 `check(작업 id) → 진행률·완료 바이트(또는 주소)·실패` 두 메서드다. Mock은 저장소에 둔 짧은 자리표시 파일을 돌려준다. 실패는 이미지처럼 모두 `ProviderError`로 감싼다.
+   - BAZE에는 영상 모델이 25개 있다(2026-12-01 `GET https://api.baze.co/v1/gateway/models/` 목록, 예: `kling/v4`, `bytedance/seedance-2.5`, `google/gemini-omni-flash/v1.2`, `minimax/h3-max`, `luma/agent/ray/v3.2`, `lightricks/ltx-2.5/pro`, `wan3.0-video`). 모델별 옵션(길이·해상도·비율)은 `GET /v1/gateway/models/<id>/`로 본다. 영상 생성·조회 주소는 아직 확인하지 않았다. 이미지가 `POST /images/generate/`인 것처럼 영상 주소와 작업 조회 방식을 BAZE 문서나 모델 설명에서 먼저 확인한다.
+   - 설정은 이미지와 같은 모양으로: `VIDEO_PROVIDER`(`mock`|`baze`)·`VIDEO_BASE_URL`·`VIDEO_API_KEY`·`VIDEO_MODEL`·`VIDEO_OPTIONS`, `config.video_provider_options`(순수).
+3. **작업 기록과 실행기.** `app/core/media.py`의 `MediaKind`를 `Literal["image", "video"]`로 넓힌다. 작업 기록 `MediaJob`·하루 한도 `used_today(states, kind, now)`·멈춘 작업 판단 `shown_job`은 종류와 상관없이 그대로 쓴다. 한도 설정 `MEDIA_DAILY_LIMIT_VIDEO`(이미지보다 훨씬 작게, 예: 2)를 더한다.
+   - `app/api/media_runner.py`의 `_draw`는 이미지를 한 번에 받는다. 영상은 `submit` 뒤 몇 초마다 `check`를 부르며 `running` 작업에 진행률(`progress`)을 적고, 끝나면 파일을 저장소에 넣고 `done`으로 적는다. 잠금은 지금처럼 상태를 적을 때만 잡는다(기다리는 동안 잡지 않는다). 영상 작업은 오래 걸리므로 이미지와 같은 실행기 자리(`AI_MAX_CONCURRENT_MEDIA`)를 너무 오래 잡지 않게 영상용 자리 수를 따로 둘지 정한다.
+   - 서버가 다시 시작되면 지금처럼 멈춘 작업으로 보인다. 서비스 작업 id를 `MediaJob`에 저장해 두면 다시 시작한 뒤 이어서 조회할 수도 있다(선택).
+   - 걸린 시간은 `timings`에 `video`로 남기고 `Estimates.video`(기본 180초)를 더한다.
+4. **결과에 넣기.** `app/core/results.py`에 `VideoBlock`(`type: "video"`, `asset_id`, 대체 글, 설명)을 블록 종류에 더하고, `insert_image`처럼 `insert_media`가 LLM 없는 `media` 버전을 만든다. 문구 수정은 글 블록만 바꾸고 영상 블록을 지킨다(이미지와 같다). 내려받는 문서(PDF·Word·HTML)에는 영상 대신 첫 장면 이미지와 "영상은 따로 내려받기" 안내를 넣는다.
+5. **과제 정책과 화면.** 정책 `image_generation`을 `media: {image: bool, video: bool}`로 바꾸고 영상은 마케팅 과제부터 켠다. 프롬프트는 과제 폴더 `prompts/video.md`(단계 `video`, `prompting.py`의 `STAGE_CONTEXT`에 선언). 프론트는 결과 화면 이미지 패널(`components/MediaPanel.tsx`, 카드 모델 `lib/media.ts`)에 '영상 만들기'를 더하고 진행 조회를 5초마다로 한다(`mediaPollDelay`). 결과 문서의 영상 블록은 `<video controls>`로 서명 주소를 재생한다. API 계약이 바뀌므로 `CLAUDE.md` "API 계약이 바뀔 때"를 따른다.
+6. **확인.** Mock 영상으로 전체 테스트 → 실제 모델로 한 편 만들어 걸린 시간·파일 크기를 재고 기본 예상 시간과 하루 한도를 정한다.
 
 ## 설계 고민 기록 — 서버를 늘릴 수 없을 때 메모리와 AI 속도
 
@@ -101,7 +121,7 @@
 | [`docs/DEPLOY.md`](docs/DEPLOY.md) | 무료 배포(버셀·렌더) 절차와 한계 |
 | [`docs/HARNESS-ROADMAP.md`](docs/HARNESS-ROADMAP.md) | 하네스 성능 저하 대응 로드맵(측정 → 라우팅 → 디코딩 제약 → LoRA) |
 | [`docs/DEMO.md`](docs/DEMO.md) | 시연 순서(Mock), 시연 전 확인, 받을 만한 질문 |
-| [`docs/EVALUATION.md`](docs/EVALUATION.md) | 평가 계획: 기획서 14장 지표를 무엇으로 재나, 지금 할 수 있는 사용성 테스트, 비교 실험 |
+| [`docs/EVALUATION.md`](docs/EVALUATION.md) | 평가 계획: 기획서 14장 지표를 무엇으로 재나, 사용성 테스트(하지 않기로 함, 방법만 남김), 비교 실험 |
 | [`docs/WBS.xlsx`](docs/WBS.xlsx) | 작업 현황(팀 공유용) |
 | [`docs/planning/`](docs/planning/) | 기획서·하네스 설계서 |
 | [`docs/superpowers/specs/`](docs/superpowers/specs/), [`docs/superpowers/plans/`](docs/superpowers/plans/) | 설계와 작업별 구현 계획 |
