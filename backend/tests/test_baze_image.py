@@ -153,7 +153,10 @@ def test_settings_json_options_and_validation(monkeypatch):
         Settings(_env_file=None, image_timeout_seconds=0)
 
 
-def test_baze_needs_url_and_key_without_leaking():
+def test_baze_needs_url_and_key_without_leaking(monkeypatch):
+    # 셸에 IMAGE_BASE_URL·IMAGE_API_KEY가 있어도(배포 설정을 띄운 셸 등) 빠진 값을 검사하도록 지운다
+    monkeypatch.delenv("IMAGE_BASE_URL", raising=False)
+    monkeypatch.delenv("IMAGE_API_KEY", raising=False)
     with pytest.raises(ValidationError) as e:
         Settings(_env_file=None, image_provider="baze", image_base_url="https://x.test/")
     assert "IMAGE_API_KEY" in str(e.value)

@@ -115,8 +115,9 @@ function resolve(state: AppState): ScreenModel {
           : { kind: "version", task, session, version, images: state.assets };
       }
       if (route.name === "result" || route.name === "edit" || route.name === "evidence" || route.name === "refine") {
-        if (!session.has_result) return { kind: "result", task, session, result: null, images: state.assets };
         const result = state.result !== null && state.result.session_id === session.session_id ? state.result : null;
+        // 첫 생성 직후에는 세션을 다시 받기 전이라 has_result가 아직 false다: 받은 결과가 이 세션 것이면 그것을 그린다
+        if (!session.has_result && result === null) return { kind: "result", task, session, result: null, images: state.assets };
         if (result === null) return LOADING;
         if (route.name === "refine") {
           const draftKey = refineDraftKey(session.session_id, result.version.version);

@@ -2,9 +2,9 @@
 
 세션이 바뀌어도 이 문서만 읽고 이어서 일할 수 있게 둔다. **PR을 머지할 때마다 같은 PR에서 "지금 상태"와 "다음 할 일"을 고친다**(WBS와 같이).
 
-- 기준일: 2026-12-02
-- main: `62f17fe` (PR #55까지 머지, 2026-12-02). 요청형 이미지 만들기는 브랜치 `task/56-image-jobs`(PR #56)
-- 테스트: 백엔드 1393 passed, 프론트 906 passed, 빌드 OK
+- 기준일: 2026-12-03
+- main: `f890814` (PR #56까지 머지, 2026-12-03). 회귀·통합 테스트 수정은 브랜치 `task/57-regression`(PR #57)
+- 테스트: 백엔드 1393 passed, 프론트 908 passed, 빌드 OK
 - 배포(개인 계정, 무료): 앱 https://ax-platform-5.vercel.app · 미리보기 https://ax-platform-5.vercel.app/preview · API https://ax-coaching-api.onrender.com (문서 `/docs`)
 
 새 세션에서는 "docs/HANDOFF.md 읽고 이어서 해"라고 하면 된다. 프로젝트 규칙은 `CLAUDE.md`, 팀 공유용 작업 현황은 `docs/WBS.xlsx`다.
@@ -61,6 +61,7 @@
 | 예상 시간 불러오기 보강 | #54 | 예상 시간을 받을지를 순수 함수 `estimatesShouldLoad`(`frontend/src/app/estimates.ts`, 테스트 있음)로 정한다. 처음 실패하면(렌더가 깨어나는 중 등) 생성을 시작할 때 한 번 더 받는다(과제마다 최대 두 번) |
 | 실제 이미지 생성(BAZE) | #55 | `IMAGE_PROVIDER=baze`이면 `BazeImageProvider`(`providers/baze_image.py`)가 BAZE `POST /v1/gateway/images/generate/`로 그린다(기본 `gpt-image-2.6-sunburst`, `IMAGE_OPTIONS` 기본 1536x1024·medium·webp, 주소·키 `IMAGE_BASE_URL`·`IMAGE_API_KEY`). 응답 data URL·http(s) 주소 모두 받는다. 지금 흐름(브랜딩·마케팅에서 생성마다 한 장) 그대로. 2026-12-01 실제 확인: 브랜딩 생성 33초(이미지 포함), webp 1536×1024 약 1.4MB. 기본값은 여전히 Mock. 영상은 README에만 적어 둠(R2 필요) |
 | 요청형 이미지 만들기 | #56 | 생성마다 그리던 이미지를 없애고, 다섯 과제 결과 화면의 '이미지 만들기'(확인 창: 예상 시간·오늘 남은 장수) → 뒤에서 한 장(`MediaRunner`, `AI_MAX_CONCURRENT_MEDIA` 기본 2) → 3초마다 진행 조회 → '결과에 넣기'(LLM 없는 `media` 버전). 작업 기록은 세션 상태 `media_jobs`(저장소 셋 그대로, 세션 삭제 때 파일도 지움), 서버가 다시 시작돼 멈춘 작업은 화면에서 실패로 보인다. 사람마다 하루 한도 `MEDIA_DAILY_LIMIT_IMAGE`(기본 10, 한국 시간, 넘으면 503). 걸린 시간은 `timings`의 `image`, 예상 시간 `Estimates.image`. API `POST /sessions/{id}/versions/{n}/media`·`GET …/media`·`POST …/media/{job}/insert`. TC13. 2026-12-02 실제 BAZE로 브라우저에서 만들기→결과에 넣기 확인. 한계: 서로 다른 세션 동시 요청은 한도를 한 장쯤 넘을 수 있고, 세션을 지우면 그날 센 수도 줄어든다 |
+| 회귀·통합 테스트(2026-12-03) | #57 | 회귀: 백엔드 1393(외부 게이트웨이 차단)·프론트·빌드·테스트 케이스 문서 실행 통과. 통합: 실제 서버(SQLite)와 브라우저로 질문(직접 입력·아직 모르겠어요·다른 예시)→확인→생성→문구 고치기→저장→HTML·Word 내려받기→고쳐 달라고 말하기→마무리→결과물, 다른 과제로 이어가기→이미지 만들기→결과에 넣기, 서버 재시작 뒤 작업·결과·이미지 유지, 재고(거래처·품목 등록·하루 마감·현황), 390px 폭 가로 넘침 없음. 고친 것: 첫 생성 직후 결과를 받기 전 '아직 만든 결과가 없어요'가 잠깐 보이던 것(`screenModel`), 과제 고르기 버튼 이름에 과제 이름(화면 읽기 도구 구분), 셸 환경 변수에 흔들리던 설정 테스트 |
 
 계획 문서는 `docs/superpowers/plans/`에 묶음마다 있다(무엇을 왜 그렇게 정했는지는 각 계획의 "결정 사항").
 

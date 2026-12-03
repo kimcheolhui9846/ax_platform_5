@@ -61,4 +61,12 @@ describe("nextTaskRows", () => {
     expect(rows[0]).toMatchObject({ carried: "가져올 수 있는 내용 3개", started: false, actionLabel: "이 결과로 시작" });
     expect(rows[1]).toMatchObject({ carried: "가져올 내용이 없어요", started: true, actionLabel: "이어서 하기" });
   });
+
+  it("버튼 글이 행마다 같아도 화면 읽기 도구가 구분하도록 과제 이름을 붙인 이름을 준다", () => {
+    const rows = nextTaskRows([
+      { task_type: "branding", title: "브랜딩", description: "d", carried_count: 3, started_session_id: null },
+      { task_type: "ir_pitch", title: "IR", description: "d", carried_count: 0, started_session_id: "sess_9" },
+    ]);
+    expect(rows.map((r) => r.actionName)).toEqual(["브랜딩: 이 결과로 시작", "IR: 이어서 하기"]);
+  });
 });
