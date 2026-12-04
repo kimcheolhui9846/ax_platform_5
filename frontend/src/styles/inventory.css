@@ -1,164 +1,152 @@
-/* 재고 화면: 탭 줄, 표(좁으면 카드 목록), 상태 배지. 값은 tokens.css의 토큰만 쓴다. */
-.inv-tabs {
-  display: flex; flex-wrap: wrap; gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-.inv-tab {
-  min-height: var(--control-height); padding: 0 var(--space-6);
-  border: var(--border-width) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface);
-  color: var(--color-ink); font: inherit; font-size: var(--text-sm); cursor: pointer;
-}
-.inv-tab[aria-current="page"], .inv-tab[aria-selected="true"] {
-  background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); font-weight: var(--font-bold);
-}
+/* 재고 화면. 기준: 최종 Figma 12-04 판 S01~S11(개발 명세 10·11·12). 값은 tokens.css의 토큰만 쓴다.
+   모든 규칙은 .inv 안에서만 적용된다(코칭 화면의 .card·.btn·입력과 섞이지 않게). */
+.inv { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.inv .stack { gap: var(--space-5); }
+.inv .stack8 { gap: var(--space-2); }
 
-.data-table {
-  width: 100%; border-collapse: separate; border-spacing: 0; background: var(--color-surface);
-  font-size: var(--text-sm); line-height: var(--text-sm-line);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-panel); overflow: hidden;
+/* 제목 위계: 구역 제목 H 20/30 Bold, 카드 제목 16/26 Bold, 나머지는 본문 */
+.inv h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); font-weight: var(--font-bold); color: var(--color-heading); }
+.inv h3, .inv h4 { font-size: var(--text-md); line-height: var(--text-md-line); font-weight: var(--font-bold); color: var(--color-heading); }
+/* 보조 글(안내·힌트): Regular 14 */
+.inv .muted, .inv .small { color: var(--color-placeholder); }
+.inv .small { font-size: var(--text-sm); line-height: var(--text-sm-line); }
+
+/* S04 1448:6625 재고 업무 탭: Button / Choice 160×48·R12·사이 12. 지금 탭은 tint·블루 테두리·블루 글자 */
+.inv-tabs { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.inv-tab {
+  min-width: var(--inventory-tab-width); min-height: var(--control-height); padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-line); border-radius: var(--radius-button); background: var(--color-surface);
+  color: var(--color-ink); font: inherit; font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); cursor: pointer;
 }
+.inv-tab:hover { border-color: var(--color-accent); }
+.inv-tab:focus-visible { outline: var(--focus-ring) solid var(--color-accent); outline-offset: var(--focus-gap); }
+.inv-tab[aria-current="page"] { background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); }
+/* 지금 탭 앞에 ✓(장식이라 읽기에서는 빠진다) */
+.inv-tab[aria-current="page"]::before { content: "✓" / ""; margin-right: var(--space-2); }
+
+/* 입력: 높이 48·R16·테두리 box-line·안내 글 placeholder (S04 1448:6478 검색 칸, S02 패널 입력) */
+.inv input:not([type="checkbox"]):not([type="radio"]), .inv select {
+  min-height: var(--control-height); padding: 0 var(--space-4);
+  border: var(--line-width) solid var(--color-box-line); border-radius: var(--radius-input);
+  background: var(--color-surface); color: var(--color-ink); font-size: var(--text-md); line-height: var(--text-md-line);
+}
+.inv input::placeholder { color: var(--color-placeholder); }
+.inv input:disabled, .inv select:disabled { background: var(--color-disabled); color: var(--color-on-disabled); border-color: var(--color-disabled); }
+.inv input[type="checkbox"], .inv input[type="radio"] { accent-color: var(--color-accent); }
+/* 이름표: Bold 14, 입력 위 */
+.inv label:not(.choice-card) { font-weight: var(--font-bold); color: var(--color-label); font-size: var(--text-sm); line-height: var(--text-sm-line); }
+.inv label:has(> input[type="checkbox"]) { font-weight: var(--font-regular); color: var(--color-ink); }
+
+/* 버튼 줄: 오른쪽 정렬, 한 화면의 주 행동은 파란 버튼 하나(Action 150~200×48) */
+.inv-actions { justify-content: flex-end; flex-wrap: wrap; }
+.inv-actions .btn { min-width: var(--inventory-action-width); }
+.inv .btn.compact { min-height: var(--control-height-compact); font-size: var(--text-sm); line-height: var(--text-sm-line); }
+
+/* S04 1448:6478 검색·분류 줄: 이름표 위 굵게, 검색 칸은 늘어나고 분류 칸은 W240 */
+.inv-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
+.inv-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
+.inv-field-query { flex: 1 1 var(--inv-filter-query-min); }
+.inv-field > input, .inv-field > select { width: 100%; min-width: 0; }
+.inv-field:not(.inv-field-query) { width: var(--inventory-filter-kind-width); }
+
+/* S04 1448:6478 요약 카드: H120·R16·테두리·안쪽 24, 이름 14 보조 글 → 값 24 Bold */
+.inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
+.inv-stat {
+  display: flex; flex-direction: column; justify-content: space-between; gap: var(--space-4); min-width: 0; min-height: var(--inventory-stat-height);
+  padding: var(--space-6); background: var(--color-surface); border: var(--line-width) solid var(--color-box-line); border-radius: var(--radius-card);
+}
+.inv-stat dt { margin: 0; font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-placeholder); }
+.inv-stat dd { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl-line); font-weight: var(--font-bold); color: var(--color-heading); overflow-wrap: anywhere; }
+
+/* 표: 머리글 줄 soft 배경 H48 Bold 13, 본문 줄 H58·구분선 없음, 첫 열은 굵은 잉크색·나머지는 보조 글 (S04·S09) */
+.data-table { width: 100%; border-collapse: collapse; background: var(--color-surface); font-size: var(--text-sm); line-height: var(--text-sm-line); }
 .data-table caption {
   position: absolute; width: var(--line-width); height: var(--line-width); overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
-.data-table th, .data-table td {
-  padding: var(--space-4) var(--space-5); text-align: start;
-  border-bottom: var(--line-width) solid var(--color-line-soft);
+.data-table th, .data-table td { padding: 0 var(--space-6); text-align: start; border: 0; }
+.data-table th {
+  height: var(--inventory-head-height); background: var(--color-soft); color: var(--color-label);
+  font-size: var(--text-note); line-height: var(--text-note-line); font-weight: var(--font-bold);
 }
-.data-table tbody tr:last-child td { border-bottom: 0; }
-.data-table th { color: var(--color-ink); font-weight: var(--font-bold); background: var(--color-soft); }
-.data-table td input, .data-table td select { background: var(--color-surface); border-radius: var(--radius-md); }
+.data-table td { height: var(--inventory-row-height); color: var(--color-placeholder); }
+.data-table td:first-child { color: var(--color-heading); font-weight: var(--font-bold); }
 .data-table .num { text-align: end; font-variant-numeric: tabular-nums; }
-.data-table-empty { color: var(--color-muted); padding: var(--space-6) var(--space-4); text-align: center; }
+.data-table td input, .data-table td select { min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
+.data-table td .btn { white-space: nowrap; }
+.data-table td, .data-table th { word-break: keep-all; }
+.data-table tr.is-selected td { background: var(--color-tint); }
+.data-table-empty { color: var(--color-placeholder); padding: var(--space-6) var(--space-4); text-align: center; }
 
-.inv-badge {
-  display: inline-block; padding: 0 var(--space-2); border-radius: var(--radius-pill);
-  font-size: var(--text-xs); line-height: var(--text-xs-line); font-weight: var(--font-medium);
-  border: var(--line-width) solid var(--color-line); color: var(--color-muted); background: var(--color-soft);
+/* 상태 글: 디자인은 알약 없이 글자만 보인다(S04 상태 열) */
+.inv-badge { display: inline; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
+
+/* 편집 패널(S02 1448:6760·S03·S07·S08): 흰 바탕·테두리·R16·안쪽 24, 제목 20 Bold. 왼쪽 표 800 : 오른쪽 패널 512 */
+.inv-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
+.inv-split.two { grid-template-columns: minmax(0, 25fr) minmax(0, 16fr); }
+.inv-split-main { min-width: 0; }
+.inv-side-stack { min-width: 0; }
+.inv .card {
+  display: flex; flex-direction: column; gap: var(--space-4);
+  padding: var(--space-6); background: var(--color-surface); border: var(--line-width) solid var(--color-box-line); border-radius: var(--radius-card);
 }
-.inv-badge.low { border-color: var(--color-accent); color: var(--color-on-accent); background: var(--color-accent); }
-.inv-badge.ok { color: var(--color-ink); }
+.inv .card.stack { gap: var(--space-4); }
+.inv .card > h2 { margin-bottom: calc(var(--space-2) * -1); }
+/* 패널 안 한 줄 입력: 이름표는 입력 위(S02 품목명·옵션) */
+.inv .field-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: 0; background: none; border: 0; }
+.inv .field-row > input, .inv .field-row > select { width: 100%; }
+.inv-wrap { flex-wrap: wrap; }
 
+/* 하루 마감 수량 줄(S05 1448:6996): 품목 이름(굵게)·지난 수량(보조 글)과 입력 칸 H38 */
+.inv-count { display: flex; align-items: center; gap: var(--space-3); }
+.inv-count > label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.inv-count > input { flex: 0 1 auto; min-width: 0; min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
+.inv-count-list { list-style: none; margin: 0; padding: 0; background: var(--color-surface); }
+.inv-count-list > li { min-height: var(--inventory-row-height); padding: var(--space-3) var(--space-6); }
+.inv-count > label > span:first-child { font-weight: var(--font-bold); color: var(--color-heading); }
+.inv-count > label > span.small { font-weight: var(--font-regular); color: var(--color-placeholder); }
+
+/* 품목 일괄 등록 줄(S01 1448:6633): 입력 H38·R8, 줄 사이 여백 */
+.inv-bulk-row {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1.5fr 1fr auto;
+  gap: var(--space-2); align-items: center;
+}
+.inv-bulk-row > * { min-width: 0; width: 100%; }
+.inv-bulk-row input, .inv-bulk-row select { min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
+
+/* 주문: 제안·확인 카드·주문 카드의 줄(S06 1448:7122·S07 1448:7228) */
+.inv-list, .inv-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+.inv-line { display: flex; align-items: baseline; gap: var(--space-4); color: var(--color-placeholder); }
+.inv-line-name { flex: 1 1 0; min-width: 0; font-weight: var(--font-bold); color: var(--color-heading); }
+.inv-order-line { display: flex; align-items: center; gap: var(--space-3); }
+.inv-order-line > input[inputmode] { flex: 0 1 auto; min-width: 0; width: 100%; max-width: 12ch; }
+
+@container app (max-width: 1099px) {
+  .inv-split.two { grid-template-columns: minmax(0, 1fr); }
+}
 @container app (max-width: 719px) {
+  .inv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+  .inv-stat { padding: var(--space-4); }
   .data-table, .data-table tbody { display: block; }
   .data-table thead { position: absolute; clip-path: inset(50%); overflow: hidden; width: var(--line-width); height: var(--line-width); }
   .data-table tr {
     display: block; margin-bottom: var(--space-3); background: var(--color-surface);
     border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
   }
-  .data-table { box-shadow: none; background: none; border-radius: 0; }
+  .data-table { background: none; }
   .data-table td, .data-table .num {
     display: flex; justify-content: space-between; gap: var(--space-3); text-align: end;
   }
   .data-table td::before { content: attr(data-label); color: var(--color-muted); text-align: start; }
-}
-
-/* 검색·분류: 이름표는 입력 위에 굵게, 좁으면 줄을 바꾼다 */
-.inv-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-4); }
-.inv-field { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-.inv-field-query { flex: 1 1 var(--inv-filter-query-min); }
-.inv-field > label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-bold); white-space: nowrap; }
-/* 검색 칸은 옆 분류 선택 칸(base.css의 select)과 같은 높이·테두리로 맞춘다 */
-.inv-field > input {
-  width: 100%;
-  min-width: 0;
-  padding: 10px var(--space-3);
-  border: var(--line-width) solid var(--color-line);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  color: var(--color-ink);
-}
-
-/* 하루 마감 수량 줄: 이름표(품목·지난 수량)와 입력 칸 */
-.inv-count { display: flex; align-items: center; gap: var(--space-3); }
-.inv-count > label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.inv-count > input { flex: 0 1 auto; min-width: 0; }
-.inv-count-list {
-  list-style: none; margin: 0; padding: 0; background: var(--color-surface);
-  border-radius: var(--radius-lg); box-shadow: var(--shadow-panel); overflow: hidden;
-}
-.inv-count-list > li { padding: var(--space-4) var(--space-5); border-bottom: var(--line-width) solid var(--color-line-soft); }
-.inv-count-list > li:last-child { border-bottom: 0; }
-.inv-count > label > span:first-child { font-weight: var(--font-bold); }
-.inv-count > input { background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-md); padding: 10px var(--space-3); }
-/* 하루 마감 아래 버튼 줄은 오른쪽 정렬 */
-.inv-close-actions { justify-content: flex-end; }
-
-/* 품목 일괄 등록 줄: 넓으면 한 줄, 좁으면 두 칸씩(이름과 줄 빼기는 한 줄 전체) */
-.inv-bulk-row {
-  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1.5fr 1fr auto;
-  gap: var(--space-2); align-items: center;
-}
-.inv-bulk-row > * { min-width: 0; width: 100%; }
-/* 거래처 줄: 좁으면 줄을 바꾼다 */
-.inv-wrap { flex-wrap: wrap; }
-
-@container app (max-width: 719px) {
   .inv-bulk-row {
     grid-template-columns: 1fr 1fr; padding-bottom: var(--space-3);
     border-bottom: var(--line-width) solid var(--color-line-soft);
   }
   .inv-bulk-row > :first-child, .inv-bulk-row > button { grid-column: 1 / -1; }
   .inv-wrap > input, .inv-wrap > select { flex: 1 1 100%; }
-}
-
-/* 주문: 제안·확인 카드·주문 카드의 줄. 좁으면 줄을 바꾼다 */
-.inv-list, .inv-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
-.inv-line { display: flex; align-items: baseline; gap: var(--space-4); }
-.inv-line-name { flex: 1 1 0; min-width: 0; font-weight: var(--font-medium); }
-.inv-order-line { display: flex; align-items: center; gap: var(--space-3); }
-.inv-order-line > input[inputmode] { flex: 0 1 auto; min-width: 0; width: 100%; max-width: 12ch; }
-
-@container app (max-width: 719px) {
   .inv-line > *, .inv-order-line > * { flex: 1 1 100%; }
   .inv-order-line > input[inputmode] { max-width: none; }
-}
-
-/* 목록 항목·카드: 굵은 제목 + muted 한 줄 */
-.inv-list > li, .inv-lines > li { background: var(--color-surface); }
-.inv-line-name { font-weight: var(--font-bold); }
-
-/* 현황 요약: 숫자 카드 줄(좁으면 2열, 더 좁으면 1열) */
-.inv-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-4); margin: 0; }
-.inv-stat {
-  display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; padding: var(--space-5);
-  background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-lg);
-}
-.inv-stat dt { margin: 0; font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-muted); }
-.inv-stat dd { margin: 0; font-size: var(--text-xl); line-height: var(--text-xl-line); font-weight: var(--font-bold); overflow-wrap: anywhere; }
-@container app (max-width: 719px) {
-  .inv-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-  .inv-stat { padding: var(--space-4); }
 }
 @container app (max-width: 419px) {
   .inv-summary { grid-template-columns: minmax(0, 1fr); }
 }
-
-/* 탭: 지금 탭 앞에 ✓(장식이라 읽기에서는 빠진다) */
-.inv-tab[aria-current="page"]::before { content: "✓" / ""; margin-right: var(--space-2); }
-
-/* 2열: 왼쪽 목록·표, 오른쪽 편집 패널(자동 주문·품목·기준). 뼈대 폭 1099px 이하에서는 위아래로 쌓인다 */
-.inv-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); align-items: start; }
-.inv-split.two { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); } /* 디자인 S02·S08: 왼쪽 표가 넓고 오른쪽 편집 패널이 좁다 */
-/* 표 안 버튼·짧은 값은 글자 단위로 쪼개지지 않게 */
-.data-table td .btn { white-space: nowrap; }
-.data-table td, .data-table th { word-break: keep-all; }
-.inv-split-main { min-width: 0; }
-.inv-side, .inv-side-stack > .card {
-  border-color: var(--color-line); border-radius: var(--radius-xl); padding: var(--space-6); background: var(--color-surface);
-}
-.inv-side-stack { min-width: 0; }
-.data-table tr.is-selected td { background: var(--color-tint); }
-@container app (max-width: 1099px) {
-  .inv-split.two { grid-template-columns: minmax(0, 1fr); }
-}
-
-/* 편집 패널 안: 이름표는 입력 위에 굵게, 입력은 흰 칸 */
-.inv-side .field-row, .inv-side-stack .field-row {
-  grid-template-columns: minmax(0, 1fr); gap: var(--space-2); padding: 0; background: none; border: 0;
-}
-.inv-side .field-row label, .inv-side-stack .field-row label { font-weight: var(--font-bold); }
-.inv-side .field-row > input, .inv-side-stack .field-row > input, .inv-side-stack .field-row > select {
-  padding: 10px var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
-}
-.inv-side-stack .field-row > select { width: 100%; }

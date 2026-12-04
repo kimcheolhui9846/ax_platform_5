@@ -88,7 +88,7 @@ function AutoEditForm({ item, busy, onSave, onEdited }: { item: ItemView; busy: 
         <label htmlFor={`${uid}-monthly`}>월 한도(원)</label>
         <input id={`${uid}-monthly`} inputMode="decimal" disabled={busy !== null} value={f.monthly} onChange={(e) => set({ monthly: e.target.value })} />
       </div>
-      <div className="row">
+      <div className="row inv-actions">
         <button type="submit" className="btn primary" disabled={busy !== null || request === null}>
           {busy === "save" ? "저장 중…" : "저장"}
         </button>

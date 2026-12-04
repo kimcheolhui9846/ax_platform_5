@@ -42,8 +42,8 @@
 /* 1512 기준: 주 작업 패널 X174·W936 + 24 + 보조 패널 W300(R01 1448:4170·C06 1448:2799). 보조 패널이 없으면 주 패널을 가운데(C02 1448:423 X335) */
 .app-body { flex: 1; display: flex; align-items: flex-start; justify-content: center; gap: var(--space-6); padding: var(--space-4) var(--space-8); width: 100%; max-width: var(--content-max); align-self: center; }
 .app-main { flex: 1; min-width: 0; max-width: var(--main-width); display: flex; flex-direction: column; gap: var(--space-6); }
-/* 재고 업무 화면은 넓게 쓴다(S04 1336 폭). 재고 정렬은 재고 작업에서 따로 맞춘다 */
-.app-main:has(> .inv-tabs) { max-width: none; }
+/* 재고 업무 화면은 S04 1448:6510 '재고 업무 화면' 폭 1336으로 넓게 쓴다 */
+.app-main:has(> .inv) { max-width: var(--inventory-width); }
 /* 화면·모달 제목 색(최종 HF 실측) */
 .app-main h1, .dialog h2 { color: var(--color-heading); }
 /* 화면이 바뀌면 앱이 본문으로 초점을 옮긴다(화면 읽기 프로그램용). 본문 전체에 테두리는 그리지 않는다. */

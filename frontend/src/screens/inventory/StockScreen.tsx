@@ -50,6 +50,7 @@ export function StockScreen({ model, hasItems, filter, onFilter, onStartClose, o
   }
   return (
     <div className="stack">
+      <ItemFilter query={filter.query} kind={filter.kind} onChange={onFilter} />
       <dl className="inv-summary">
         <div className="inv-stat">
           <dt>부족</dt>
@@ -64,15 +65,13 @@ export function StockScreen({ model, hasItems, filter, onFilter, onStartClose, o
           <dd>{model.lastClose ?? "아직 없음"}</dd>
         </div>
       </dl>
-      <div className="row">
-        <span className="grow" />
+      <OrderProposal groups={model.proposals} busy={busy} onOpen={onOpenOrder} />
+      <DataTable caption="재고 현황" columns={COLUMNS} rows={model.rows} rowKey={(r) => r.itemId} empty="조건에 맞는 품목이 없어요." />
+      <div className="row inv-actions">
         <button type="button" className="btn primary" onClick={onStartClose}>
           하루 마감 하기
         </button>
       </div>
-      <OrderProposal groups={model.proposals} busy={busy} onOpen={onOpenOrder} />
-      <ItemFilter query={filter.query} kind={filter.kind} onChange={onFilter} />
-      <DataTable caption="재고 현황" columns={COLUMNS} rows={model.rows} rowKey={(r) => r.itemId} empty="조건에 맞는 품목이 없어요." />
     </div>
   );
 }

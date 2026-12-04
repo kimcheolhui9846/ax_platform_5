@@ -23,13 +23,14 @@
   --color-rail: #f9fbfe; /* C03 1448:1153 전역 메뉴 Fill */
   --color-rail-line: #dbdbdb;
   --color-backdrop: rgba(0, 0, 0, 0.32); /* M01 배경 스크림 #000 32% */
+  --color-label: #303030; /* S04 1448:6478 입력 이름표·표 머리글 실측 */
+  --color-placeholder: #7a7a7a; /* S04 입력 안내 글·보조 글 실측 */
   --color-heading: #292929; /* 화면·모달 제목 실측(C02·C05·C06·R01·M01 #292929) */
   /* 'Soft Ambient' 배경: C03 1448:1112 배경 실측(위·왼쪽은 흰색, 아래 가운데-오른쪽 #E7EFFC 안팎)에 맞춘 원형 파랑. 가이드 원본은 #A9C8FF→#E6EEFF(55%)→#FFF·80% */
   --gradient-ambient: radial-gradient(ellipse 80% 100% at 78% 120%, rgba(169, 200, 255, 0.35) 0%, rgba(230, 238, 255, 0.5) 45%, rgba(255, 255, 255, 0) 85%);
   /* 효과 (Effects 명세, 색 #0C1628) */
   --shadow-dropdown: 0 2px 8px rgba(12, 22, 40, 0.08); /* 메뉴·C03 우측 진행 패널 */
   --shadow-floating: 0 8px 24px rgba(12, 22, 40, 0.12); /* C03 작업 패널·M01 모달 */
-  --shadow-panel: var(--shadow-floating); /* 재고 화면이 쓰는 옛 이름(재고 정렬 때 정리) */
 
   /* 글꼴 */
   --font-family: "Noto Sans KR", sans-serif;
@@ -121,6 +122,14 @@
   --request-max: 936px;
   --summary-label-width: 88px;
   --inv-filter-query-min: 220px;
+  --inventory-width: 1336px; /* S04 1448:6510 재고 업무 화면 */
+  --inventory-tab-width: 160px; /* Button / Choice 160×48 */
+  --inventory-action-width: 150px; /* Button / Action 150~200×48 */
+  --inventory-filter-kind-width: 240px; /* S04 품목 분류 칸 W240 */
+  --inventory-row-height: 58px; /* S04 표 본문 행 */
+  --inventory-head-height: 48px; /* S04 표 머리글 행 */
+  --inventory-input-compact: 38px; /* S01 1448:6633 표 안 입력 H38 */
+  --inventory-stat-height: 120px; /* S04 요약 카드 H120 */
   --image-slot-min: 160px;
   --image-slot-max: 280px;
   --list-action-width: 264px;

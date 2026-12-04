@@ -90,7 +90,7 @@ export function BulkItemsForm({ suppliers, busy, onCreate, onEdited }: BusyProps
           </button>
         </div>
       ))}
-      <div className="row">
+      <div className="row inv-actions">
         <button type="button" className="btn" disabled={busy !== null || rows.length >= MAX_BULK_ROWS} onClick={() => { setRows((c) => [...c, emptyBulkRow()]); onEdited(); }}>
           줄 추가
         </button>
@@ -146,7 +146,7 @@ export function ItemEditForm({ item, suppliers, busy, onSave, onEdited }: BusyPr
         <label htmlFor={`${uid}-edit-supplier`}>거래처</label>
         <SupplierSelect id={`${uid}-edit-supplier`} value={f.supplierId} suppliers={suppliers} disabled={busy !== null} onChange={(supplierId) => set({ supplierId })} />
       </div>
-      <div className="row">
+      <div className="row inv-actions">
         <SaveButton busy={busy} disabled={!valid} />
         <button type="button" className="btn" disabled={busy !== null} onClick={() => onSave(item.itemId, { archived: true })}>
           숨기기
@@ -258,7 +258,7 @@ export function PolicyForm({
       {field("unit", `구매 단위(${item.unit})`, "unit")}
       {field("lead", "배송 기간(일)", "lead")}
       {field("price", "단가(원)", "price")}
-      <div className="row">
+      <div className="row inv-actions">
         <SaveButton busy={busy} disabled={request === null} />
         <button type="button" className="btn" disabled={working || p === null} onClick={() => onSuggest(item.itemId)}>
           {suggesting ? "추천 받는 중…" : "AI 추천 받기"}
@@ -309,7 +309,9 @@ export function SettingsForm({ settings, busy, onSave, onEdited }: BusyProps & {
         <label htmlFor={`${uid}-set-stale`}>오래된 실사 일수</label>
         <input disabled={busy !== null} id={`${uid}-set-stale`} inputMode="numeric" value={f.staleDays} onChange={(e) => set({ staleDays: e.target.value })} />
       </div>
-      <SaveButton busy={busy} disabled={request === null} />
+      <div className="row inv-actions">
+        <SaveButton busy={busy} disabled={request === null} />
+      </div>
     </form>
   );
 }

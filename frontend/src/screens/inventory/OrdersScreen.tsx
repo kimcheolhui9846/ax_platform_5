@@ -47,7 +47,7 @@ function ReceiptForm({ card, busy, onReceive, onEdited }: { card: OrderCard; bus
           </div>
         );
       })}
-      <div className="row">
+      <div className="row inv-actions">
         <button type="submit" className="btn primary" disabled={busy !== null || request === null}>
           {busy === "save" ? "저장 중…" : "입고 저장"}
         </button>
@@ -66,7 +66,7 @@ function PendingItem({ row, busy, on }: { row: PendingRow; busy: InventoryCall |
         <span>{`금액 ${row.amountText}`}</span>
         <span className="muted">{row.createdText}</span>
       </div>
-      <div className="row inv-wrap">
+      <div className="row inv-actions">
         <button type="button" className="btn primary" aria-label={`${row.name} 주문하기`} disabled={busy !== null} onClick={() => on.onConfirmPending(row.pendingId)}>
           {busy === "order" ? "주문 중…" : "주문하기"}
         </button>
@@ -89,7 +89,7 @@ function HoldItem({ hold, busy, on }: { hold: HoldRow; busy: InventoryCall | nul
         {hold.priceText !== null && <span>{`새 단가 ${hold.priceText}`}</span>}
       </div>
       {hold.reordered && <p className="muted">새 단가로 다시 주문했어요. 확인했으면 해결로 표시해 주세요.</p>}
-      <div className="row inv-wrap">
+      <div className="row inv-actions">
         {hold.canReview && (
           <button type="button" className="btn primary" disabled={busy !== null} onClick={() => on.onReviewHold(hold.holdId)}>
             새 단가로 다시 주문
@@ -128,7 +128,7 @@ function OrderItem({ card, saved, busy, on }: { card: OrderCard; saved: number; 
         ))}
       </ul>
       {card.canRefresh && (
-        <div className="row">
+        <div className="row inv-actions">
           <button type="button" className="btn" disabled={busy !== null} onClick={() => on.onRefreshOrder(card.orderId)}>
             {busy === "refresh" ? "확인 중…" : "다시 확인"}
           </button>

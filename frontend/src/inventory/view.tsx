@@ -160,9 +160,11 @@ export function InventoryView({ tab, model, panel, busy, on, rail, mainId }: Vie
       header={{ project: "재고", phase: null, hint: INVENTORY_HINT, onPickTask: () => rail.onNavigate("home"), pickDisabled: rail.guideDisabled }}
       mainId={mainId}
     >
-      <TabBar tab={tab} onTab={on.onTab} />
-      <OrderPanelView panel={panel} busy={busy} on={on} />
-      <TabScreen tab={tab} model={model} busy={busy} on={on} />
+      <div className="inv">
+        <TabBar tab={tab} onTab={on.onTab} />
+        <OrderPanelView panel={panel} busy={busy} on={on} />
+        <TabScreen tab={tab} model={model} busy={busy} on={on} />
+      </div>
     </AppShell>
   );
 }
