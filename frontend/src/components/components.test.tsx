@@ -15,6 +15,7 @@ import { ContextBox } from "./ContextBox";
 import { CarryFailedNotice } from "./CarryFailedNotice";
 import { CriteriaBox } from "./CriteriaBox";
 import { DownloadMenu } from "./DownloadMenu";
+import { coachingSteps } from "../lib/shell";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
 import { GuideContent } from "./GuideDialog";
@@ -169,8 +170,16 @@ describe("FlowPanel", () => {
   ];
   const panel = (atConfirm: boolean, onPrevious: (() => void) | null) =>
     renderToString(
-      <FlowPanel modeLabel="스탠다드" position="질문 3/5" request="수제 향초" flow={flow} atConfirm={atConfirm} busy={false} onEdit={noop} onPrevious={onPrevious} />,
+      <FlowPanel modeLabel="스탠다드" position="질문 3/5" request="수제 향초" stages={coachingSteps(1)} flow={flow} atConfirm={atConfirm} busy={false} onEdit={noop} onPrevious={onPrevious} />,
     );
+
+  it("코칭 3단계를 한 줄로 보이고 지금 단계만 현재로 표시한다(헤더 맥락 줄을 없앤 자리)", () => {
+    const html = panel(false, noop);
+    expect(html).toContain('aria-label="코칭 단계"');
+    expect(html).toContain('<li class="flow-stage is-current" aria-current="step">2 함께 구체화</li>');
+    expect(html).toContain('<li class="flow-stage">1 내 요청</li>');
+    expect(html).toContain('<li class="flow-stage">3 결과 만들기</li>');
+  });
 
   it("요청 → 질문(번호·상태) → 답변 확인 순서로 그린다", () => {
     const html = panel(false, noop);

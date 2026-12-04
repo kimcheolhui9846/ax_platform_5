@@ -11,7 +11,8 @@ function shell(side: ReactNode | null = null) {
   return renderToString(
     <AppShell
       rail={{ items: railItems("home", new Set(["home"])), onNavigate: noop }}
-      header={{ project: "상품기획", phase: 1, onPickTask: noop }}
+      header={{ page: null }}
+      workHead={{ title: "상품기획", onPickTask: noop }}
       side={side}
     >
       <p>본문</p>
@@ -29,10 +30,11 @@ describe("AppShell", () => {
     expect(html).toContain("본문");
   });
 
-  it("헤더에 과제 이름과 현재 단계를 그린다", () => {
+  it("로고 아래에 맥락 줄은 없다(과제 이름·단계·과제 선택은 작업 패널 제목 영역으로 옮겼다)", () => {
     const html = shell();
-    expect(html).toContain("상품기획");
-    expect(html).toContain('<span class="header-step is-current">2 함께 구체화</span>');
+    expect(html).not.toContain("header-context");
+    expect(html).not.toContain("header-step");
+    expect(html).not.toContain("내 창작 작업 공간");
   });
 
   it("위쪽 가운데 로고 묶음과 아래 안내 문장을 그리고 왼쪽 메뉴 로고는 없다", () => {
@@ -44,29 +46,43 @@ describe("AppShell", () => {
     expect(html).toContain("AI는 제안하고, 선택과 적용은 작가님이 결정해요.");
   });
 
-  it("맥락 줄에 과제 이름·단계·과제 선택 버튼을 그린다", () => {
+  it("작업 패널 제목 영역(본문 맨 위)에 과제 이름과 과제 선택 버튼을 그린다", () => {
     const html = shell();
-    expect(html).toContain('class="header-context"');
-    expect(html).toContain('<div class="header-project">상품기획</div>');
-    expect(html).toContain("과제 선택");
+    expect(html).toContain('<div class="work-head">');
+    expect(html).toContain('<p class="work-title">상품기획</p>');
+    expect(html).toContain(">과제 선택<");
+    expect(html.indexOf("work-head")).toBeGreaterThan(html.indexOf('id="main"'));
+    expect(html.indexOf("work-head")).toBeLessThan(html.indexOf("본문</p>"));
+  });
+
+  it("과제 밖이면 작업 패널 제목 영역이 없다", () => {
+    const html = renderToString(
+      <AppShell rail={{ items: railItems("home", new Set(["home"])), onNavigate: noop }} header={{ page: null }}>
+        <p>홈</p>
+      </AppShell>,
+    );
+    expect(html).not.toContain("work-head");
+  });
+
+  it("재고 화면은 로고 대신 경로와 제목 '재고 관리'를 위쪽에 그린다", () => {
+    const html = renderToString(
+      <AppShell
+        rail={{ items: railItems("inventory", new Set(["inventory"])), onNavigate: noop }}
+        header={{ page: { path: ["작업실", "재고 관리", "재고 현황"], title: "재고 관리", hint: "안내 글" } }}
+      >
+        <p>재고</p>
+      </AppShell>,
+    );
+    expect(html).toContain('aria-label="현재 위치"');
+    expect(html).toContain("작업실 / 재고 관리 / 재고 현황");
+    expect(html).toContain('<h1 class="header-title">재고 관리</h1>');
+    expect(html).toContain("안내 글");
+    expect(html).not.toContain("header-brand");
   });
 
   it("오른쪽 패널은 있을 때만 그린다", () => {
     expect(shell()).not.toContain("app-side");
     expect(shell(<p>흐름</p>)).toContain("app-side");
-  });
-
-  it("과제 밖이면 작업 공간 문구를 보여 주고 단계는 없다", () => {
-    const html = renderToString(
-      <AppShell
-        rail={{ items: railItems("home", new Set(["home"])), onNavigate: noop }}
-        header={{ project: null, phase: null, onPickTask: noop }}
-      >
-        <p>홈</p>
-      </AppShell>,
-    );
-    expect(html).toContain("내 창작 작업 공간");
-    expect(html).not.toContain('<span class="header-step');
   });
 });
 
@@ -76,7 +92,7 @@ describe("Rail", () => {
       renderToString(
         <AppShell
           rail={{ items: railItems("home", new Set(["home"])), onNavigate: noop, onGuide: noop, guideDisabled }}
-          header={{ project: null, phase: null, onPickTask: noop }}
+          header={{ page: null }}
         >
           <p>홈</p>
         </AppShell>,

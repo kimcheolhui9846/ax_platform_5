@@ -6,6 +6,7 @@ import { NextSteps } from "../components/NextSteps";
 import { QuestionCard } from "../components/QuestionCard";
 import { ReviseCard } from "../components/ReviseCard";
 import { AppShell } from "../layout/AppShell";
+import type { WorkHeadProps } from "../layout/AppShell";
 import type { RailProps } from "../layout/Rail";
 import { firstSectionOrder } from "../lib/document";
 import type { DocumentFile } from "../lib/document";
@@ -21,7 +22,7 @@ import { nextSteps, nextTaskRows, refineItems } from "../lib/nextSteps";
 import type { NextStep, NextTaskRow, RefineItem } from "../lib/nextSteps";
 import type { Route } from "../lib/routes";
 import { versionIsStale } from "../lib/sessions";
-import { enabledNav, railActive, railItems, routePhase } from "../lib/shell";
+import { coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
 import type { NavKey } from "../lib/shell";
 import { ConfirmScreen } from "../screens/ConfirmScreen";
 import { FailedMain, FailedSide, GeneratingMain, GeneratingSide } from "../screens/GenerationScreens";
@@ -371,6 +372,7 @@ function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: H
       modeLabel={modeName(session.mode)}
       position={questionPosition(session.flow, session.progress.cap)}
       request={session.raw_input}
+      stages={coachingSteps(1)}
       flow={session.flow}
       atConfirm={atConfirm}
       busy={busy}
@@ -404,9 +406,15 @@ function editTextOf(result: ResultView, on: Handlers): (() => void) | null {
   return order === null ? null : () => on.editSection(order);
 }
 
-/** 헤더의 과제 이름. 과제 밖 화면은 null이다. */
+/** 과제 이름(작업 패널 제목·문서 제목). 과제 밖 화면은 null이다. */
 export function projectOf(model: ScreenModel): string | null {
   return "task" in model ? model.task.title : null;
+}
+
+/** 작업 패널 제목 영역: 과제 안 화면만 과제 이름과 '과제 선택'을 둔다. */
+export function workHeadOf(model: ScreenModel, busy: boolean, onPickTask: () => void): WorkHeadProps | null {
+  const project = projectOf(model);
+  return project === null ? null : { title: project, onPickTask, pickDisabled: busy };
 }
 
 export function pageTitle(model: ScreenModel): string {
@@ -427,7 +435,8 @@ export function AppView({ route, model, busy, on, glossary, mainId }: ViewProps)
   return (
     <AppShell
       rail={railProps(route, busy, on)}
-      header={{ project: projectOf(model), phase: routePhase(route), onPickTask: on.goHome, pickDisabled: busy }}
+      header={{ page: null }}
+      workHead={workHeadOf(model, busy, on.goHome)}
       side={side}
       mainId={mainId}
     >

@@ -73,8 +73,13 @@ export const INVENTORY_TAB_LABELS: Record<InventoryTab, string> = {
   items: "품목·기준",
 };
 
-/** 재고 화면 머리글 안내. */
+/** 재고 화면 제목 옆 안내. */
 export const INVENTORY_HINT = "하루 마감에 수량을 세면 부족한 재고를 알려 드려요.";
+
+/** 위쪽 경로의 마지막 칸. 탭 이름이 같은 현황만 디자인(S04)대로 '재고 현황'이라 쓴다. */
+export function inventoryCrumb(tab: InventoryTab): string[] {
+  return ["작업실", "재고 관리", tab === "stock" ? "재고 현황" : INVENTORY_TAB_LABELS[tab]];
+}
 
 /** 문서 제목(코칭 화면의 pageTitle과 같은 모양). */
 export function inventoryTitle(tab: InventoryTab): string {
@@ -157,7 +162,7 @@ export function InventoryView({ tab, model, panel, busy, on, rail, mainId }: Vie
   return (
     <AppShell
       rail={rail}
-      header={{ project: "재고", phase: null, hint: INVENTORY_HINT, onPickTask: () => rail.onNavigate("home"), pickDisabled: rail.guideDisabled }}
+      header={{ page: { path: inventoryCrumb(tab), title: "재고 관리", hint: INVENTORY_HINT } }}
       mainId={mainId}
     >
       <div className="inv">

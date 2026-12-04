@@ -66,7 +66,9 @@ export function StockScreen({ model, hasItems, filter, onFilter, onStartClose, o
         </div>
       </dl>
       <OrderProposal groups={model.proposals} busy={busy} onOpen={onOpenOrder} />
-      <DataTable caption="재고 현황" columns={COLUMNS} rows={model.rows} rowKey={(r) => r.itemId} empty="조건에 맞는 품목이 없어요." />
+      <div className="inv-table-card">
+        <DataTable caption="재고 현황" columns={COLUMNS} rows={model.rows} rowKey={(r) => r.itemId} empty="조건에 맞는 품목이 없어요." />
+      </div>
       <div className="row inv-actions">
         <button type="button" className="btn primary" onClick={onStartClose}>
           하루 마감 하기

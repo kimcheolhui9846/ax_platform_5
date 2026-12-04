@@ -119,6 +119,9 @@
 /* 흐름 = C03 '코칭 진행 흐름 · 연결형'(1448:1193~): 단계 표시 16 + 라벨 14/20, 완료는 secondary·지금은 Bold 블루·대기는 faint, 표시끼리 세로 선으로 잇는다 */
 .flow-panel { gap: var(--space-3); }
 .flow-panel > .muted { font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-faint); }
+/* 코칭 3단계(헤더 맥락 줄에서 옮김): 작은 한 줄, 지금 단계만 블루 Bold */
+.flow-stages { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding: 0; list-style: none; font-size: var(--text-note); line-height: var(--text-note-line); color: var(--color-faint); }
+.flow-stage.is-current { font-weight: var(--font-bold); color: var(--color-accent); }
 .flow-item { position: relative; display: flex; flex-direction: column; gap: var(--space-1); padding: 0 0 0 var(--space-6); }
 .flow-item::before {
   content: ""; position: absolute; left: calc(var(--icon-size-xs) / 2); top: var(--text-sm-line); bottom: calc(-1 * var(--space-3));

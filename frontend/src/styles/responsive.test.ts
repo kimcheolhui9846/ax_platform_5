@@ -69,7 +69,7 @@ describe("반응형 배치", () => {
     const html = renderToString(
       createElement(AppShell, {
         rail: { items: [], onNavigate: () => {} },
-        header: { project: null, phase: null, onPickTask: () => {} },
+        header: { page: null },
         children: createElement("p", null, "본문"),
       }),
     );

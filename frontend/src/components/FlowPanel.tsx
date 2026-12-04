@@ -6,6 +6,8 @@ type Props = {
   modeLabel: string;
   position: string;
   request: string;
+  /** 코칭 3단계(지금 단계 표시). */
+  stages: { label: string; current: boolean }[];
   flow: FlowItem[];
   atConfirm: boolean;
   busy: boolean;
@@ -14,11 +16,18 @@ type Props = {
 };
 
 /** 오른쪽 질문과 답변 흐름: 01 요청 → 물어본 질문 → 지금 질문 → 예정 → 답변 확인. */
-export function FlowPanel({ modeLabel, position, request, flow, atConfirm, busy, onEdit, onPrevious }: Props) {
+export function FlowPanel({ modeLabel, position, request, stages, flow, atConfirm, busy, onEdit, onPrevious }: Props) {
   return (
     <section className="card side-card flow-panel stack12" aria-label="질문과 답변 흐름">
       <h2>질문과 답변 흐름</h2>
       <p className="muted">{`${modeLabel} · ${position}`}</p>
+      <ol className="flow-stages" aria-label="코칭 단계">
+        {stages.map(({ label, current }, i) => (
+          <li key={label} className={current ? "flow-stage is-current" : "flow-stage"} aria-current={current ? "step" : undefined}>
+            {`${i + 1} ${label}`}
+          </li>
+        ))}
+      </ol>
       <div className="flow-item">
         <div className="flow-head">
           <StepIndicator state="complete" />

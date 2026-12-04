@@ -3,7 +3,6 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { STALE_NOTICE, STALE_SAVE_HINT } from "../lib/actions";
-import { HOME } from "../lib/routes";
 import { NOOP_HANDLERS } from "../preview/handlers";
 import { TASKS } from "../preview/fixtures";
 import { makeContext, makeFlowItem, makeForm, makeQuestion, makeResult, makeSession, makeSessionSummary, makeTask, makeVersionView } from "../testing/factories";
@@ -265,7 +264,7 @@ describe("renderScreen — 보완·문구 수정", () => {
 });
 
 describe("AppView", () => {
-  it("헤더 과제 이름·단계와 왼쪽 메뉴까지 그린다", () => {
+  it("작업 패널 제목의 과제 이름·오른쪽 흐름 패널의 단계와 왼쪽 메뉴까지 그린다, 로고 아래 맥락 줄은 없다", () => {
     const session = makeSession();
     const html = renderToString(
       <AppView
@@ -276,13 +275,23 @@ describe("AppView", () => {
         glossary={[]}
       />,
     );
-    expect(html).toContain('<div class="header-project">상품기획</div>');
-    expect(html).toContain('<span class="header-step is-current">2 함께 구체화</span>');
+    expect(html).toContain('<p class="work-title">상품기획</p>');
+    expect(html).toContain('<li class="flow-stage is-current" aria-current="step">2 함께 구체화</li>');
+    expect(html).not.toContain("header-context");
     expect(html).toContain("app-side");
   });
 
   it("요청 중에는 메뉴·과제 선택·흐름 안내를 막는다", () => {
-    const html = renderToString(<AppView route={HOME} model={{ kind: "home", tasks: [task], sessions: [] }} busy on={NOOP_HANDLERS} glossary={[]} />);
+    const session = makeSession();
+    const html = renderToString(
+      <AppView
+        route={{ name: "question", sessionId: "sess_1" }}
+        model={{ kind: "question", task, session, question: session.next_question!, draft: "", draftKey: "input:k", helpOpen: false }}
+        busy
+        on={NOOP_HANDLERS}
+        glossary={[]}
+      />,
+    );
     expect(html).toContain('<button type="button" class="rail-help" disabled="">흐름 안내</button>');
     expect(html).toMatch(/<button type="button" class="btn" disabled="">과제 선택<\/button>/);
   });
