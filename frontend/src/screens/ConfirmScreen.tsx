@@ -35,30 +35,32 @@ export function ConfirmScreen({ task, session, busy, onAct, onChangeAnswers, onB
         <p className="small muted">이번에 만들 결과</p>
         <h2>{task.deliverable}</h2>
       </div>
-      {confirmActions(session).map((action) => {
-        const { label, disabled } = actionState(action, busy, session.can_generate);
-        return (
-          <button
-            key={action.action}
-            type="button"
-            className={action.primary ? "btn primary full" : "btn full"}
-            disabled={disabled}
-            onClick={() => onAct(action.action)}
-          >
-            {label}
+      <div className="confirm-actions">
+        {confirmActions(session).map((action) => {
+          const { label, disabled } = actionState(action, busy, session.can_generate);
+          return (
+            <button
+              key={action.action}
+              type="button"
+              className={action.primary ? "btn primary" : "btn"}
+              disabled={disabled}
+              onClick={() => onAct(action.action)}
+            >
+              {label}
+            </button>
+          );
+        })}
+        {onBackToQuestion && (
+          <button type="button" className="btn" disabled={busy} onClick={onBackToQuestion}>
+            남은 질문에 마저 답하기
           </button>
-        );
-      })}
-      {onBackToQuestion && (
-        <button type="button" className="btn full" disabled={busy} onClick={onBackToQuestion}>
-          남은 질문에 마저 답하기
-        </button>
-      )}
-      {onChangeAnswers && (
-        <button type="button" className="btn full" disabled={busy} onClick={onChangeAnswers}>
-          답변 바꿀게요
-        </button>
-      )}
+        )}
+        {onChangeAnswers && (
+          <button type="button" className="btn" disabled={busy} onClick={onChangeAnswers}>
+            답변 바꿀게요
+          </button>
+        )}
+      </div>
     </section>
   );
 }

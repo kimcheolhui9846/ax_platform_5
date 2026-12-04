@@ -14,11 +14,8 @@
   --color-accent-hover: #0048d6; /* action/hover */
   --color-accent-pressed: #0035a4; /* action/pressed */
   --color-tint: #f2f7ff; /* selection/bg(blue/50) */
-  --color-selected: #e7f0ff; /* blue/100 보조 강조 배경 */
   --color-soft: #f5f7fb; /* canvas: 요청 맥락·입력 폼 배경 */
   --color-error: #b42318; /* error/text */
-  --color-error-bg: #fff1f0;
-  --color-complete: #116b48; /* complete/text */
   --color-on-accent: #ffffff;
   --color-disabled: #e7ecf3;
   --color-on-disabled: #9aa8ba;
@@ -26,15 +23,13 @@
   --color-rail: #f9fbfe; /* C03 1448:1153 전역 메뉴 Fill */
   --color-rail-line: #dbdbdb;
   --color-backdrop: rgba(0, 0, 0, 0.32); /* M01 배경 스크림 #000 32% */
-  /* 디자인 'Soft Ambient' 배경: 오른쪽 아래(화면 밖)에 중심을 둔 원형 파랑. 최종 C03 실측(오른쪽 아래 #eaf1fc 안팎)에 맞춰 옅게 */
-  --gradient-ambient: radial-gradient(ellipse 110% 110% at 82% 118%, rgba(169, 200, 255, 0.5) 0%, rgba(230, 238, 255, 0.55) 45%, rgba(255, 255, 255, 0) 85%);
+  --color-heading: #292929; /* 화면·모달 제목 실측(C02·C05·C06·R01·M01 #292929) */
+  /* 'Soft Ambient' 배경: C03 1448:1112 배경 실측(위·왼쪽은 흰색, 아래 가운데-오른쪽 #E7EFFC 안팎)에 맞춘 원형 파랑. 가이드 원본은 #A9C8FF→#E6EEFF(55%)→#FFF·80% */
+  --gradient-ambient: radial-gradient(ellipse 80% 100% at 78% 120%, rgba(169, 200, 255, 0.35) 0%, rgba(230, 238, 255, 0.5) 45%, rgba(255, 255, 255, 0) 85%);
   /* 효과 (Effects 명세, 색 #0C1628) */
   --shadow-dropdown: 0 2px 8px rgba(12, 22, 40, 0.08); /* 메뉴·C03 우측 진행 패널 */
   --shadow-floating: 0 8px 24px rgba(12, 22, 40, 0.12); /* C03 작업 패널·M01 모달 */
-  --shadow-modal: 0 16px 48px rgba(12, 22, 40, 0.16); /* 가이드 값(최종 M01은 floating) */
-  --shadow-panel: var(--shadow-floating);
-  --shadow-raised: var(--shadow-floating);
-  --shadow-toast: var(--shadow-dropdown);
+  --shadow-panel: var(--shadow-floating); /* 재고 화면이 쓰는 옛 이름(재고 정렬 때 정리) */
 
   /* 글꼴 */
   --font-family: "Noto Sans KR", sans-serif;
@@ -60,7 +55,6 @@
   --text-2xl-line: 40px;
   --text-3xl: 30px;
   --text-3xl-line: 36px;
-  --text-2xs: 11px;
   --text-note: 13px; /* Caption 13/20 */
   --text-note-line: 20px;
   --text-sm-body-line: 22px; /* Body Small 14/22 */
@@ -103,7 +97,6 @@
   --focus-ring: 2px; /* 블루 2px + 흰 간격 2px, 선택과 독립(Button·Color 명세) */
   --focus-gap: 2px;
   --icon-size: 24px; /* 메뉴 아이콘 */
-  --icon-size-sm: 20px; /* 버튼·입력 아이콘 */
   --icon-size-xs: 16px; /* 부가 정보(단계 표시) */
   --mode-track-width: 424px; /* C02 Mode / Segmented control 424×48 */
   --mode-option-height: 40px;
@@ -122,20 +115,14 @@
   --header-action-width: 160px;
   --side-width: 300px; /* 보조 패널 W300 */
   --main-width: 936px; /* 주 작업 패널 W936 (C03 1448:1114) */
-  --panel-gap: 34px; /* C03 주·보조 패널 사이 실측 34 */
   --content-max: 1432px;
   --preview-desktop: 1512px;
   --preview-mobile: 390px;
   --request-max: 936px;
-  --send-width: 160px;
   --summary-label-width: 88px;
   --inv-filter-query-min: 220px;
   --image-slot-min: 160px;
   --image-slot-max: 280px;
-  --mode-card-height: 320px;
-  --current-mark: 3px;
   --list-action-width: 264px;
-  --dialog-width: 720px;
-  --field-label-width: 120px;
-  --saved-action-basis: 240px;
+  --dialog-width: 864px; /* M01 1448:8699·M02 1448:8756 모달 W864 */
 }

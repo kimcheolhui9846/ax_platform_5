@@ -44,11 +44,13 @@
 .app-main { flex: 1; min-width: 0; max-width: var(--main-width); display: flex; flex-direction: column; gap: var(--space-6); }
 /* 재고 업무 화면은 넓게 쓴다(S04 1336 폭). 재고 정렬은 재고 작업에서 따로 맞춘다 */
 .app-main:has(> .inv-tabs) { max-width: none; }
+/* 화면·모달 제목 색(최종 HF 실측) */
+.app-main h1, .dialog h2 { color: var(--color-heading); }
 /* 화면이 바뀌면 앱이 본문으로 초점을 옮긴다(화면 읽기 프로그램용). 본문 전체에 테두리는 그리지 않는다. */
 .app-main:focus { outline: none; }
 /* 맨 바깥 카드는 큰 패널 모양(C03 1448:1114 작업 패널: R24·패딩 32·테두리 panel-line·그림자 0/8/24 12%). 안쪽 작은 카드는 .card 그대로 */
 .app-main > .card {
-  border-color: var(--color-panel-line); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); padding: var(--space-8);
+  border-color: var(--color-panel-line); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating); padding: var(--space-8);
 }
 /* 보조 패널(C03 1448:1181 Frame 10): R24·테두리 없음·그림자 0/2/8 8% */
 .app-side > .card, .side-card {

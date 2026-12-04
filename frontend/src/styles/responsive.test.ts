@@ -58,11 +58,10 @@ describe("반응형 배치", () => {
     expect(sheets["./screens.css"]).toMatch(/\.composer:focus-within\s*\{[^}]*outline:\s*var\(--focus-ring\)/);
   });
 
-  it("안내 상자의 버튼은 글자 폭만큼, 좁은 화면의 모드 아래 줄은 접힌다", () => {
+  it("안내 상자의 버튼은 글자 폭만큼, 좁은 화면의 상태 행동은 늘어난다", () => {
     const css = sheets["./screens.css"] ?? "";
     expect(css).toMatch(/\.notice\s*>\s*\.btn\s*\{[^}]*align-self:\s*flex-start/);
     const narrow = css.slice(css.indexOf("@container app (max-width: 719px)"));
-    expect(narrow).toMatch(/\.mode-view\s*>\s*\.row\s*\{[^}]*flex-wrap:\s*wrap/);
     expect(narrow).toMatch(/\.state-actions\s*\{[^}]*align-self:\s*stretch/);
   });
 

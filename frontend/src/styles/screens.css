@@ -1,4 +1,4 @@
-/* 화면별 배치. 디자인 V2(design/2026-10-16-ux-v2)의 화면 클래스를 토큰으로 옮겼다. 좁은 화면은 뼈대 폭(@container app) 기준이다. */
+/* 화면별 배치. 기준: 최종 Figma 12-04 HF(design/2026-12-03-figma, 화면 id를 주석에 적는다). 좁은 화면은 뼈대 폭(@container app) 기준이다. */
 
 /* 화면 제목: H1 28/40 Bold -1%(R01 1448:4170 결과 보관함, C06 1448:2799) */
 .screen-title { font-size: var(--text-2xl); line-height: var(--text-2xl-line); }
@@ -26,7 +26,7 @@
 .request-panel {
   padding: var(--space-8); gap: var(--space-5);
   background: var(--color-surface); border: var(--line-width) solid var(--color-panel-line);
-  border-radius: var(--radius-panel); box-shadow: var(--shadow-panel);
+  border-radius: var(--radius-panel); box-shadow: var(--shadow-floating);
 }
 /* C02 글자 실측: 과제 이름 14/22 faint */
 .request-task { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
@@ -35,7 +35,9 @@
 .request-panel .composer:focus-within { outline: 0; }
 /* C02 입력 폼 1448:429: 라벨 Medium 14/20, 입력칸 R16·1px line·글자 16/26 */
 .request-panel .composer > label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); color: var(--color-ink); }
-.request-panel .composer textarea {
+.request-panel /* 입력 라벨 Medium 14/20(C03 '내 답변 작성'·C02 입력 폼) */
+.composer > label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); color: var(--color-ink); }
+.composer textarea {
   padding: var(--space-4); background: var(--color-surface);
   border: var(--line-width) solid var(--color-line); border-radius: var(--radius-input);
 }
@@ -72,14 +74,11 @@
 .composer textarea::placeholder { color: var(--color-faint); }
 /* 입력창은 상자에 녹아 있어 자기 테두리가 없다. 초점은 상자가 보여 준다. */
 .composer:focus-within { outline: var(--focus-ring) solid var(--color-accent); outline-offset: var(--focus-gap); }
-.composer .send { width: var(--send-width); }
-
-/* 코칭 모드 */
-.mode-view { gap: var(--space-6); }
-.mode-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); }
-.mode-card { min-height: var(--mode-card-height); gap: var(--space-4); }
-.mode-card h2 { font-size: var(--text-2xl); line-height: var(--text-2xl-line); }
-.mode-card .btn { margin-top: auto; }
+/* 보내기 줄: 안내 글 | 오른쪽 정렬 행동 버튼(주 행동 먼저, 사이 12, 버튼 폭은 글자에 맞춤) — C03 1448:1112 행동 버튼 */
+.composer-row { align-items: center; }
+.composer-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
+/* 패널 맨 아래 보조 행동 줄(C03 이대로 결과 만들기·저장하고 나가기): 오른쪽 정렬 */
+.question-actions, .confirm-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
 
 /* 질문 (C03 1448:1112) */
 .question-card { padding: var(--space-8); gap: var(--space-4); }
@@ -88,6 +87,7 @@
 .question-card > .notice > p:last-child { font-size: var(--text-md); line-height: var(--text-md-line); font-weight: var(--font-bold); }
 /* AI 코치 · 현재 질문 14/22, 질문 20/30 Medium -0.5%(Typography 명세: H2로 키우지 않는다) */
 .question-card > .small { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
+.question-card > .small + h1 { margin-top: calc(-1 * var(--space-3)); }  /* 단계 글과 질문은 붙인다(C03 Y287→Y300) */
 .question-card > h1 { font-size: var(--text-lg); line-height: var(--text-lg-line); font-weight: var(--font-medium); letter-spacing: var(--tracking-h3); }
 /* 내 답변 작성 1448:1129: canvas 배경·테두리 box-line·R16, 라벨 Medium 14/20 */
 .question-card .composer { background: var(--color-soft); border-color: var(--color-box-line); }
@@ -96,38 +96,79 @@
 .options { display: flex; flex-direction: column; gap: var(--space-3); }
 .choice { justify-content: center; text-align: center; }
 .choice[aria-pressed="true"] { background: var(--color-tint); border-color: var(--color-accent); }
-.badge { margin-left: var(--space-2); font-size: var(--text-2xs); color: var(--color-muted); }
-.help-row { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.help-row .btn { flex: 1 1 0; min-width: 0; }
+.badge { margin-left: var(--space-2); font-size: var(--text-xs); line-height: var(--text-xs-line); color: var(--color-faint); }
 
 /* 용어 풀이·'왜 묻나요?' */
 .term { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: var(--space-1); }
+/* 용어 풀이창: 부유 패널(Effects dropdown)·R16 */
 .term-pop {
-  display: block; max-width: 100%; margin: var(--space-2) 0; padding: var(--space-3);
-  background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-sm);
-  font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-regular);
+  display: block; max-width: 100%; margin: var(--space-2) 0; padding: var(--space-4);
+  background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-card);
+  box-shadow: var(--shadow-dropdown);
+  font-size: var(--text-sm); line-height: var(--text-sm-body-line); font-weight: var(--font-regular);
 }
 .help-toggle { align-self: flex-start; }
-.question-help { padding: var(--space-4); background: var(--color-soft); border-radius: var(--radius-card); }
+/* '왜 묻나요?' 펼친 내용 = C03-help 1448:1965 안내 상자: 흰 배경·테두리 line·R16·패딩 16, 첫 줄 Medium 18/28, 본문 16/26 */
+.question-help { padding: var(--space-4); background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-card); }
+.question-help > p:first-child { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-medium); }
+.question-help > p.muted { font-size: var(--text-md); line-height: var(--text-md-line); }
 
 /* 오른쪽 패널: 제목 Medium 20/30(C03 이번 코칭의 흐름, C06 결과 활용) */
 .side-card { gap: var(--space-4); border-radius: var(--radius-panel); }
 .side-card h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); font-weight: var(--font-medium); letter-spacing: var(--tracking-h3); }
-.flow-item {
-  display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3) 0;
-  border-bottom: var(--line-width) solid var(--color-line);
+/* 흐름 = C03 '코칭 진행 흐름 · 연결형'(1448:1193~): 단계 표시 16 + 라벨 14/20, 완료는 secondary·지금은 Bold 블루·대기는 faint, 표시끼리 세로 선으로 잇는다 */
+.flow-panel { gap: var(--space-3); }
+.flow-panel > .muted { font-size: var(--text-sm); line-height: var(--text-sm-line); color: var(--color-faint); }
+.flow-item { position: relative; display: flex; flex-direction: column; gap: var(--space-1); padding: 0 0 0 var(--space-6); }
+.flow-item::before {
+  content: ""; position: absolute; left: calc(var(--icon-size-xs) / 2); top: var(--text-sm-line); bottom: calc(-1 * var(--space-3));
+  border-left: var(--line-width) solid var(--color-line-soft);
 }
-.flow-item:last-of-type { border-bottom: 0; }
-.flow-item.is-current { border-left: var(--current-mark) solid var(--color-accent); padding-left: var(--space-3); }
-.flow-compact { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-soft); }
-.flow-compact h3 { font-size: var(--text-sm); }
+.flow-panel > .flow-item:nth-last-child(1 of .flow-item)::before { content: none; }
+.flow-head { display: flex; align-items: center; gap: var(--space-2); margin-left: calc(-1 * var(--space-6)); }
+.flow-head .label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-regular); color: var(--color-muted); }
+.flow-item.is-current .flow-head .label { font-weight: var(--font-bold); color: var(--color-accent); }
+.flow-item.is-upcoming .flow-head .label { color: var(--color-faint); }
+.flow-item > p { font-size: var(--text-note); line-height: var(--text-note-line); }
+.flow-item > p.muted { color: var(--color-faint); }
+.flow-item.is-upcoming > p { color: var(--color-faint); }
+/* Coaching / Step indicator(1348:10354)를 흐름 목록 크기 16으로: 완료=연한 배경+체크, 진행 중=블루+흰 점, 대기=빈 원+테두리 */
+.step-indicator {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: var(--icon-size-xs); height: var(--icon-size-xs); border-radius: var(--radius-pill);
+  border: var(--line-width) solid var(--color-line-soft); background: var(--color-surface); color: var(--color-ink);
+}
+.step-indicator svg { width: 60%; height: 60%; }
+.step-indicator.is-complete { background: var(--color-line-soft); }
+.step-indicator.is-current { border-color: var(--color-accent); background: var(--color-accent); }
+.step-indicator.is-current::after { content: ""; width: 37.5%; height: 37.5%; border-radius: var(--radius-pill); background: var(--color-on-accent); }
+/* 오른쪽 짧은 기준 요약(C05 1448:2707 '초안에 반영할 답변'): 라벨 14/22 faint, 값 16/26 */
+.flow-compact { display: flex; flex-direction: column; gap: var(--space-2); }
+.flow-compact h3 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-medium); }
 .summary-row {
   display: grid; grid-template-columns: var(--summary-label-width) minmax(0, 1fr); gap: var(--space-3);
-  font-size: var(--text-xs); line-height: var(--text-xs-line);
+  font-size: var(--text-sm); line-height: var(--text-sm-body-line);
 }
+.flow-compact .summary-row { display: flex; flex-direction: column; gap: 0; }
+.flow-compact .summary-row > :first-child { color: var(--color-faint); }
+.flow-compact .summary-row > :last-child { font-size: var(--text-md); line-height: var(--text-md-line); }
 
 /* 답변 확인·결과 문서 */
-.confirm { padding: var(--space-8); gap: var(--space-6); }
+.confirm { padding: var(--space-8); gap: var(--space-4); }
+/* C04 1448:2171 단계 표시 14/20 Medium, 설명 16/26 secondary */
+/* 패널 맨 위 단계 표시(C06 '06 / 06 · 결과 검토' Medium 14/20 secondary) — 질문 카드는 따로 */
+.app-main > .card:not(.question-card) > .small:first-child, .document .doc-title > .small { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); color: var(--color-muted); }
+/* 섹션 이름(C04 '지금까지 답한 내용' Bold 18/28) */
+.confirm .criteria > .small:first-child { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); color: var(--color-heading); }
+/* 패널 맨 아래 되돌아가기 한 개는 오른쪽 정렬·글자 폭(C07 1448:2890 행동 줄) */
+.app-main > .card > .btn:last-child { width: auto; align-self: flex-end; }
+/* 패널 안 묶음 이름(C07 1448:2890 '재생성 안내' Medium 18/28) */
+.app-main > .card > .stack8 > .label:first-child { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-medium); }
+/* 이어 갈 과제 카드 설명 16/26(C01 과제 카드와 같은 위계) */
+.next-tasks > li > .small.muted { font-size: var(--text-md); line-height: var(--text-md-line); }
+.next-tasks > li > .small:not(.muted) { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-muted); }
+.confirm > .muted { font-size: var(--text-md); line-height: var(--text-md-line); }
+.confirm .notice h2 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); letter-spacing: 0; }
 /* 답 행마다 옅은 상자: 위에 작은 라벨, 아래 굵은 값 */
 .confirm .criteria { padding: 0; background: none; gap: var(--space-3); }
 /* C04 1448:2171 답변 행: canvas·R16·패딩 16/20, 라벨 14/22, 값 Medium 18/28 */
@@ -158,28 +199,29 @@
 .recent { display: flex; align-items: center; gap: var(--space-6); }
 .recent .btn { width: var(--list-action-width); }
 
-/* 내 작업·결과물: R01 1448:4170 작업 패널(W936·R24·패딩 32) 안에 결과 행 상자 */
+/* 내 작업·결과물: R01 1448:4170 작업 패널(W936·R24·패딩 32) 안에 결과 행 상자, 행 사이 24 */
 .list { gap: var(--space-6); }
 .app-main > .list {
   padding: var(--space-8); background: var(--color-surface);
-  border: var(--line-width) solid var(--color-panel-line); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel);
+  border: var(--line-width) solid var(--color-panel-line); border-radius: var(--radius-panel); box-shadow: var(--shadow-floating);
 }
 .list > .muted { line-height: var(--text-sm-body-line); color: var(--color-faint); }
 .listitem { display: flex; align-items: center; gap: var(--space-6); }
 .listitem h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); }
-.listitem .btn { width: var(--list-action-width); }
+.listitem .item-buttons { width: var(--list-action-width); flex: none; }
+.listitem > .grow > .muted { font-size: var(--text-md); line-height: var(--text-md-line); }
 .empty { align-items: center; text-align: center; padding: var(--space-8); }
 
 /* 결과 이미지·근거 검토 */
 .document-image {
   display: grid; grid-template-columns: minmax(var(--image-slot-min), var(--image-slot-max)) minmax(0, 1fr);
   gap: var(--space-6); align-items: center; margin: var(--space-1) 0 var(--space-2); padding: var(--space-4);
-  border: var(--line-width) solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface);
+  border: var(--line-width) solid var(--color-line); border-radius: var(--radius-card); background: var(--color-surface);
 }
 .image-slot {
   aspect-ratio: 16 / 9; min-width: 0; overflow: hidden;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-1);
-  background: var(--color-soft); border: var(--line-width) dashed var(--color-muted); border-radius: var(--radius-sm);
+  background: var(--color-soft); border: var(--line-width) dashed var(--color-line); border-radius: var(--radius-button);
 }
 .image-slot:has(> img) { border: 0; }
 .image-slot img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -193,15 +235,15 @@
 .source-card { padding: var(--space-6); gap: var(--space-2); }
 .source-card h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); }
 .source-card .btn { align-self: flex-start; }
-.evidence-record { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-soft); }
+.evidence-record { padding: var(--space-4); border-radius: var(--radius-card); background: var(--color-soft); }
 .evidence-record a { color: var(--color-muted); }
 
-/* 미확인 정보·문구 수정 */
-.info-panel { background: var(--color-soft); border-radius: var(--radius-md); padding: var(--space-3); }
-.info-panel h3 { font-size: var(--text-sm); line-height: var(--text-sm-line); }
-.info-panel p { font-size: var(--text-xs); line-height: var(--text-xs-line); }
-.info-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin-top: var(--space-1); }
-.info-actions .btn { padding: var(--space-2); font-size: var(--text-note); min-width: 0; width: 100%; }
+/* 오른쪽 패널 안 정보 묶음(C06 1448:2799 '확인할 내용'): 제목 Medium 18/28, 본문 14/22, 버튼은 전체 폭 */
+.info-panel { display: flex; flex-direction: column; padding-top: var(--space-4); border-top: var(--line-width) solid var(--color-line); }
+.info-panel h3 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-medium); }
+.info-panel p { font-size: var(--text-sm); line-height: var(--text-sm-body-line); }
+.info-actions { display: flex; flex-direction: column; gap: var(--space-3); margin-top: var(--space-1); }
+.info-actions .btn { width: 100%; }
 .applied-info { font-size: var(--text-xs); }
 .dialog {
   color: var(--color-ink);
@@ -212,44 +254,46 @@
   border-radius: var(--radius-modal);
   overflow: auto;
   background: var(--color-surface);
-  box-shadow: var(--shadow-raised);
+  box-shadow: var(--shadow-floating);
 }
 /* M01 1448:8699·M02 1448:8756 모달 제목 Bold 24/36 -1% */
 .dialog h2 { font-size: var(--text-xl); line-height: var(--text-xl-line); font-weight: var(--font-bold); }
 .dialog::backdrop { background: var(--color-backdrop); }
+/* 입력 칸 = C07 1448:2890 입력 폼: 라벨 Medium 14/20 위, 입력 48 높이·R16·테두리 line·글자 16/26 */
 .field-row {
   display: grid;
-  grid-template-columns: var(--field-label-width) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
-  align-items: center;
-  padding: var(--space-3);
-  background: var(--color-soft);
-  border: var(--line-width) solid var(--color-line);
-  border-radius: var(--radius-md);
 }
-.field-row label { font-size: var(--text-sm); }
+.field-row label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
 .field-row > input {  /* 값 입력칸만(비공개 체크박스는 .privacy-toggle 안이라 제외) */
-  padding: 10px var(--space-3);
+  min-height: var(--control-height);
+  padding: 11px var(--space-4);
   border: var(--line-width) solid var(--color-line);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-input);
   min-width: 0;
   width: 100%;
   background: var(--color-surface);
   font: inherit;
+  font-size: var(--text-md);
+  line-height: var(--text-md-line);
 }
+.field-row > input::placeholder { color: var(--color-faint); }
 /* 버튼 줄과 비공개 체크는 라벨 칸까지 가로로 쓰는 한 줄(왼쪽 정렬, 모자라면 줄바꿈) */
-.field-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--space-2) var(--space-4); }
+.field-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--space-3) var(--space-4); }
 .field-actions { display: flex; gap: var(--space-2); }
-.dialog-footer { position: sticky; bottom: calc(-1 * var(--space-8)); background: var(--color-surface); padding-top: var(--space-3); }
+/* 모달 행동 줄(M02 1448:8756): 오른쪽 정렬, 주 행동 먼저, 사이 12 */
+.dialog-footer { position: sticky; bottom: calc(-1 * var(--space-8)); justify-content: flex-end; flex-wrap: wrap; background: var(--color-surface); padding-top: var(--space-3); }
+.dialog h2 + .muted, .dialog h2 + p { font-size: var(--text-md); line-height: var(--text-md-line); color: var(--color-muted); }
 .guide-list { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-1); }
 .edit-card { padding: var(--space-8); }
 .edit-card .composer { box-shadow: none; }
 
 /* 저장 완료·버전 보기 */
-.saved { padding: var(--space-8); gap: var(--space-6); }
-.saved-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-3); }
-/* 자식 버튼과 내려받기 메뉴(세로 flex)가 같은 기준 폭을 나눠 가진다. 메뉴 안 버튼에는 걸지 않는다(세로 flex에서 flex-basis는 높이가 된다). */
-.saved-actions > .btn, .saved-actions > .download-menu { flex: 1 1 var(--saved-action-basis); }
+/* 저장 완료 = R02 1448:4237 성격: 패딩 32, 행동은 오른쪽 정렬·글자 폭 */
+.saved { padding: var(--space-8); gap: var(--space-4); }
+.saved > .muted { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
+.saved-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: var(--space-3); }
 .version-notice { display: flex; align-items: center; gap: var(--space-3); }
 
 /* 흐름 안내 */
@@ -282,13 +326,11 @@
   padding: var(--space-5) var(--space-6); border: var(--line-width) solid var(--color-accent);
   border-radius: var(--radius-card); background: var(--color-surface);
 }
-.stale-banner h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); }
-.stale-banner p { font-size: var(--text-sm); }
+.stale-banner h2 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-medium); letter-spacing: 0; }
+.stale-banner p { font-size: var(--text-sm); line-height: var(--text-sm-body-line); }
 
 @container app (max-width: 1099px) {
   .stale-banner { flex-direction: column; align-items: stretch; }
-  .mode-grid { grid-template-columns: minmax(0, 1fr); }
-  .mode-card { min-height: 0; }
 }
 
 @container app (max-width: 719px) {
@@ -301,18 +343,15 @@
   .edit-card, .dialog { padding: var(--space-5); }
   .field-row { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .dialog-footer { bottom: calc(-1 * var(--space-5)); }
-  .mode-view > .row { flex-wrap: wrap; }
-  .mode-view > .row .grow { flex-basis: 100%; }
   .taskgrid, .next-tasks { grid-template-columns: minmax(0, 1fr); gap: var(--space-4); }
   .next-tasks > li .btn { align-self: stretch; }
   .screen-title { font-size: var(--text-2xl); line-height: var(--text-2xl-line); }
   .question-card, .confirm, .document { padding: var(--space-5); }
   .evidence, .source-card { padding: var(--space-5); }
   .source-card .btn { align-self: stretch; }
-  .help-row { flex-direction: column; }
-  .help-row .btn { flex: none; width: 100%; }
   .composer .row { flex-wrap: wrap; }
-  .composer .send { width: 100%; }
+  .composer-actions { width: 100%; flex-direction: column; }
+  .composer-actions .btn { width: 100%; }
   .listitem, .recent { flex-direction: column; align-items: stretch; gap: var(--space-4); }
   .listitem .btn, .recent .btn { width: 100%; }
   .version-notice { flex-wrap: wrap; }
@@ -339,7 +378,6 @@
 .next-tasks > li { padding: var(--space-4); border-radius: var(--radius-card); }
 .next-tasks > li h2 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); letter-spacing: 0; }
 .next-tasks > li .btn { margin-top: auto; align-self: flex-end; }
-.mode-card { padding: var(--space-5); border-radius: var(--radius-lg); }
 /* 목록 상자(R01 1448:4170 결과 행: R16·패딩 16, 제목 Medium 18/28) */
 .listitem, .source-card { padding: var(--space-4); border-radius: var(--radius-card); }
 .listitem h2, .source-card h2 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-medium); letter-spacing: 0; }

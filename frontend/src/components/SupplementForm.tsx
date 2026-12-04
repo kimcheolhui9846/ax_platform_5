@@ -71,11 +71,11 @@ export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props
       })}
       <p className="small muted">직접 입력한 정보예요. 예시를 골라도 사실인지 확인한 것은 아니에요.</p>
       <div className="row dialog-footer">
+        <button type="submit" className="btn primary" disabled={busy}>
+          입력 내용 저장
+        </button>
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소
-        </button>
-        <button type="submit" className="btn primary grow" disabled={busy}>
-          입력 내용 저장
         </button>
       </div>
     </form>

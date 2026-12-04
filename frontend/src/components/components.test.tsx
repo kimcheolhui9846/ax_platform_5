@@ -43,6 +43,16 @@ describe("Composer", () => {
     expect(html("향초", false)).toContain('<button type="submit" class="btn primary send">');
   });
 
+  it("보내기 줄에서 보내기 버튼 뒤에 함께 둘 버튼을 그린다(C03 1448:1112 행동 버튼)", () => {
+    const rendered = renderToString(
+      <Composer label="내 생각" value="" placeholder="적어 주세요" rows={2} maxLength={100} submitLabel="전송" busy={false} onChange={noop} onSubmit={noop} actions={<button type="button">더 보기</button>} />,
+    );
+    const row = rendered.slice(rendered.indexOf('class="composer-actions"'));
+    expect(row.indexOf("전송")).toBeGreaterThan(-1);
+    expect(row.indexOf("더 보기")).toBeGreaterThan(row.indexOf("전송"));
+    expect(rendered.lastIndexOf("</form>")).toBeGreaterThan(rendered.indexOf("더 보기"));
+  });
+
   it("라벨이 입력창을 가리킨다", () => {
     const rendered = html("", false);
     const id = /<label for="([^"]+)"/.exec(rendered)?.[1];
@@ -56,6 +66,14 @@ describe("QuestionCard", () => {
     renderToString(
       <QuestionCard question={question} help={help} helpOpen={helpOpen} glossary={[]} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
+
+  it("다른 예시·모르겠어요는 답변 상자의 보내기 뒤에, 초안 만들기는 상자 밖 아래 줄에 둔다(C03 1448:1112)", () => {
+    const html = card();
+    const formEnd = html.indexOf("</form>");
+    expect(html.indexOf("전송")).toBeLessThan(html.indexOf("아직 모르겠어요"));
+    expect(html.indexOf("아직 모르겠어요")).toBeLessThan(formEnd);
+    expect(html.indexOf("현재 정보로 초안 만들기")).toBeGreaterThan(formEnd);
+  });
 
   it("요청·제목·선택지·도움 버튼을 그린다", () => {
     const html = card();
@@ -172,6 +190,12 @@ describe("FlowPanel", () => {
     expect(html.match(/답변 수정"/g)).toHaveLength(2);
     expect(html).toContain('aria-label="사용자 답변 수정"');
     expect(html).not.toContain("← 이전 단계");
+  });
+
+  it("항목마다 단계 표시를 붙인다: 요청·답한·미정은 완료, 지금은 진행 중, 예정·확인은 대기(C03 연결형 흐름)", () => {
+    const states = [...panel(false, null).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]);
+    expect(states).toEqual(["complete", "complete", "complete", "current", "upcoming", "upcoming"]);
+    expect([...panel(true, null).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]).at(-1)).toBe("current");
   });
 
   it("답변 확인 화면에서는 확인이 현재 단계다", () => {

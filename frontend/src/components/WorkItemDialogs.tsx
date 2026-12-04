@@ -25,11 +25,11 @@ export function RenameForm({ titleId, name, busy, onSave, onCancel }: FormProps 
         onChange={(event) => setText(event.target.value)}
       />
       <div className="row dialog-footer">
+        <button type="submit" className="btn primary" disabled={busy || !canRename(text)}>
+          저장
+        </button>
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소
-        </button>
-        <button type="submit" className="btn primary grow" disabled={busy || !canRename(text)}>
-          저장
         </button>
       </div>
     </form>
@@ -43,11 +43,11 @@ export function DeleteConfirm({ titleId, name, busy, onDelete, onCancel }: FormP
       <h2 id={titleId}>{`"${name}" 작업을 삭제할까요?`}</h2>
       <p className="muted">질문·결과·저장한 버전이 모두 지워지고 되돌릴 수 없어요.</p>
       <div className="row dialog-footer">
+        <button type="button" className="btn primary" disabled={busy} onClick={onDelete}>
+          삭제
+        </button>
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소
-        </button>
-        <button type="button" className="btn primary grow" disabled={busy} onClick={onDelete}>
-          삭제
         </button>
       </div>
     </div>

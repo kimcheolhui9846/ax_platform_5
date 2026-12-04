@@ -38,6 +38,21 @@ export function flowStatusLabel(status: FlowStatus): string {
   return STATUS_LABEL[status];
 }
 
+export type StepState = "complete" | "current" | "upcoming";
+
+const STEP_STATE: Record<FlowStatus, StepState> = {
+  answered: "complete",
+  skipped: "complete",
+  current: "current",
+  upcoming: "upcoming",
+  paused: "upcoming",
+};
+
+/** 흐름 항목 옆 단계 표시: 물어본 질문은 완료, 지금 질문은 진행 중, 아직 묻지 않았거나 다시 물을 질문은 대기. */
+export function stepState(status: FlowStatus): StepState {
+  return STEP_STATE[status];
+}
+
 /** 흐름 패널 번호. 01은 요청 정리라 질문은 02부터다. */
 export function flowNumber(index: number): string {
   return String(index + 2).padStart(2, "0");

@@ -26,6 +26,7 @@ a:not(.btn) { color: var(--color-muted); }
   border: var(--border-width) solid var(--color-line); border-radius: var(--radius-button);
   background: var(--color-surface); color: var(--color-ink);
   font-weight: var(--font-medium); font-size: var(--text-sm); line-height: var(--text-sm-line);
+  min-width: var(--button-min-width); /* 최소 너비 120, 기본 Hug */
   text-align: center; text-decoration: none; white-space: normal; flex-shrink: 0;
 }
 .btn:enabled:hover { border-color: var(--color-accent); color: var(--color-accent); }
@@ -34,8 +35,8 @@ a:not(.btn) { color: var(--color-muted); }
 .btn.primary:enabled:hover { background: var(--color-accent-hover); border-color: var(--color-accent-hover); color: var(--color-on-accent); }
 .btn.primary:enabled:active { background: var(--color-accent-pressed); border-color: var(--color-accent-pressed); color: var(--color-on-accent); }
 .btn:disabled { background: var(--color-disabled); color: var(--color-on-disabled); border-color: var(--color-disabled); }
-.btn.compact { min-height: var(--control-height-compact); padding: 6px var(--space-3); font-size: var(--text-xs); }
-.btn.textbtn { min-height: 28px; padding: 2px 6px; border: 0; background: none; font-size: var(--text-xs); text-decoration: underline; }
+.btn.compact { min-width: 0; min-height: var(--control-height-compact); padding: 6px var(--space-3); font-size: var(--text-xs); }
+.btn.textbtn { min-width: 0; min-height: 28px; padding: 2px 6px; border: 0; background: none; font-size: var(--text-xs); text-decoration: underline; }
 .btn.textbtn:enabled:active { background: none; }
 .btn.full { width: 100%; }
 select {
@@ -71,7 +72,7 @@ select:disabled { background: var(--color-disabled); color: var(--color-on-disab
   position: fixed; bottom: var(--space-6); left: 50%; transform: translateX(-50%);
   padding: 13px var(--space-5); border-radius: var(--radius-md);
   background: var(--color-ink); color: var(--color-on-accent);
-  z-index: 30; max-width: calc(100% - var(--space-10)); box-shadow: var(--shadow-toast);
+  z-index: 30; max-width: calc(100% - var(--space-10)); box-shadow: var(--shadow-dropdown);
 }
 .toast[hidden] { display: none; }
 

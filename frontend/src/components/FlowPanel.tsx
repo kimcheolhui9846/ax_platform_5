@@ -1,5 +1,6 @@
 import type { FlowItem } from "../api/types";
-import { flowNote, flowNumber, flowStatusLabel, isEditable } from "../lib/flowView";
+import { flowNote, flowNumber, flowStatusLabel, isEditable, stepState } from "../lib/flowView";
+import { StepIndicator } from "./StepIndicator";
 
 type Props = {
   modeLabel: string;
@@ -19,16 +20,20 @@ export function FlowPanel({ modeLabel, position, request, flow, atConfirm, busy,
       <h2>질문과 답변 흐름</h2>
       <p className="muted">{`${modeLabel} · ${position}`}</p>
       <div className="flow-item">
-        <p className="label">01 요청 정리 · 완료</p>
+        <div className="flow-head">
+          <StepIndicator state="complete" />
+          <p className="label">01 요청 정리 · 완료</p>
+        </div>
         <p>{request}</p>
       </div>
       {flow.map((item, index) => (
         <div
           key={item.field}
-          className={item.status === "current" ? "flow-item is-current" : "flow-item"}
+          className={`flow-item is-${stepState(item.status)}`}
           aria-current={item.status === "current" ? "step" : undefined}
         >
-          <div className="row">
+          <div className="flow-head">
+            <StepIndicator state={stepState(item.status)} />
             <p className="label grow">{`${flowNumber(index)} ${item.label} · ${flowStatusLabel(item.status)}`}</p>
             {isEditable(item) && (
               <button
@@ -46,8 +51,11 @@ export function FlowPanel({ modeLabel, position, request, flow, atConfirm, busy,
           <p className="muted">{flowNote(item)}</p>
         </div>
       ))}
-      <div className="flow-item">
-        <p className="label">{`${atConfirm ? "현재" : "다음"} · 답변 확인 → 초안 만들기`}</p>
+      <div className={atConfirm ? "flow-item is-current" : "flow-item"}>
+        <div className="flow-head">
+          <StepIndicator state={atConfirm ? "current" : "upcoming"} />
+          <p className="label">{`${atConfirm ? "현재" : "다음"} · 답변 확인 → 초안 만들기`}</p>
+        </div>
         <p className="muted">아직 정하지 않은 정보는 미정으로 남겨 두고 초안을 만들 수 있어요.</p>
       </div>
       {onPrevious && (
