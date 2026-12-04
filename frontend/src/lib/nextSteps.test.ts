@@ -4,32 +4,43 @@ import { makeSession } from "../testing/factories";
 import { FINISH_OLD_VERSION_HINT, FINISH_STALE_HINT, nextSteps, nextTaskRows, refineItems } from "./nextSteps";
 
 describe("nextSteps", () => {
-  it("마무리 전: 마무리가 주 버튼이고 세 갈래가 모두 열린다", () => {
-    const steps = nextSteps(makeSession({ has_result: true }), false, true);
+  it("저장 전: 저장이 주 버튼이라 세 갈래는 모두 보조 버튼이고 모두 열린다", () => {
+    const steps = nextSteps(makeSession({ has_result: true }), false, true, false);
     expect(steps.map((s) => s.action)).toEqual(["finish", "refine", "other"]);
-    expect(steps[0]).toMatchObject({ label: "이 과제 마무리", primary: true, disabled: false, hint: null });
+    expect(steps[0]).toMatchObject({ label: "이 과제 마무리", primary: false, disabled: false, hint: null });
+    expect(steps.some((s) => s.primary)).toBe(false);
+  });
+
+  it("보는 버전을 저장했으면 마무리가 주 버튼이다", () => {
+    const steps = nextSteps(makeSession({ has_result: true }), false, true, true);
+    expect(steps.map((s) => s.primary)).toEqual([true, false, false]);
+  });
+
+  it("저장했어도 결과가 낡았거나 지난 버전이면 마무리는 주 버튼이 아니다", () => {
+    expect(nextSteps(makeSession({ has_result: true, result_stale: true }), false, true, true)[0].primary).toBe(false);
+    expect(nextSteps(makeSession({ has_result: true }), false, false, true)[0].primary).toBe(false);
   });
 
   it("결과가 낡았으면 마무리를 막고 이유를 보인다", () => {
-    const [finish] = nextSteps(makeSession({ has_result: true, result_stale: true }), false, true);
+    const [finish] = nextSteps(makeSession({ has_result: true, result_stale: true }), false, true, false);
     expect(finish).toMatchObject({ disabled: true, hint: FINISH_STALE_HINT });
   });
 
   it("지난 버전을 보는 중이면 마무리를 막고 최신 버전에서 하라고 알린다", () => {
-    const [finish] = nextSteps(makeSession({ has_result: true }), false, false);
+    const [finish] = nextSteps(makeSession({ has_result: true }), false, false, false);
     expect(finish).toMatchObject({ disabled: true, hint: FINISH_OLD_VERSION_HINT });
-    const [done] = nextSteps(makeSession({ has_result: true, finished: true }), false, false);
+    const [done] = nextSteps(makeSession({ has_result: true, finished: true }), false, false, false);
     expect(done).toMatchObject({ label: "마무리했어요", disabled: true });
   });
 
   it("마무리했으면 마무리 버튼은 표시만 하고 다른 과제가 주 버튼이다", () => {
-    const steps = nextSteps(makeSession({ has_result: true, finished: true }), false, true);
+    const steps = nextSteps(makeSession({ has_result: true, finished: true }), false, true, true);
     expect(steps[0]).toMatchObject({ label: "마무리했어요", disabled: true, primary: false });
     expect(steps[2].primary).toBe(true);
   });
 
   it("요청을 기다리는 동안은 모두 막는다", () => {
-    expect(nextSteps(makeSession({ has_result: true }), true, true).every((s) => s.disabled)).toBe(true);
+    expect(nextSteps(makeSession({ has_result: true }), true, true, false).every((s) => s.disabled)).toBe(true);
   });
 });
 

@@ -68,7 +68,7 @@ type SideProps = {
   version: VersionSummary;
   heading: string;
   withSources: boolean;
-  evidence: { label: string; primary: boolean; onReview: () => void } | null;
+  evidence: { label: string; onReview: () => void } | null;
   onBeforeEvidence: (() => void) | null;
   busy: boolean;
   supplements: SupplementProps;
@@ -120,7 +120,7 @@ export function ResultSide({
       {media}
       <div className="stack8">
         {evidence && (
-          <button type="button" className={evidence.primary ? "btn primary full" : "btn full"} disabled={busy} onClick={evidence.onReview}>
+          <button type="button" className="btn textbtn" disabled={busy} onClick={evidence.onReview}>
             {evidence.label}
           </button>
         )}

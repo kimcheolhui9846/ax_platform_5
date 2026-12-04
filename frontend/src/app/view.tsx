@@ -291,7 +291,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               onChangeAnswers={editable ? () => on.edit(editable) : null}
               onContinue={on.continueQuestions}
               onDownload={download}
-              next={<NextSteps steps={nextSteps(model.session, busy, true)} onAct={stepHandler(model.result.version.version, on)} />}
+              next={<NextSteps steps={nextSteps(model.session, busy, true, model.result.version.saved)} onAct={stepHandler(model.result.version.version, on)} />}
             />
           ),
       };
@@ -319,7 +319,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
           <SavedMain
             task={model.task}
             version={model.version}
-            steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest)} onAct={stepHandler(model.version.version.version, on)} />}
+            steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest, model.version.version.saved)} onAct={stepHandler(model.version.version.version, on)} />}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
             onDownload={download}

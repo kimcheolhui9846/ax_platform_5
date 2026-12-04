@@ -12,21 +12,21 @@ const draw = (steps: ReturnType<typeof nextSteps>, onAct = vi.fn()) => expand(<N
 describe("NextSteps", () => {
   it("세 갈래 버튼을 그리고 누른 갈래를 알린다", () => {
     const onAct = vi.fn();
-    const tree = draw(nextSteps(makeSession({ has_result: true }), false, true), onAct);
+    const tree = draw(nextSteps(makeSession({ has_result: true }), false, true, false), onAct);
     click(button(tree, "이 과제 더 보완하기"));
     expect(onAct).toHaveBeenCalledWith("refine");
     expect(button(tree, "다른 과제로 이어가기").props.disabled).toBe(false);
   });
 
   it("묶음 이름은 보이는 '다음에 할 일' 글에 잇는다", () => {
-    const tree = draw(nextSteps(makeSession({ has_result: true }), false, true));
+    const tree = draw(nextSteps(makeSession({ has_result: true }), false, true, false));
     const [section] = findAll(tree, "section", () => true);
     const label = findAll(tree, "p", (element) => element.props.id === section.props["aria-labelledby"]);
     expect(label.map(textOf)).toEqual(["다음에 할 일"]);
   });
 
   it("막힌 마무리는 이유를 버튼 설명으로 잇는다", () => {
-    const tree = draw(nextSteps(makeSession({ has_result: true, result_stale: true }), false, true));
+    const tree = draw(nextSteps(makeSession({ has_result: true, result_stale: true }), false, true, false));
     const finish = button(tree, "이 과제 마무리");
     expect(finish.props.disabled).toBe(true);
     const hint = findAll(tree, "p", (element) => element.props.id === finish.props["aria-describedby"]);

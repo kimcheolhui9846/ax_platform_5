@@ -146,6 +146,19 @@ describe("renderScreen", () => {
     expect(draw({ kind: "result", task, session, result: savedResult, images: {} }).side).toContain("저장한 버전이에요");
   });
 
+  it("결과 화면 오른쪽 주 버튼은 한 번에 하나: 저장 전 저장 → 저장 뒤 마무리 → 마무리 뒤 다른 과제, 근거 검토는 글자 버튼", () => {
+    const primaries = (side: string | null | undefined) => [...(side ?? "").matchAll(/<button[^>]*class="btn primary[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    const task2 = makeTask({ evidence_sources: 2 });
+    const session = makeSession({ next_question: null, has_result: true });
+    const unsaved = draw({ kind: "result", task: task2, session, result: makeResult(), images: {} }).side;
+    expect(primaries(unsaved)).toEqual(["현재 버전 저장"]);
+    expect(unsaved).toMatch(/<button[^>]*class="btn textbtn[^"]*"[^>]*>근거 자료 검토 · 2건</);
+    const savedResult = makeResult({ version: { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true } });
+    expect(primaries(draw({ kind: "result", task: task2, session, result: savedResult, images: {} }).side)).toEqual(["이 과제 마무리"]);
+    const finished = makeSession({ next_question: null, has_result: true, finished: true });
+    expect(primaries(draw({ kind: "result", task: task2, session: finished, result: savedResult, images: {} }).side)).toEqual(["다른 과제로 이어가기"]);
+  });
+
   it("낡은 결과는 본문 위 배너, 저장·내려받기는 막고 이유를 보인다", () => {
     const stale = makeSession({ next_question: null, has_result: true, result_stale: true });
     const { main, side } = draw({ kind: "result", task, session: stale, result: makeResult(), images: {} });
@@ -159,7 +172,7 @@ describe("renderScreen", () => {
     expect(side).toMatch(/<button[^>]*disabled=""[^>]*>문서 내려받기</);
     // 다시 만들기는 본문 배너 하나뿐이다(오른쪽 패널에는 없다)
     expect(side).not.toContain("다시 만들기");
-    expect(side).not.toMatch(/btn primary[^>]*>(?!이 과제 마무리)/); // 주 버튼은 세 갈래의 마무리뿐(막혀 있다)
+    expect(side).not.toContain("btn primary"); // 오른쪽 패널에 주 버튼 없음(주 버튼은 본문 배너의 다시 만들기)
     // 막은 두 버튼은 이유 문단을 가리킨다
     const hintId = new RegExp(`<p id="([^"]+)"[^>]*>${STALE_SAVE_HINT}`).exec(side ?? "")?.[1];
     expect(hintId).toBeTruthy();

@@ -29,7 +29,7 @@ describe("근거 판단", () => {
 
   it("자료가 없는 과제는 검토 버튼이 없고, 반영 뒤에는 다시 보기다", () => {
     expect(evidenceButton(0, false)).toBeNull();
-    expect(evidenceButton(2, false)).toEqual({ label: "근거 자료 검토 · 2건", primary: true });
+    expect(evidenceButton(2, false)).toEqual({ label: "근거 자료 검토 · 2건", primary: false });
     expect(evidenceButton(2, true)).toEqual({ label: "근거 자료 다시 보기", primary: false });
   });
 
