@@ -28,3 +28,6 @@ Thumbs.db
 ~$*
 
 *.tsbuildinfo
+
+# 피그마 화면 그림(scripts/figma_pull.py --images, 용량이 커서 git에서 뺀다)
+design/*/screens/

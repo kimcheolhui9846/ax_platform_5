@@ -24,4 +24,6 @@
 
 ## 받은 디자인 기록
 
+- `2026-12-03-figma/`: 시현 Figma "개발자와 소통"(`HnvyHauYU2VpwusW2xonsx`, 2026-12-04 09:24 판)을 `scripts/figma_pull.py`로 받은 것. 최종 HF 화면 목록 `screens.json`(158개, 12-01 인계본 157개 + `1571:22884` C01 활성화), 화면별 부품 `components.json`(12-01 인계본과 같은 모양: 두 판의 부품 1,936개는 속성·크기가 모두 같다), 디자이너가 텍스트로 쓴 개발 명세 `specs/*.md`(38개: HF 섹션 01~19·전체 색인·Foundation·Component), 변수 `variables.json`(디자이너가 Figma Design Tokens 플러그인으로 내보냄, API로는 받을 수 없다). 화면 그림은 `--images`로 `screens/`에 받고 git에서 뺀다(약 63MB). 다시 받을 때: `uv run --no-project python scripts/figma_pull.py HnvyHauYU2VpwusW2xonsx design/<새 폴더> --images`(토큰은 환경 변수 `FIGMA_TOKEN`). 명세의 '기준 우선순위'(최종 HF 실제값 → 명세 실측 → 공통 가이드)와 이 저장소의 규칙(기능·문구는 앱 기준, 디자인에만 있는 기능은 만들지 않는다)을 함께 따른다.
+
 - `2026-12-01-sihyeon-handoff/`: 시현 Figma 페이지 `1448:28`의 개발 인계 패키지(157개 화면). 받은 패키지에서 큰 파일 셋은 넣지 않았다: `design/snapshot.json`(19MB, Figma 레이어 원본 데이터), `src/data/design.js`(6MB, 같은 데이터를 JS로 묶은 것), `assets/fonts/NotoSansKR-Variable.ttf`(10MB, 앱은 Google Fonts로 불러온다). 이 셋이 없어 `index.html`·`handoff.html` 프로토타입은 이 폴더만으로는 돌지 않는다. 원본은 디자이너가 보낸 패키지에 있다. 이 버전부터 **화면 모양만 맞추고 기능은 지금 앱 기준**으로 둔다(디자인에만 있는 기능은 만들지 않고, 맞지 않으면 디자인을 앱 기능에 맞춘다).
