@@ -37,6 +37,13 @@
 .work-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .work-title { font-weight: var(--font-medium); color: var(--color-heading); min-width: 0; }
 .work-head .btn { width: var(--header-action-width); }
+/* 제목 영역이 있는 본문은 본문 전체가 흰 작업 패널이다(C03 1448:1114: 위 y=127, R24·패딩 32). 안의 카드는 패널 모양을 벗는다 */
+.app-body:has(.work-head) { padding-top: var(--panel-top-offset); }
+.app-main:has(> .work-head) {
+  background: var(--color-surface); border: var(--line-width) solid var(--color-panel-line); border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating); padding: var(--space-8);
+}
+.app-main:has(> .work-head) > .card { border: 0; border-radius: 0; box-shadow: none; padding: 0; background: none; }
 /* 재고 화면 위쪽(S04 1448:6478): 경로 13 Regular 보조 글색, 제목 30 Bold 이름표색. 재고 업무 화면 폭에 맞춘다 */
 .app-header.is-page { align-items: stretch; padding: var(--space-8) var(--space-8) 0; }
 .header-page { width: 100%; max-width: var(--inventory-width); align-self: center; display: flex; flex-direction: column; gap: var(--space-5); }
@@ -87,6 +94,7 @@
   .header-tagline { display: none; }
   .header-brand { font-size: var(--text-brand-compact); line-height: var(--text-lg-line); }
   .work-head .btn { width: auto; min-height: var(--control-height-compact); }
-  .app-main > .card, .app-side > .card, .side-card { padding: var(--space-5); }
+  .app-main > .card, .app-side > .card, .side-card, .app-main:has(> .work-head) { padding: var(--space-5); }
+  .app-main:has(> .work-head) > .card { padding: 0; }
   .app-body { padding: var(--space-6) var(--space-4); }
 }

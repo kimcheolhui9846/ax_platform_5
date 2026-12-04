@@ -116,6 +116,7 @@
   --rail-item-width: 72px;
   --rail-item-height: 82px;
   --header-action-width: 160px;
+  --panel-top-offset: 27px; /* 로고 블록 아래 패널 위쪽 y=127 (C03·C06) */
   --panel-gap: 24px; /* 주 패널과 보조 패널 사이: C06·R01 (12.05 결정 2-2) */
   --panel-gap-coaching: 34px; /* C03 질문 화면: 왼쪽 끝 x=1110 → 오른쪽 시작 x=1144 */
   --side-width: 300px; /* 보조 패널 W300 */

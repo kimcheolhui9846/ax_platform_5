@@ -65,6 +65,12 @@ describe("반응형 배치", () => {
     expect(narrow).toMatch(/\.state-actions\s*\{[^}]*align-self:\s*stretch/);
   });
 
+  it("과제 이름 줄이 있는 본문은 본문 전체가 작업 패널이고 안의 카드는 패널 모양을 벗는다", () => {
+    const css = sheets["./layout.css"] ?? "";
+    expect(css).toMatch(/\.app-main:has\(> \.work-head\)\s*\{[^}]*box-shadow:\s*var\(--shadow-floating\)/);
+    expect(css).toMatch(/\.app-main:has\(> \.work-head\) > \.card\s*\{[^}]*box-shadow:\s*none/);
+  });
+
   it("뼈대가 스스로 폭 기준 컨테이너를 만든다", () => {
     const html = renderToString(
       createElement(AppShell, {
