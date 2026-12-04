@@ -147,10 +147,10 @@ export function ItemEditForm({ item, suppliers, busy, onSave, onEdited }: BusyPr
         <SupplierSelect id={`${uid}-edit-supplier`} value={f.supplierId} suppliers={suppliers} disabled={busy !== null} onChange={(supplierId) => set({ supplierId })} />
       </div>
       <div className="row inv-actions">
-        <SaveButton busy={busy} disabled={!valid} />
         <button type="button" className="btn" disabled={busy !== null} onClick={() => onSave(item.itemId, { archived: true })}>
           숨기기
         </button>
+        <SaveButton busy={busy} disabled={!valid} />
       </div>
     </form>
   );
@@ -259,10 +259,10 @@ export function PolicyForm({
       {field("lead", "배송 기간(일)", "lead")}
       {field("price", "단가(원)", "price")}
       <div className="row inv-actions">
-        <SaveButton busy={busy} disabled={request === null} />
         <button type="button" className="btn" disabled={working || p === null} onClick={() => onSuggest(item.itemId)}>
           {suggesting ? "추천 받는 중…" : "AI 추천 받기"}
         </button>
+        <SaveButton busy={busy} disabled={request === null} />
       </div>
       {p === null && <p className="small muted">보충 기준을 저장하면 AI 추천을 받을 수 있어요.</p>}
       {item.suggestion !== null && (

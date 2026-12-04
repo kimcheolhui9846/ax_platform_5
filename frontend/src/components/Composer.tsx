@@ -43,10 +43,10 @@ export function Composer({ label, value, placeholder, rows, maxLength, submitLab
       <div className="row composer-row">
         <span className="muted grow">짧게 적어도 괜찮아요.</span>
         <div className="composer-actions">
+          {actions}
           <button type="submit" className="btn primary send" disabled={busy || !text || !canSubmit}>
             {submitLabel}
           </button>
-          {actions}
         </div>
       </div>
     </form>

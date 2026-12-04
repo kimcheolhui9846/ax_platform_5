@@ -43,13 +43,13 @@ describe("Composer", () => {
     expect(html("향초", false)).toContain('<button type="submit" class="btn primary send">');
   });
 
-  it("보내기 줄에서 보내기 버튼 뒤에 함께 둘 버튼을 그린다(C03 1448:1112 행동 버튼)", () => {
+  it("보내기 줄에서 함께 둘 보조 버튼을 보내기(주 버튼) 앞에 그린다(C03 1448:1112 행동 버튼)", () => {
     const rendered = renderToString(
       <Composer label="내 생각" value="" placeholder="적어 주세요" rows={2} maxLength={100} submitLabel="전송" busy={false} onChange={noop} onSubmit={noop} actions={<button type="button">더 보기</button>} />,
     );
     const row = rendered.slice(rendered.indexOf('class="composer-actions"'));
     expect(row.indexOf("전송")).toBeGreaterThan(-1);
-    expect(row.indexOf("더 보기")).toBeGreaterThan(row.indexOf("전송"));
+    expect(row.indexOf("더 보기")).toBeLessThan(row.indexOf("전송"));
     expect(rendered.lastIndexOf("</form>")).toBeGreaterThan(rendered.indexOf("더 보기"));
   });
 
@@ -67,11 +67,11 @@ describe("QuestionCard", () => {
       <QuestionCard question={question} help={help} helpOpen={helpOpen} glossary={[]} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
 
-  it("다른 예시·모르겠어요는 답변 상자의 보내기 뒤에, 초안 만들기는 상자 밖 아래 줄에 둔다(C03 1448:1112)", () => {
+  it("다른 예시·모르겠어요는 답변 상자의 보내기 앞에(보조 → 주), 초안 만들기는 상자 밖 아래 줄에 둔다(C03 1448:1112)", () => {
     const html = card();
     const formEnd = html.indexOf("</form>");
-    expect(html.indexOf("전송")).toBeLessThan(html.indexOf("아직 모르겠어요"));
-    expect(html.indexOf("아직 모르겠어요")).toBeLessThan(formEnd);
+    expect(html.indexOf("아직 모르겠어요")).toBeLessThan(html.indexOf("전송"));
+    expect(html.indexOf("전송")).toBeLessThan(formEnd);
     expect(html.indexOf("현재 정보로 초안 만들기")).toBeGreaterThan(formEnd);
   });
 

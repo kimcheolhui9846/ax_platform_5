@@ -36,6 +36,16 @@ export function ConfirmScreen({ task, session, busy, onAct, onChangeAnswers, onB
         <h2>{task.deliverable}</h2>
       </div>
       <div className="confirm-actions">
+        {onBackToQuestion && (
+          <button type="button" className="btn" disabled={busy} onClick={onBackToQuestion}>
+            남은 질문에 마저 답하기
+          </button>
+        )}
+        {onChangeAnswers && (
+          <button type="button" className="btn" disabled={busy} onClick={onChangeAnswers}>
+            답변 바꿀게요
+          </button>
+        )}
         {confirmActions(session).map((action) => {
           const { label, disabled } = actionState(action, busy, session.can_generate);
           return (
@@ -50,16 +60,6 @@ export function ConfirmScreen({ task, session, busy, onAct, onChangeAnswers, onB
             </button>
           );
         })}
-        {onBackToQuestion && (
-          <button type="button" className="btn" disabled={busy} onClick={onBackToQuestion}>
-            남은 질문에 마저 답하기
-          </button>
-        )}
-        {onChangeAnswers && (
-          <button type="button" className="btn" disabled={busy} onClick={onChangeAnswers}>
-            답변 바꿀게요
-          </button>
-        )}
       </div>
     </section>
   );

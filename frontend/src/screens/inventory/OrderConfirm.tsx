@@ -48,11 +48,11 @@ export function OrderConfirm({ model, busy, on }: Props) {
         <p className="muted">{`배송지 ${model.address}`}</p>
       )}
       <div className="row inv-actions">
-        <button type="button" className="btn primary" disabled={!model.canSubmit || busy !== null} onClick={on.onPlace}>
-          {busy === "order" ? "주문 중…" : "주문하기"}
-        </button>
         <button type="button" className="btn" disabled={busy !== null} onClick={on.onCancel}>
           취소
+        </button>
+        <button type="button" className="btn primary" disabled={!model.canSubmit || busy !== null} onClick={on.onPlace}>
+          {busy === "order" ? "주문 중…" : "주문하기"}
         </button>
       </div>
     </section>

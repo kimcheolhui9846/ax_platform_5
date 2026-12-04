@@ -67,11 +67,11 @@ function PendingItem({ row, busy, on }: { row: PendingRow; busy: InventoryCall |
         <span className="muted">{row.createdText}</span>
       </div>
       <div className="row inv-actions">
-        <button type="button" className="btn primary" aria-label={`${row.name} 주문하기`} disabled={busy !== null} onClick={() => on.onConfirmPending(row.pendingId)}>
-          {busy === "order" ? "주문 중…" : "주문하기"}
-        </button>
         <button type="button" className="btn" aria-label={`${row.name} 넘기기`} disabled={busy !== null} onClick={() => on.onDismissPending(row.pendingId)}>
           {busy === "resolve" ? "처리 중…" : "넘기기"}
+        </button>
+        <button type="button" className="btn primary" aria-label={`${row.name} 주문하기`} disabled={busy !== null} onClick={() => on.onConfirmPending(row.pendingId)}>
+          {busy === "order" ? "주문 중…" : "주문하기"}
         </button>
       </div>
     </li>
@@ -90,11 +90,6 @@ function HoldItem({ hold, busy, on }: { hold: HoldRow; busy: InventoryCall | nul
       </div>
       {hold.reordered && <p className="muted">새 단가로 다시 주문했어요. 확인했으면 해결로 표시해 주세요.</p>}
       <div className="row inv-actions">
-        {hold.canReview && (
-          <button type="button" className="btn primary" disabled={busy !== null} onClick={() => on.onReviewHold(hold.holdId)}>
-            새 단가로 다시 주문
-          </button>
-        )}
         {hold.canRefresh && orderId !== null && (
           <button type="button" className="btn" disabled={busy !== null} onClick={() => on.onRefreshOrder(orderId)}>
             {busy === "refresh" ? "확인 중…" : "다시 확인"}
@@ -103,6 +98,11 @@ function HoldItem({ hold, busy, on }: { hold: HoldRow; busy: InventoryCall | nul
         <button type="button" className="btn" disabled={busy !== null} onClick={() => on.onResolveHold(hold.holdId)}>
           {busy === "resolve" ? "처리 중…" : "해결로 표시"}
         </button>
+        {hold.canReview && (
+          <button type="button" className="btn primary" disabled={busy !== null} onClick={() => on.onReviewHold(hold.holdId)}>
+            새 단가로 다시 주문
+          </button>
+        )}
       </div>
     </li>
   );
