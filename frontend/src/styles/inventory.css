@@ -25,7 +25,7 @@
 .inv-tab[aria-current="page"]::before { content: "✓" / ""; margin-right: var(--space-2); }
 
 /* 입력: 높이 48·R16·테두리 box-line·안내 글 placeholder (S04 1448:6478 검색 칸, S02 패널 입력) */
-.inv input:not([type="checkbox"]):not([type="radio"]), .inv select {
+.inv :where(input:not([type="checkbox"]):not([type="radio"]), select) {
   min-height: var(--control-height); padding: 0 var(--space-4);
   border: var(--line-width) solid var(--color-box-line); border-radius: var(--radius-input);
   background: var(--color-surface); color: var(--color-ink); font-size: var(--text-md); line-height: var(--text-md-line);
@@ -100,7 +100,7 @@
 /* 하루 마감 수량 줄(S05 1448:6996): 품목 이름(굵게)·지난 수량(보조 글)과 입력 칸 H38 */
 .inv-count { display: flex; align-items: center; gap: var(--space-3); }
 .inv-count > label { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
-.inv-count > input { flex: 0 1 auto; min-width: 0; min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
+.inv-count > input { flex: 0 1 var(--inventory-count-width); min-width: 0; min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
 .inv-count-list { list-style: none; margin: 0; padding: 0; background: var(--color-surface); }
 .inv-count-list > li { min-height: var(--inventory-row-height); padding: var(--space-3) var(--space-6); }
 .inv-count > label > span:first-child { font-weight: var(--font-bold); color: var(--color-heading); }
@@ -150,3 +150,13 @@
 @container app (max-width: 419px) {
   .inv-summary { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* 이상 수량 확인 카드 목록·카드 안 한 줄 입력(조정 수량·사유)은 표 안 입력과 같은 H38·R8 */
+.inv ul.stack, .inv ul.stack8 { list-style: none; margin: 0; padding: 0; }
+.inv .card .row > input { min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); }
+
+/* 2열의 왼쪽 표는 열이 많아 안쪽 여백을 줄인다(첫 열만 24) */
+.inv-split-main .data-table th, .inv-split-main .data-table td { padding: 0 var(--space-3); }
+.inv-split-main .data-table th:first-child, .inv-split-main .data-table td:first-child { padding-inline-start: var(--space-6); }
+.inv .card.stack8 { gap: var(--space-2); }
+.inv .inv-order-line > input[inputmode] { min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
