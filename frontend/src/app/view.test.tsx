@@ -7,7 +7,7 @@ import { NOOP_HANDLERS } from "../preview/handlers";
 import { TASKS } from "../preview/fixtures";
 import { makeContext, makeFlowItem, makeForm, makeQuestion, makeResult, makeSession, makeSessionSummary, makeTask, makeVersionView } from "../testing/factories";
 import type { ScreenModel } from "./screenModel";
-import { AppView, pageTitle, projectOf, renderScreen } from "./view";
+import { AppView, pageTitle, projectOf, renderScreen, workHeadOf } from "./view";
 
 const task = makeTask();
 const form = makeForm();
@@ -298,6 +298,13 @@ describe("AppView", () => {
 });
 
 describe("projectOf·pageTitle", () => {
+  it("workHeadOf: 요청 화면과 과제 밖은 제목 줄이 없고 다른 과제 화면은 있다", () => {
+    const request = { kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false } as const;
+    expect(workHeadOf(request, false, () => {})).toBeNull();
+    expect(workHeadOf({ kind: "home", tasks: [], sessions: [] }, false, () => {})).toBeNull();
+    expect(workHeadOf({ kind: "confirm", task, session: makeSession() }, true, () => {})).toMatchObject({ title: "상품기획", pickDisabled: true });
+  });
+
   it("과제 화면은 과제 이름", () => {
     expect(projectOf({ kind: "home", tasks: [], sessions: [] })).toBeNull();
     expect(projectOf({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("상품기획");

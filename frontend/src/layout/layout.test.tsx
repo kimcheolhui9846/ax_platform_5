@@ -55,6 +55,16 @@ describe("AppShell", () => {
     expect(html.indexOf("work-head")).toBeLessThan(html.indexOf("본문</p>"));
   });
 
+  it("단일 폼(요청)은 로고를 내리는 표시만 달고 작업 패널 제목 줄은 없다", () => {
+    const html = renderToString(
+      <AppShell rail={{ items: railItems("home", new Set(["home"])), onNavigate: noop }} header={{ page: null, single: true }}>
+        <p>요청</p>
+      </AppShell>,
+    );
+    expect(html).toContain('class="app-header is-single"');
+    expect(html).not.toContain("work-head");
+  });
+
   it("과제 밖이면 작업 패널 제목 영역이 없다", () => {
     const html = renderToString(
       <AppShell rail={{ items: railItems("home", new Set(["home"])), onNavigate: noop }} header={{ page: null }}>

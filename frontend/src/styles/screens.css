@@ -28,6 +28,7 @@
   background: var(--color-surface); border: var(--line-width) solid var(--color-panel-line);
   border-radius: var(--radius-panel); box-shadow: var(--shadow-floating);
 }
+.request-footer { display: flex; justify-content: center; gap: var(--space-3); }
 /* C02 글자 실측: 과제 이름 14/22 faint */
 .request-task { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
 .request-head { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); text-align: center; }

@@ -19,6 +19,7 @@ type Props = {
   acknowledged: boolean; // 외부 전송 안내를 확인했는지
   guideAutoOpen: boolean; // 처음 온 과제라 소개 창을 자동으로 연다
   busy: boolean;
+  onPickTask: () => void; // 패널 맨 아래 '과제 선택'
   onGuideClosed: () => void;
   onAcknowledge: (acknowledged: boolean) => void;
   onExcludeContext: () => void;
@@ -28,7 +29,7 @@ type Props = {
 };
 
 /** 01 내 요청: 하고 싶은 이야기를 쓰고 코칭 방식을 골라 시작한다. 글은 초안으로 남고, '코칭 시작'이 세션을 만든다. */
-export function RequestScreen({ task, form, draft, context, carryFailed, acknowledged, guideAutoOpen, busy, onGuideClosed, onAcknowledge, onExcludeContext, onChange, onStart, initialMode }: Props) {
+export function RequestScreen({ task, form, draft, context, carryFailed, acknowledged, guideAutoOpen, busy, onPickTask, onGuideClosed, onAcknowledge, onExcludeContext, onChange, onStart, initialMode }: Props) {
   const modes = form.modes.map((m) => m.mode);
   const [mode, setMode] = useState<CoachingMode>(initialMode ?? defaultMode(modes));
   const example = form.input_examples[0] ?? null;
@@ -84,6 +85,11 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
           <p className="label">외부 AI 전송 안내</p>
           <p>{NOTICE_TEXT}</p>
           <PrivacyToggle label="확인했어요" checked={acknowledged} onChange={onAcknowledge} />
+        </div>
+        <div className="request-footer">
+          <button type="button" className="btn" disabled={busy} onClick={onPickTask}>
+            과제 선택
+          </button>
         </div>
       </div>
     </section>

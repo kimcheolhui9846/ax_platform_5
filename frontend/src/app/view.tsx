@@ -203,6 +203,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             acknowledged={model.noticeAcknowledged}
             guideAutoOpen={model.guideAutoOpen}
             busy={busy}
+            onPickTask={on.goHome}
             onGuideClosed={() => on.guideClosed(task)}
             onAcknowledge={(acknowledged) => on.acknowledgeNotice(task, acknowledged)}
             onExcludeContext={() => on.dropCarry(task)}
@@ -414,7 +415,8 @@ export function projectOf(model: ScreenModel): string | null {
 /** 작업 패널 제목 영역: 과제 안 화면만 과제 이름과 '과제 선택'을 둔다. */
 export function workHeadOf(model: ScreenModel, busy: boolean, onPickTask: () => void): WorkHeadProps | null {
   const project = projectOf(model);
-  return project === null ? null : { title: project, onPickTask, pickDisabled: busy };
+  // 요청 화면은 단일 폼이라 제목 줄 없이 패널 맨 아래에 '과제 선택'을 둔다(C02)
+  return project === null || model.kind === "request" ? null : { title: project, onPickTask, pickDisabled: busy };
 }
 
 export function pageTitle(model: ScreenModel): string {
@@ -435,7 +437,7 @@ export function AppView({ route, model, busy, on, glossary, mainId }: ViewProps)
   return (
     <AppShell
       rail={railProps(route, busy, on)}
-      header={{ page: null }}
+      header={{ page: null, single: model.kind === "request" }}
       workHead={workHeadOf(model, busy, on.goHome)}
       side={side}
       mainId={mainId}

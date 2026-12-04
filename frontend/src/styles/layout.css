@@ -30,6 +30,8 @@
 .app-frame { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 /* 로고 자리 C03 1448:1177: Y25·패딩 16 → 로고 글자 Y41, 소개문 14/22 */
 .app-header { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); padding: 41px var(--space-12) 0; }
+/* C02 단일 폼: 로고 Y108 → 작업 패널 Y224 */
+.app-header.is-single { padding-top: var(--single-form-logo-top); padding-bottom: var(--single-form-gap); }
 .header-logo { display: flex; flex-direction: column; align-items: center; }
 .header-brand { font-family: var(--font-brand); font-size: var(--text-3xl); line-height: var(--text-3xl-line); font-weight: var(--font-bold); color: var(--color-ink); white-space: nowrap; }
 .header-tagline { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
