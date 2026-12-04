@@ -28,7 +28,7 @@ export function RenameForm({ titleId, name, busy, onSave, onCancel }: FormProps 
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소
         </button>
-        <button type="submit" className="btn primary grow" disabled={busy || !canRename(text)}>
+        <button type="submit" className="btn primary" disabled={busy || !canRename(text)}>
           저장
         </button>
       </div>
@@ -46,7 +46,7 @@ export function DeleteConfirm({ titleId, name, busy, onDelete, onCancel }: FormP
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소
         </button>
-        <button type="button" className="btn primary grow" disabled={busy} onClick={onDelete}>
+        <button type="button" className="btn primary" disabled={busy} onClick={onDelete}>
           삭제
         </button>
       </div>

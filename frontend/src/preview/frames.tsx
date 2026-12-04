@@ -157,7 +157,7 @@ export const FRAMES: Frame[] = [
   partFrame(
     "request-precise",
     "01 내 요청 · 정밀 고름",
-    <RequestScreen task={PRODUCT} form={FORM} draft={REQUEST} context={null} carryFailed={false} acknowledged guideAutoOpen={false} busy={false} onGuideClosed={noop} onAcknowledge={noop} onExcludeContext={noop} onChange={noop} onStart={noop} initialMode="precise" />,
+    <RequestScreen task={PRODUCT} form={FORM} draft={REQUEST} context={null} carryFailed={false} acknowledged guideAutoOpen={false} busy={false} onPickTask={noop} onGuideClosed={noop} onAcknowledge={noop} onExcludeContext={noop} onChange={noop} onStart={noop} initialMode="precise" />,
   ),
   frame(
     "request-context",

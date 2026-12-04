@@ -5,10 +5,11 @@ import { makeForm, makeTask } from "../testing/factories";
 import { RequestScreen } from "./RequestScreen";
 
 const noop = vi.fn();
+const onPick = vi.fn();
 type Options = { guideAutoOpen?: boolean; draft?: string; acknowledged?: boolean; busy?: boolean; carryFailed?: boolean; initialMode?: "quick" | "standard" | "precise" };
 const draw = ({ guideAutoOpen = false, draft = "", acknowledged = false, busy = false, carryFailed = false, initialMode }: Options = {}) =>
   renderToString(
-    <RequestScreen task={makeTask()} form={makeForm()} draft={draft} context={null} carryFailed={carryFailed} acknowledged={acknowledged} guideAutoOpen={guideAutoOpen} busy={busy} onGuideClosed={noop} onAcknowledge={noop} onExcludeContext={noop} onChange={noop} onStart={noop} initialMode={initialMode} />,
+    <RequestScreen task={makeTask()} form={makeForm()} draft={draft} context={null} carryFailed={carryFailed} acknowledged={acknowledged} guideAutoOpen={guideAutoOpen} busy={busy} onPickTask={onPick} onGuideClosed={noop} onAcknowledge={noop} onExcludeContext={noop} onChange={noop} onStart={noop} initialMode={initialMode} />,
   );
 
 describe("RequestScreen 과제 소개", () => {
@@ -35,6 +36,15 @@ describe("RequestScreen 큰 패널", () => {
   });
   it("제목 아래에 과제 이름을 muted로 보인다", () => {
     expect(draw()).toMatch(/<p class="muted request-task">상품기획<\/p>/);
+  });
+});
+
+describe("RequestScreen 과제 선택", () => {
+  it("과제 선택은 패널 맨 아래 보조 버튼이고 요청 중에는 막는다(맨 위 제목 줄은 없다)", () => {
+    const html = draw();
+    expect(html.indexOf("과제 선택")).toBeGreaterThan(html.indexOf("외부 AI 전송 안내"));
+    expect(html).toMatch(/<button type="button" class="btn">과제 선택<\/button>/);
+    expect(draw({ busy: true })).toMatch(/<button type="button" class="btn" disabled="">과제 선택<\/button>/);
   });
 });
 

@@ -11,18 +11,18 @@ export const STALE_BANNER = {
 };
 export const STALE_SAVE_HINT = "바뀐 기준으로 결과를 먼저 다시 만들어 주세요.";
 
-/** [순수] 답변 확인 화면의 결과 버튼. 최신 결과가 있으면 다시 만들기(LLM 호출)보다 보기가 먼저다. */
+/** [순수] 답변 확인 화면의 결과 버튼. 보조 버튼이 앞, 주 버튼이 맨 뒤다(한 줄에서 오른쪽 끝, Tab 순서도 같다). 최신 결과가 있으면 다시 만들기(LLM 호출)보다 보기가 먼저다. */
 export function confirmActions(session: Pick<SessionView, "has_result" | "result_stale">): ResultAction[] {
   if (!session.has_result) return [{ action: "generate", label: "맞아요 · 이 정보로 초안 만들기", primary: true }];
   if (session.result_stale) {
     return [
-      { action: "generate", label: "바뀐 내용으로 초안 다시 만들기", primary: true },
       { action: "show_result", label: "이전 결과 보기", primary: false },
+      { action: "generate", label: "바뀐 내용으로 초안 다시 만들기", primary: true },
     ];
   }
   return [
-    { action: "show_result", label: "결과 보기", primary: true },
     { action: "generate", label: "초안 다시 만들기", primary: false },
+    { action: "show_result", label: "결과 보기", primary: true },
   ];
 }
 

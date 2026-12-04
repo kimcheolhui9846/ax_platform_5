@@ -3,12 +3,11 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import { STALE_NOTICE, STALE_SAVE_HINT } from "../lib/actions";
-import { HOME } from "../lib/routes";
 import { NOOP_HANDLERS } from "../preview/handlers";
 import { TASKS } from "../preview/fixtures";
 import { makeContext, makeFlowItem, makeForm, makeQuestion, makeResult, makeSession, makeSessionSummary, makeTask, makeVersionView } from "../testing/factories";
 import type { ScreenModel } from "./screenModel";
-import { AppView, pageTitle, projectOf, renderScreen } from "./view";
+import { AppView, pageTitle, projectOf, renderScreen, workHeadOf } from "./view";
 
 const task = makeTask();
 const form = makeForm();
@@ -146,6 +145,19 @@ describe("renderScreen", () => {
     expect(draw({ kind: "result", task, session, result: savedResult, images: {} }).side).toContain("저장한 버전이에요");
   });
 
+  it("결과 화면 오른쪽 주 버튼은 한 번에 하나: 저장 전 저장 → 저장 뒤 마무리 → 마무리 뒤 다른 과제, 근거 검토는 글자 버튼", () => {
+    const primaries = (side: string | null | undefined) => [...(side ?? "").matchAll(/<button[^>]*class="btn primary[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
+    const task2 = makeTask({ evidence_sources: 2 });
+    const session = makeSession({ next_question: null, has_result: true });
+    const unsaved = draw({ kind: "result", task: task2, session, result: makeResult(), images: {} }).side;
+    expect(primaries(unsaved)).toEqual(["현재 버전 저장"]);
+    expect(unsaved).toMatch(/<button[^>]*class="btn textbtn[^"]*"[^>]*>근거 자료 검토 · 2건</);
+    const savedResult = makeResult({ version: { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true } });
+    expect(primaries(draw({ kind: "result", task: task2, session, result: savedResult, images: {} }).side)).toEqual(["이 과제 마무리"]);
+    const finished = makeSession({ next_question: null, has_result: true, finished: true });
+    expect(primaries(draw({ kind: "result", task: task2, session: finished, result: savedResult, images: {} }).side)).toEqual(["다른 과제로 이어가기"]);
+  });
+
   it("낡은 결과는 본문 위 배너, 저장·내려받기는 막고 이유를 보인다", () => {
     const stale = makeSession({ next_question: null, has_result: true, result_stale: true });
     const { main, side } = draw({ kind: "result", task, session: stale, result: makeResult(), images: {} });
@@ -159,7 +171,7 @@ describe("renderScreen", () => {
     expect(side).toMatch(/<button[^>]*disabled=""[^>]*>문서 내려받기</);
     // 다시 만들기는 본문 배너 하나뿐이다(오른쪽 패널에는 없다)
     expect(side).not.toContain("다시 만들기");
-    expect(side).not.toMatch(/btn primary[^>]*>(?!이 과제 마무리)/); // 주 버튼은 세 갈래의 마무리뿐(막혀 있다)
+    expect(side).not.toContain("btn primary"); // 오른쪽 패널에 주 버튼 없음(주 버튼은 본문 배너의 다시 만들기)
     // 막은 두 버튼은 이유 문단을 가리킨다
     const hintId = new RegExp(`<p id="([^"]+)"[^>]*>${STALE_SAVE_HINT}`).exec(side ?? "")?.[1];
     expect(hintId).toBeTruthy();
@@ -252,7 +264,7 @@ describe("renderScreen — 보완·문구 수정", () => {
 });
 
 describe("AppView", () => {
-  it("헤더 과제 이름·단계와 왼쪽 메뉴까지 그린다", () => {
+  it("작업 패널 제목의 과제 이름·오른쪽 흐름 패널의 단계와 왼쪽 메뉴까지 그린다, 로고 아래 맥락 줄은 없다", () => {
     const session = makeSession();
     const html = renderToString(
       <AppView
@@ -263,19 +275,36 @@ describe("AppView", () => {
         glossary={[]}
       />,
     );
-    expect(html).toContain('<div class="header-project">상품기획</div>');
-    expect(html).toContain('<span class="header-step is-current">2 함께 구체화</span>');
+    expect(html).toContain('<p class="work-title">상품기획</p>');
+    expect(html).toContain('<li class="flow-stage is-current" aria-current="step">2 함께 구체화</li>');
+    expect(html).not.toContain("header-context");
     expect(html).toContain("app-side");
   });
 
   it("요청 중에는 메뉴·과제 선택·흐름 안내를 막는다", () => {
-    const html = renderToString(<AppView route={HOME} model={{ kind: "home", tasks: [task], sessions: [] }} busy on={NOOP_HANDLERS} glossary={[]} />);
+    const session = makeSession();
+    const html = renderToString(
+      <AppView
+        route={{ name: "question", sessionId: "sess_1" }}
+        model={{ kind: "question", task, session, question: session.next_question!, draft: "", draftKey: "input:k", helpOpen: false }}
+        busy
+        on={NOOP_HANDLERS}
+        glossary={[]}
+      />,
+    );
     expect(html).toContain('<button type="button" class="rail-help" disabled="">흐름 안내</button>');
     expect(html).toMatch(/<button type="button" class="btn" disabled="">과제 선택<\/button>/);
   });
 });
 
 describe("projectOf·pageTitle", () => {
+  it("workHeadOf: 요청 화면과 과제 밖은 제목 줄이 없고 다른 과제 화면은 있다", () => {
+    const request = { kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false } as const;
+    expect(workHeadOf(request, false, () => {})).toBeNull();
+    expect(workHeadOf({ kind: "home", tasks: [], sessions: [] }, false, () => {})).toBeNull();
+    expect(workHeadOf({ kind: "confirm", task, session: makeSession() }, true, () => {})).toMatchObject({ title: "상품기획", pickDisabled: true });
+  });
+
   it("과제 화면은 과제 이름", () => {
     expect(projectOf({ kind: "home", tasks: [], sessions: [] })).toBeNull();
     expect(projectOf({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("상품기획");

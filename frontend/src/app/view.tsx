@@ -6,6 +6,7 @@ import { NextSteps } from "../components/NextSteps";
 import { QuestionCard } from "../components/QuestionCard";
 import { ReviseCard } from "../components/ReviseCard";
 import { AppShell } from "../layout/AppShell";
+import type { WorkHeadProps } from "../layout/AppShell";
 import type { RailProps } from "../layout/Rail";
 import { firstSectionOrder } from "../lib/document";
 import type { DocumentFile } from "../lib/document";
@@ -21,7 +22,7 @@ import { nextSteps, nextTaskRows, refineItems } from "../lib/nextSteps";
 import type { NextStep, NextTaskRow, RefineItem } from "../lib/nextSteps";
 import type { Route } from "../lib/routes";
 import { versionIsStale } from "../lib/sessions";
-import { enabledNav, railActive, railItems, routePhase } from "../lib/shell";
+import { coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
 import type { NavKey } from "../lib/shell";
 import { ConfirmScreen } from "../screens/ConfirmScreen";
 import { FailedMain, FailedSide, GeneratingMain, GeneratingSide } from "../screens/GenerationScreens";
@@ -202,6 +203,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             acknowledged={model.noticeAcknowledged}
             guideAutoOpen={model.guideAutoOpen}
             busy={busy}
+            onPickTask={on.goHome}
             onGuideClosed={() => on.guideClosed(task)}
             onAcknowledge={(acknowledged) => on.acknowledgeNotice(task, acknowledged)}
             onExcludeContext={() => on.dropCarry(task)}
@@ -291,7 +293,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               onChangeAnswers={editable ? () => on.edit(editable) : null}
               onContinue={on.continueQuestions}
               onDownload={download}
-              next={<NextSteps steps={nextSteps(model.session, busy, true)} onAct={stepHandler(model.result.version.version, on)} />}
+              next={<NextSteps steps={nextSteps(model.session, busy, true, model.result.version.saved)} onAct={stepHandler(model.result.version.version, on)} />}
             />
           ),
       };
@@ -319,7 +321,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
           <SavedMain
             task={model.task}
             version={model.version}
-            steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest)} onAct={stepHandler(model.version.version.version, on)} />}
+            steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest, model.version.version.saved)} onAct={stepHandler(model.version.version.version, on)} />}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
             onDownload={download}
@@ -371,6 +373,7 @@ function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: H
       modeLabel={modeName(session.mode)}
       position={questionPosition(session.flow, session.progress.cap)}
       request={session.raw_input}
+      stages={coachingSteps(1)}
       flow={session.flow}
       atConfirm={atConfirm}
       busy={busy}
@@ -404,9 +407,16 @@ function editTextOf(result: ResultView, on: Handlers): (() => void) | null {
   return order === null ? null : () => on.editSection(order);
 }
 
-/** 헤더의 과제 이름. 과제 밖 화면은 null이다. */
+/** 과제 이름(작업 패널 제목·문서 제목). 과제 밖 화면은 null이다. */
 export function projectOf(model: ScreenModel): string | null {
   return "task" in model ? model.task.title : null;
+}
+
+/** 작업 패널 제목 영역: 과제 안 화면만 과제 이름과 '과제 선택'을 둔다. */
+export function workHeadOf(model: ScreenModel, busy: boolean, onPickTask: () => void): WorkHeadProps | null {
+  const project = projectOf(model);
+  // 요청 화면은 단일 폼이라 제목 줄 없이 패널 맨 아래에 '과제 선택'을 둔다(C02)
+  return project === null || model.kind === "request" ? null : { title: project, onPickTask, pickDisabled: busy };
 }
 
 export function pageTitle(model: ScreenModel): string {
@@ -427,7 +437,8 @@ export function AppView({ route, model, busy, on, glossary, mainId }: ViewProps)
   return (
     <AppShell
       rail={railProps(route, busy, on)}
-      header={{ project: projectOf(model), phase: routePhase(route), onPickTask: on.goHome, pickDisabled: busy }}
+      header={{ page: null, single: model.kind === "request" }}
+      workHead={workHeadOf(model, busy, on.goHome)}
       side={side}
       mainId={mainId}
     >

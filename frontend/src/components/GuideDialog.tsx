@@ -71,7 +71,7 @@ export function GuideDialog({ title, guide, open, onClose, opener }: Props) {
         <div className="stack">
           <GuideContent title={title} guide={guide} titleId={titleId} />
           <div className="row dialog-footer">
-            <button type="button" className="btn primary grow" onClick={onClose}>
+            <button type="button" className="btn primary" onClick={onClose}>
               알겠어요
             </button>
           </div>

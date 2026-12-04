@@ -14,10 +14,10 @@ export function appliedSourceIds(evidence: EvidenceRecord[]): Set<string> {
   return new Set(evidence.map((record) => record.source_id));
 }
 
-/** [순수] 결과 화면의 근거 버튼. 자료가 없는 과제는 없고, 반영한 뒤에는 다시 보기(주 버튼 아님)다. */
+/** [순수] 결과 화면의 근거 버튼. 자료가 없는 과제는 없고, 글자 버튼이라 주 버튼이 아니다(저장이 주 버튼). */
 export function evidenceButton(count: number, applied: boolean): { label: string; primary: boolean } | null {
   if (count === 0) return null;
-  return applied ? { label: "근거 자료 다시 보기", primary: false } : { label: `근거 자료 검토 · ${count}건`, primary: true };
+  return applied ? { label: "근거 자료 다시 보기", primary: false } : { label: `근거 자료 검토 · ${count}건`, primary: false };
 }
 
 /** [순수] '근거 반영 전 보기'가 열 버전(근거를 반영한 버전의 바로 앞). 아니면 null. */

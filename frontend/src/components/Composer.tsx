@@ -13,10 +13,11 @@ type Props = {
   onChange: (text: string) => void;
   onSubmit: (text: string) => void;
   children?: ReactNode; // 입력 칸과 보내기 줄 사이에 끼울 것(예: 예시 넣기)
+  actions?: ReactNode; // 보내기 버튼 뒤에 나란히 둘 버튼(예: 질문의 다른 예시·모르겠어요)
 };
 
 /** 글 입력과 보내기. 값은 부모가 가진다. 보낼 때는 앞뒤 공백을 지운 글을 넘긴다. */
-export function Composer({ label, value, placeholder, rows, maxLength, submitLabel, busy, canSubmit = true, onChange, onSubmit, children }: Props) {
+export function Composer({ label, value, placeholder, rows, maxLength, submitLabel, busy, canSubmit = true, onChange, onSubmit, children, actions }: Props) {
   const id = useId();
   const text = value.trim();
   return (
@@ -39,11 +40,14 @@ export function Composer({ label, value, placeholder, rows, maxLength, submitLab
         onChange={(event) => onChange(event.target.value)}
       />
       {children}
-      <div className="row">
+      <div className="row composer-row">
         <span className="muted grow">짧게 적어도 괜찮아요.</span>
-        <button type="submit" className="btn primary send" disabled={busy || !text || !canSubmit}>
-          {submitLabel}
-        </button>
+        <div className="composer-actions">
+          {actions}
+          <button type="submit" className="btn primary send" disabled={busy || !text || !canSubmit}>
+            {submitLabel}
+          </button>
+        </div>
       </div>
     </form>
   );

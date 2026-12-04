@@ -92,12 +92,12 @@ export function CloseScreen({ model, filter, busy, on }: Props) {
             ))}
           </ul>
         )}
-        <div className="row">
-          <button type="button" className="btn primary" onClick={on.onOpenStock}>
-            재고 현황 보기
-          </button>
+        <div className="row inv-actions">
           <button type="button" className="btn" onClick={on.onReset}>
             새 마감 시작
+          </button>
+          <button type="button" className="btn primary" onClick={on.onOpenStock}>
+            재고 현황 보기
           </button>
         </div>
       </div>
@@ -144,7 +144,7 @@ export function CloseScreen({ model, filter, busy, on }: Props) {
           </ul>
         </section>
       )}
-      <div className="row inv-close-actions">
+      <div className="row inv-actions">
         <button type="button" className="btn" disabled={!model.canCheck || working} onClick={on.onCheck}>
           {busy === "check" ? "검사 중…" : "검사"}
         </button>

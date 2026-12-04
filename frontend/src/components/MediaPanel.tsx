@@ -14,11 +14,11 @@ export function ImageConfirm({ titleId, text, busy, onMake, onClose }: ConfirmPr
       <h2 id={titleId}>{IMAGE_CONFIRM_TITLE}</h2>
       <p className="muted">{text}</p>
       <div className="row dialog-footer">
+        <button type="button" className="btn primary" disabled={busy} onClick={onMake}>
+          {IMAGE_CONFIRM_ACTION}
+        </button>
         <button type="button" className="btn" onClick={onClose}>
           {IMAGE_CONFIRM_CLOSE}
-        </button>
-        <button type="button" className="btn primary grow" disabled={busy} onClick={onMake}>
-          {IMAGE_CONFIRM_ACTION}
         </button>
       </div>
     </div>

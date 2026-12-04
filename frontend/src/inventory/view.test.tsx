@@ -7,7 +7,7 @@ import { closeModel, itemsModel, stockModel } from "./screenModel";
 import { EMPTY_CLOSE, initialInventoryState } from "./state";
 import { InventoryView as InventoryScreen, inventoryTitle } from "./view";
 import type { InventoryHandlers, InventoryScreenModel } from "./view";
-import { INVENTORY_HINT } from "./view";
+import { INVENTORY_HINT, inventoryCrumb } from "./view";
 import { CloseScreen } from "../screens/inventory/CloseScreen";
 import { ItemsScreen } from "../screens/inventory/ItemsScreen";
 import { StockScreen } from "../screens/inventory/StockScreen";
@@ -28,6 +28,15 @@ function item(id: string, name: string, over: Partial<ItemView> = {}): ItemView 
 function view(items: ItemView[]): InventoryView {
   return { items, suppliers: [], settings: { address: "", anomaly_drop_ratio: "0.5", stale_days: 7 }, last_close: null } as unknown as InventoryView;
 }
+
+describe("StockScreen 그림자·상태 글", () => {
+  it("요약 카드와 품목 테이블만 그림자 자리를 가진다(요약은 .inv-stat, 표는 .inv-table-card)", () => {
+    const v = view([item("i1", "향초")]);
+    const html = renderToString(<StockScreen model={stockModel(v, FILTER)} hasItems filter={FILTER} onFilter={noop} onStartClose={noop} onOpenItems={noop} busy={null} onOpenOrder={noop} />);
+    expect(html).toContain('class="inv-table-card"');
+    expect(html).toContain("inv-stat");
+  });
+});
 
 describe("StockScreen", () => {
   it("미입력은 0이 아니라 '미입력'으로 보인다", () => {
@@ -176,10 +185,18 @@ describe("InventoryView", () => {
   it("불러오지 못하면 다시 시도", () => {
     expect(draw("stock", { kind: "unavailable" })).toContain("다시 시도");
   });
-  it("머리글은 재고 안내를 보이고 코칭 안내는 보이지 않는다", () => {
+  it("위쪽에 경로와 제목 '재고 관리'를 보이고 로고·과제 선택은 없다", () => {
     const html = draw("stock", { kind: "loading" });
+    expect(html).toContain("작업실 / 재고 관리 / 재고 현황");
+    expect(html).toContain('<h1 class="header-title">재고 관리</h1>');
     expect(html).toContain(INVENTORY_HINT);
-    expect(html).not.toContain("하고 싶은 작업 하나부터 시작하세요.");
+    expect(html).not.toContain("과제 선택");
+    expect(draw("close", { kind: "loading" })).toContain("작업실 / 재고 관리 / 하루 마감");
+  });
+  it("경로의 마지막 칸은 지금 탭 이름이다", () => {
+    expect(inventoryCrumb("stock")).toEqual(["작업실", "재고 관리", "재고 현황"]);
+    expect(inventoryCrumb("orders")).toEqual(["작업실", "재고 관리", "주문·입고"]);
+    expect(inventoryCrumb("items")).toEqual(["작업실", "재고 관리", "품목·기준"]);
   });
   it("문서 제목은 탭 이름을 담는다", () => {
     expect(inventoryTitle("close")).toBe("창작자 AX · 재고 하루 마감");

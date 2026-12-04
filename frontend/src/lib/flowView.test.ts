@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { makeFlowItem, makeQuestion } from "../testing/factories";
-import { answeredBefore, firstEditable, flowNote, flowNumber, flowStatusLabel, isEditable, previousEditable, questionPosition } from "./flowView";
+import { answeredBefore, firstEditable, flowNote, flowNumber, flowStatusLabel, isEditable, previousEditable, questionPosition, stepState } from "./flowView";
 
 describe("isEditable", () => {
   it("답한·미정·멈춤 항목만 고칠 수 있다", () => {
@@ -68,5 +68,11 @@ describe("멈춘 필드와 질문 제목", () => {
   it("지금 질문 앞에 답한(미정·멈춤 포함) 필드 수", () => {
     expect(answeredBefore([current, upcoming])).toBe(0); // '원래 예시 보기'로 돌아온 첫 질문도 첫 질문이다
     expect(answeredBefore([answered, skipped, paused, current])).toBe(3);
+  });
+});
+
+describe("단계 표시(Coaching / Step indicator 1348:10354)", () => {
+  it("물어본 질문은 완료, 지금 질문은 진행 중, 그 밖은 대기다", () => {
+    expect((["answered", "skipped", "current", "upcoming", "paused"] as const).map(stepState)).toEqual(["complete", "complete", "current", "upcoming", "upcoming"]);
   });
 });

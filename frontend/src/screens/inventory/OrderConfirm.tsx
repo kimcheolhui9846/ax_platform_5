@@ -47,12 +47,12 @@ export function OrderConfirm({ model, busy, on }: Props) {
       ) : (
         <p className="muted">{`배송지 ${model.address}`}</p>
       )}
-      <div className="row inv-wrap">
-        <button type="button" className="btn primary" disabled={!model.canSubmit || busy !== null} onClick={on.onPlace}>
-          {busy === "order" ? "주문 중…" : "주문하기"}
-        </button>
+      <div className="row inv-actions">
         <button type="button" className="btn" disabled={busy !== null} onClick={on.onCancel}>
           취소
+        </button>
+        <button type="button" className="btn primary" disabled={!model.canSubmit || busy !== null} onClick={on.onPlace}>
+          {busy === "order" ? "주문 중…" : "주문하기"}
         </button>
       </div>
     </section>
@@ -64,7 +64,7 @@ export function OrderResultNotice({ text, onOpenOrders, onClose }: { text: strin
   return (
     <div className="notice stack" role="status">
       <p>{text}</p>
-      <div className="row inv-wrap">
+      <div className="row inv-actions">
         <button type="button" className="btn" onClick={onOpenOrders}>
           주문·입고 보기
         </button>

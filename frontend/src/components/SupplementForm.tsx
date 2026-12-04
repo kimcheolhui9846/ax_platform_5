@@ -74,7 +74,7 @@ export function SupplementForm({ titleId, items, busy, onSave, onCancel }: Props
         <button type="button" className="btn" disabled={busy} onClick={onCancel}>
           취소
         </button>
-        <button type="submit" className="btn primary grow" disabled={busy}>
+        <button type="submit" className="btn primary" disabled={busy}>
           입력 내용 저장
         </button>
       </div>

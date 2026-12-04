@@ -15,6 +15,7 @@ import { ContextBox } from "./ContextBox";
 import { CarryFailedNotice } from "./CarryFailedNotice";
 import { CriteriaBox } from "./CriteriaBox";
 import { DownloadMenu } from "./DownloadMenu";
+import { coachingSteps } from "../lib/shell";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
 import { GuideContent } from "./GuideDialog";
@@ -43,6 +44,16 @@ describe("Composer", () => {
     expect(html("향초", false)).toContain('<button type="submit" class="btn primary send">');
   });
 
+  it("보내기 줄에서 함께 둘 보조 버튼을 보내기(주 버튼) 앞에 그린다(C03 1448:1112 행동 버튼)", () => {
+    const rendered = renderToString(
+      <Composer label="내 생각" value="" placeholder="적어 주세요" rows={2} maxLength={100} submitLabel="전송" busy={false} onChange={noop} onSubmit={noop} actions={<button type="button">더 보기</button>} />,
+    );
+    const row = rendered.slice(rendered.indexOf('class="composer-actions"'));
+    expect(row.indexOf("전송")).toBeGreaterThan(-1);
+    expect(row.indexOf("더 보기")).toBeLessThan(row.indexOf("전송"));
+    expect(rendered.lastIndexOf("</form>")).toBeGreaterThan(rendered.indexOf("더 보기"));
+  });
+
   it("라벨이 입력창을 가리킨다", () => {
     const rendered = html("", false);
     const id = /<label for="([^"]+)"/.exec(rendered)?.[1];
@@ -56,6 +67,14 @@ describe("QuestionCard", () => {
     renderToString(
       <QuestionCard question={question} help={help} helpOpen={helpOpen} glossary={[]} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
+
+  it("다른 예시·모르겠어요는 답변 상자의 보내기 앞에(보조 → 주), 초안 만들기는 상자 밖 아래 줄에 둔다(C03 1448:1112)", () => {
+    const html = card();
+    const formEnd = html.indexOf("</form>");
+    expect(html.indexOf("아직 모르겠어요")).toBeLessThan(html.indexOf("전송"));
+    expect(html.indexOf("전송")).toBeLessThan(formEnd);
+    expect(html.indexOf("현재 정보로 초안 만들기")).toBeGreaterThan(formEnd);
+  });
 
   it("요청·제목·선택지·도움 버튼을 그린다", () => {
     const html = card();
@@ -151,8 +170,16 @@ describe("FlowPanel", () => {
   ];
   const panel = (atConfirm: boolean, onPrevious: (() => void) | null) =>
     renderToString(
-      <FlowPanel modeLabel="스탠다드" position="질문 3/5" request="수제 향초" flow={flow} atConfirm={atConfirm} busy={false} onEdit={noop} onPrevious={onPrevious} />,
+      <FlowPanel modeLabel="스탠다드" position="질문 3/5" request="수제 향초" stages={coachingSteps(1)} flow={flow} atConfirm={atConfirm} busy={false} onEdit={noop} onPrevious={onPrevious} />,
     );
+
+  it("코칭 3단계를 한 줄로 보이고 지금 단계만 현재로 표시한다(헤더 맥락 줄을 없앤 자리)", () => {
+    const html = panel(false, noop);
+    expect(html).toContain('aria-label="코칭 단계"');
+    expect(html).toContain('<li class="flow-stage is-current" aria-current="step">2 함께 구체화</li>');
+    expect(html).toContain('<li class="flow-stage">1 내 요청</li>');
+    expect(html).toContain('<li class="flow-stage">3 결과 만들기</li>');
+  });
 
   it("요청 → 질문(번호·상태) → 답변 확인 순서로 그린다", () => {
     const html = panel(false, noop);
@@ -172,6 +199,12 @@ describe("FlowPanel", () => {
     expect(html.match(/답변 수정"/g)).toHaveLength(2);
     expect(html).toContain('aria-label="사용자 답변 수정"');
     expect(html).not.toContain("← 이전 단계");
+  });
+
+  it("항목마다 단계 표시를 붙인다: 요청·답한·미정은 완료, 지금은 진행 중, 예정·확인은 대기(C03 연결형 흐름)", () => {
+    const states = [...panel(false, null).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]);
+    expect(states).toEqual(["complete", "complete", "complete", "current", "upcoming", "upcoming"]);
+    expect([...panel(true, null).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]).at(-1)).toBe("current");
   });
 
   it("답변 확인 화면에서는 확인이 현재 단계다", () => {

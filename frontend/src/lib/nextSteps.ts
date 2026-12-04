@@ -9,16 +9,18 @@ export const FINISHED_NOTICE = "이 과제를 마무리했어요. 결과물에�
 export const REFINE_REQUEST_MAX = 500; // 백엔드 RefineRequest와 같다
 
 /**
- * [순수] 세 갈래 버튼. 마무리는 결과가 최신일 때만(낡은 결과는 저장할 수 없다). 마무리한 뒤에는 다른 과제가 주 버튼이다.
+ * [순수] 세 갈래 버튼. 마무리는 결과가 최신일 때만(낡은 결과는 저장할 수 없다).
+ * 주 버튼은 한 번에 하나다: 저장 전에는 '현재 버전 저장'(saveButton)이라 세 갈래는 모두 보조, 보는 버전을 저장했으면 마무리, 마무리한 뒤에는 다른 과제가 주 버튼이다.
+ * shownSaved는 지금 보는 버전을 저장했는지다.
  * shownIsLatest는 지금 보는 버전이 마지막 버전인지다. 마무리는 늘 마지막 버전에 걸리므로 지난 버전을 보는 중에는 막는다.
  */
-export function nextSteps(session: Pick<SessionView, "finished" | "result_stale">, busy: boolean, shownIsLatest: boolean): NextStep[] {
+export function nextSteps(session: Pick<SessionView, "finished" | "result_stale">, busy: boolean, shownIsLatest: boolean, shownSaved: boolean): NextStep[] {
   const finish: NextStep = session.finished
     ? { action: "finish", label: "마무리했어요", primary: false, disabled: true, hint: null }
     : {
         action: "finish",
         label: "이 과제 마무리",
-        primary: true,
+        primary: shownSaved && shownIsLatest && !session.result_stale,
         disabled: busy || session.result_stale || !shownIsLatest,
         hint: !shownIsLatest ? FINISH_OLD_VERSION_HINT : session.result_stale ? FINISH_STALE_HINT : null,
       };

@@ -40,9 +40,11 @@ export function ReviseCard({ item, text, onTextChange, defaultPrivate, busy, onR
         onChange={onTextChange}
         onSubmit={(value) => onRevise({ answer_type: "free_text", value, private: hidden })}
       />
-      <button type="button" className="btn" disabled={busy} onClick={onCancel}>
-        고치지 않고 돌아가기
-      </button>
+      <div className="question-actions">
+        <button type="button" className="btn" disabled={busy} onClick={onCancel}>
+          고치지 않고 돌아가기
+        </button>
+      </div>
     </section>
   );
 }
