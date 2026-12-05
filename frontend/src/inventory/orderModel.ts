@@ -300,3 +300,92 @@ export function autoRows(view: InventoryView): AutoRow[] {
 export function autoModel(view: InventoryView): AutoModel {
   return { rows: autoRows(view), addressMissing: view.settings.address.trim() === "", alerts: alertRows(view) };
 }
+
+// ---- 주문·입고 한 표 (S11, 12.05 디자이너 답 4~6) ----
+
+/** 칸에 값이 없다는 표시(미입력과 구분되는 "해당 없음"). */
+export const NO_VALUE = "—";
+
+export type RowActionType = "confirm" | "dismiss" | "resolve" | "refresh" | "review" | "receipt";
+export type RowAction = { type: RowActionType; label: string; primary: boolean; targetId: string };
+/** 입고를 기록할 줄: 주문 하나의 품목 하나. */
+export type ReceiptTarget = { orderId: string; itemId: string; name: string; unit: string; remainingRaw: string; received: string };
+export type TableRowKind = "pending" | "hold" | "order";
+
+export type OrderTableRow = {
+  key: string;
+  kind: TableRowKind;
+  title: string; // 주문·품목 칸: 거래처 · 품목(주문 줄), 품목(보류·확인 대기)
+  note: string; // 같은 품목의 다른 주문을 가르는 보조 글(날짜·출처·총액)
+  ordered: string;
+  received: string;
+  remaining: string;
+  statusLabel: string;
+  detail: string | null; // 내역 칸의 글(보류 사유 등)
+  actions: RowAction[];
+  receipt: ReceiptTarget | null;
+};
+
+const noQuantities = { ordered: NO_VALUE, received: NO_VALUE, remaining: NO_VALUE };
+
+function pendingTableRow(row: PendingRow): OrderTableRow {
+  return {
+    key: `pending:${row.pendingId}`,
+    kind: "pending",
+    title: row.name,
+    note: row.createdText,
+    ...noQuantities,
+    ordered: row.quantityText,
+    statusLabel: row.statusLabel,
+    detail: `단가 ${row.unitPriceText} · 금액 ${row.amountText}`,
+    actions: [
+      { type: "dismiss", label: "넘기기", primary: false, targetId: row.pendingId },
+      { type: "confirm", label: "주문하기", primary: true, targetId: row.pendingId },
+    ],
+    receipt: null,
+  };
+}
+
+export const HOLD_STATUS_LABEL = "보류";
+const REORDERED_NOTE = "새 단가로 다시 주문했어요. 확인했으면 해결로 표시해 주세요.";
+
+function holdTableRow(row: HoldRow): OrderTableRow {
+  const next = holdNextAction(row);
+  const actions: RowAction[] = [{ type: "resolve", label: "해결로 표시", primary: false, targetId: row.holdId }];
+  if (row.canRefresh && row.orderId !== null) actions.push({ type: "refresh", label: "다시 확인", primary: next === "refresh", targetId: row.orderId });
+  if (row.canReview) actions.push({ type: "review", label: "새 단가로 다시 주문", primary: next === "review", targetId: row.holdId });
+  const detail = [row.reasonLabel, row.priceText === null ? null : `새 단가 ${row.priceText}`, row.reordered ? REORDERED_NOTE : null].filter((t) => t !== null).join(" · ");
+  return { key: `hold:${row.holdId}`, kind: "hold", title: row.itemName, note: row.createdDate, ...noQuantities, statusLabel: HOLD_STATUS_LABEL, detail, actions, receipt: null };
+}
+
+/** 접수 전(불명·거절)인 주문의 줄은 들어온 수량을 말할 수 없다. */
+const notReceivable = (status: OrderStatus): boolean => status === "unknown" || status === "rejected";
+
+function orderLineRows(card: OrderCard): OrderTableRow[] {
+  const next = orderNextAction(card);
+  return card.lines.map((l) => {
+    const canReceive = card.canReceive && Number(l.remainingRaw) > 0;
+    const receipt: ReceiptTarget | null = canReceive ? { orderId: card.orderId, itemId: l.itemId, name: l.name, unit: l.unit, remainingRaw: l.remainingRaw, received: l.received } : null;
+    const actions: RowAction[] = [];
+    if (card.canRefresh) actions.push({ type: "refresh", label: "다시 확인", primary: next === "refresh", targetId: card.orderId });
+    if (receipt !== null) actions.push({ type: "receipt", label: "입고 기록", primary: false, targetId: card.orderId });
+    return {
+      key: `order:${card.orderId}:${l.itemId}`,
+      kind: "order" as const,
+      title: `${card.supplierName} · ${l.name}`,
+      note: `${card.createdDate} · ${card.originLabel} · 총액 ${card.totalText}`,
+      ordered: l.ordered,
+      received: notReceivable(card.status) ? NO_VALUE : l.received,
+      remaining: notReceivable(card.status) ? NO_VALUE : l.remaining,
+      statusLabel: card.statusLabel,
+      detail: null,
+      actions,
+      receipt,
+    };
+  });
+}
+
+/** 한 표의 행: 확인 대기 → 보류 → 주문 줄(주문 하나의 품목 하나가 한 행). */
+export function orderTableRows(view: InventoryView): OrderTableRow[] {
+  return [...pendingRows(view).map(pendingTableRow), ...holdRows(view).map(holdTableRow), ...orderCards(view).flatMap(orderLineRows)];
+}

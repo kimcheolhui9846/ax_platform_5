@@ -48,4 +48,14 @@ describe("DataTable", () => {
     expect(out.match(/is-selected/g)?.length).toBe(1);
     expect(out).toMatch(/<tr class="is-selected"><td[^>]*>원두/);
   });
+
+  it("expansion이 글을 돌려주는 행 바로 아래에 열 전체를 가로지르는 행을 더한다", () => {
+    const out = renderToString(
+      <DataTable caption="c" columns={columns} rows={rows} rowKey={(r) => r.id} empty="없음" expansion={(r) => (r.id === "a" ? "펼친 글" : null)} />,
+    );
+    expect(out.match(/펼친 글/g)?.length).toBe(1);
+    expect(out).toMatch(/<td colSpan="2"[^>]*>펼친 글/);
+    expect(out.indexOf("펼친 글")).toBeLessThan(out.indexOf("우유"));
+    expect(out.indexOf("원두")).toBeLessThan(out.indexOf("펼친 글"));
+  });
 });
