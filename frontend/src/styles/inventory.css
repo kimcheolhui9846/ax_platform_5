@@ -119,6 +119,9 @@
 .inv-bulk-row > * { min-width: 0; width: 100%; }
 .inv-bulk-row input, .inv-bulk-row select { min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
 
+/* 줄 추가는 줄 목록 바로 아래 왼쪽의 보조 행동(12.05 17). 저장 버튼 줄과 따로 둔다 */
+.inv-row-add { display: flex; justify-content: flex-start; }
+
 /* 주문: 제안·확인 카드·주문 카드의 줄(S06 1448:7122·S07 1448:7228) */
 .inv-list, .inv-lines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-4); }
 .inv-line { display: flex; align-items: baseline; gap: var(--space-4); color: var(--color-placeholder); }

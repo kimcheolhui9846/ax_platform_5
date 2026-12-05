@@ -232,9 +232,9 @@ describe("AutoOrderScreen", () => {
     const setting = { enabled: true, consented_at: null, per_order_limit: "1000", monthly_limit: "5000", method: "confirm" as const, notify_before: true };
     const html = draw(view({ items: [item("a", "원단", { auto_order: setting })] }));
     expect(html).toContain("부족할 때 하루 마감 직후 이 한도 안에서 자동으로 주문하는 데 동의해요");
-    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>저장/);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*>자동 주문 설정 저장/);
     const consented = { ...setting, consented_at: "2026-11-01T00:00:00Z" };
-    expect(draw(view({ items: [item("a", "원단", { auto_order: consented })] }))).not.toMatch(/<button[^>]*disabled=""[^>]*>저장/);
+    expect(draw(view({ items: [item("a", "원단", { auto_order: consented })] }))).not.toMatch(/<button[^>]*disabled=""[^>]*>자동 주문 설정 저장/);
   });
 });
 

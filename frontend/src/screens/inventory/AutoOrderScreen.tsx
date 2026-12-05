@@ -90,7 +90,7 @@ function AutoEditForm({ item, busy, onSave, onEdited }: { item: ItemView; busy: 
       </div>
       <div className="row inv-actions">
         <button type="submit" className="btn primary" disabled={busy !== null || request === null}>
-          {busy === "save" ? "저장 중…" : "저장"}
+          {busy === "save" ? "저장 중…" : "자동 주문 설정 저장"}
         </button>
       </div>
     </form>
