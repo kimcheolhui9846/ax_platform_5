@@ -39,6 +39,7 @@ import { SavedMain, SavedSide } from "../screens/SavedScreen";
 import { LoadingScreen, UnavailableScreen } from "../screens/StatusScreens";
 import { VersionMain, VersionSide } from "../screens/VersionScreen";
 import { WorkScreen } from "../screens/WorkScreen";
+import { exportTarget } from "../lib/exportDialog";
 import { documentFileOf } from "./documentFile";
 import type { ScreenModel } from "./screenModel";
 
@@ -98,6 +99,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
   const download = (format: DocumentFormat) => {
     if (file) on.download(file, format);
   };
+  const target = exportTarget(file?.basename ?? "");
   switch (model.kind) {
     case "generating":
       return { main: <GeneratingMain generation={model.generation} startedAt={model.startedAt} estimateSeconds={model.estimateSeconds} now={model.now} />, side: <GeneratingSide flow={model.session.flow} /> };
@@ -292,6 +294,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               media={model.media ? <MediaPanel view={model.media.view} estimateSeconds={model.media.estimateSeconds} images={model.images} busy={busy} now={model.media.now} onRequest={on.requestImage} onInsert={on.insertImage} /> : null}
               onSave={on.saveVersion}
               onRefine={on.openRefine}
+              exportTarget={target}
               onDownload={download}
               next={model.result.version.saved ? <NextSteps steps={nextSteps(model.session, busy, true, true).filter((step) => step.action !== "refine")} onAct={stepHandler(model.result.version.version, on)} /> : null}
             />
@@ -325,6 +328,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest, model.version.version.saved)} onAct={stepHandler(model.version.version.version, on)} />}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
+            exportTarget={target}
             onDownload={download}
           />
         ),
@@ -342,7 +346,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onCurrent={on.showResult}
           />
         ),
-        side: <VersionSide version={model.version} onDocuments={() => on.navigate("documents")} onDownload={download} />,
+        side: <VersionSide version={model.version} exportTarget={target} onDocuments={() => on.navigate("documents")} onDownload={download} />,
       };
   }
 }

@@ -9,7 +9,7 @@ import type { InventoryState } from "../inventory/state";
 import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
 import { RequestScreen } from "../screens/RequestScreen";
-import { DownloadMenu } from "../components/DownloadMenu";
+import { ExportForm } from "../components/ExportDialog";
 import { GuideContent } from "../components/GuideDialog";
 import { SupplementForm } from "../components/SupplementForm";
 import { sectionText } from "../lib/document";
@@ -286,10 +286,10 @@ export const FRAMES: Frame[] = [
   ),
   dialogFrame(
     "result-download",
-    "결과 · 문서 내려받기 형식 고르기",
+    "결과 · 내보내기 대화상자(M01)",
     result,
     { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {} },
-    () => <DownloadMenu full initialOpen onDownload={() => {}} />,
+    (titleId) => <ExportForm titleId={titleId} target="상품기획 초안 · V1" format="pdf" onFormatChange={() => {}} onPrepare={() => {}} onClose={() => {}} />,
   ),
   dialogFrame(
     "supplement-form",

@@ -14,7 +14,6 @@ import { Composer } from "./Composer";
 import { ContextBox } from "./ContextBox";
 import { CarryFailedNotice } from "./CarryFailedNotice";
 import { CriteriaBox } from "./CriteriaBox";
-import { DownloadMenu } from "./DownloadMenu";
 import { coachingSteps } from "../lib/shell";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
@@ -697,29 +696,6 @@ describe("CarryFailedNotice", () => {
   });
 });
 
-describe("DownloadMenu", () => {
-  it("닫혀 있으면 버튼만 있다", () => {
-    const html = renderToString(<DownloadMenu onDownload={noop} />);
-    expect(html).toContain("문서 내려받기");
-    expect(html).toContain('aria-expanded="false"');
-    expect(html).not.toContain("Word(.docx)");
-  });
-
-  it("열면 PDF · Word · HTML을 고를 수 있다", () => {
-    const html = renderToString(<DownloadMenu initialOpen onDownload={noop} />);
-    expect(html).toContain('aria-expanded="true"');
-    expect(html.indexOf(">PDF<")).toBeLessThan(html.indexOf(">Word(.docx)<"));
-    expect(html.indexOf(">Word(.docx)<")).toBeLessThan(html.indexOf(">HTML<"));
-  });
-
-  it("막혀 있으면 열린 상태여도 목록을 그리지 않고 안내를 잇는다", () => {
-    const html = renderToString(<DownloadMenu initialOpen disabled describedBy="hint" onDownload={noop} />);
-    expect(html).toContain("disabled");
-    expect(html).toContain('aria-describedby="hint"');
-    expect(html).not.toContain(">PDF<");
-  });
-});
-
 describe("작업 이름·삭제 대화상자", () => {
   it("RenameForm은 지금 이름을 채우고 40자까지, 빈 이름이면 저장을 막는다", () => {
     const html = renderToString(<RenameForm titleId="t" name="수제 향초" busy={false} onSave={noop} onCancel={noop} />);
@@ -754,15 +730,15 @@ describe("작업 이름·삭제 대화상자", () => {
 
 describe("SavedMain", () => {
   const html = () =>
-    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished={false} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished={false} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} exportTarget="결과 · V1" onDownload={noop} />);
 
-  it("버튼 줄 하나에 목록·다시 보기·내려받기 메뉴가 같이 있고, 세 갈래는 그 아래에 놓인다", () => {
+  it("버튼 줄 하나에 목록·다시 보기·내려받기 버튼이 같이 있고, 세 갈래는 그 아래에 놓인다", () => {
     const out = html();
     expect(out.match(/class="saved-actions"/g)).toHaveLength(1);
-    const group = out.match(/<div class="saved-actions">.*?<\/div><\/div>/)?.[0] ?? "";
+    const group = out.match(/<div class="saved-actions">.*?<\/dialog><\/div>/)?.[0] ?? "";
     expect(group).toContain("결과물 목록 보기");
     expect(group).toContain("저장한 결과 다시 보기");
-    expect(group).toContain('class="download-menu stack8"');
+    expect(group).toContain('aria-haspopup="dialog"');
     expect(group).not.toContain("시작");
     expect(out.indexOf("세 갈래 자리")).toBeGreaterThan(out.indexOf("saved-actions"));
   });
@@ -771,7 +747,7 @@ describe("SavedMain", () => {
     const out = html();
     expect(out.indexOf("저장한 결과 다시 보기")).toBeLessThan(out.indexOf("결과물 목록 보기"));
     expect(out).toMatch(/class="btn primary"[^>]*>저장한 결과 다시 보기/);
-    const done = renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+    const done = renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} exportTarget="결과 · V1" onDownload={noop} />);
     expect(done).not.toContain("primary");
   });
 

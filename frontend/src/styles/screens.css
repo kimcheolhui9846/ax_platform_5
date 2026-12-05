@@ -431,3 +431,15 @@
 .request .notice { background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-card); padding: var(--space-5); }
 .request .composer label { color: var(--color-ink); font-weight: var(--font-medium); }
 .refine-section { min-height: var(--control-height); border-radius: var(--radius-button); background: var(--color-surface); }
+
+/* M01 내보내기 대화상자(1448:8699·8810, 12.05 2차 7): 내보낼 대상 칸 → 형식 두 칸 이상을 같은 폭으로 → 닫기·파일 준비하기 */
+.export-label { font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); color: var(--color-label); }
+.export-target {
+  min-height: calc(var(--control-height) + var(--space-3)); display: flex; align-items: center; padding: 0 var(--space-4);
+  border: var(--line-width) solid var(--color-line); border-radius: var(--radius-input);
+  font-size: var(--text-md); line-height: var(--text-md-line); color: var(--color-muted);
+}
+.export-formats { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: var(--space-3); }
+.export-format { width: 100%; }
+.export-format.selected { background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); }
+.export-format.selected::before { content: "✓"; margin-right: var(--space-2); }

@@ -1,7 +1,7 @@
 import type { JSX } from "react";
 
 import type { SessionView, TaskSummary, VersionView } from "../api/types";
-import { DownloadMenu } from "../components/DownloadMenu";
+import { ExportButton } from "../components/ExportDialog";
 import { FlowSummary } from "../components/FlowSummary";
 import { versionLine } from "../lib/sessions";
 import type { DocumentFormat } from "../lib/documentFormats";
@@ -13,11 +13,12 @@ type MainProps = {
   steps: JSX.Element;
   onDocuments: () => void;
   onOpen: () => void;
+  exportTarget: string;
   onDownload: (format: DocumentFormat) => void;
 };
 
 /** 저장 완료(12.05 05·14): 완료 제목에 버전을 보이고, 저장한 결과 다시 보기가 맨 앞이다. 마무리는 보조 버튼, 보완·다른 과제는 다음 행동 묶음이다. */
-export function SavedMain({ task, version, finished, steps, onDocuments, onOpen, onDownload }: MainProps) {
+export function SavedMain({ task, version, finished, steps, onDocuments, onOpen, exportTarget, onDownload }: MainProps) {
   return (
     <section className="card saved stack">
       <h1>{`✓ 저장 완료 · V${version.version.version}`}</h1>
@@ -30,7 +31,7 @@ export function SavedMain({ task, version, finished, steps, onDocuments, onOpen,
         <button type="button" className="btn" onClick={onDocuments}>
           결과물 목록 보기
         </button>
-        <DownloadMenu full onDownload={onDownload} />
+        <ExportButton full target={exportTarget} onExport={onDownload} />
       </div>
       {steps}
     </section>
