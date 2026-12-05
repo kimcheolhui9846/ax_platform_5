@@ -140,9 +140,7 @@
   --inventory-orders-col-title: 300px; /* 12.05 S11 한 표의 열: 주문·품목 */
   --inventory-orders-col-qty: 120px; /* 주문·도착·남은 수량 */
   --inventory-orders-col-status: 120px; /* 상태 */
-  --inv-pending-size: var(--text-status); /* 확인 대기 상태 글(12.05 답 4: 표에서 보고 디자이너가 조정) */
-  --inv-pending-weight: var(--font-bold);
-  --inv-pending-color: var(--color-ink);
+  --inv-hold-color: var(--color-error); /* 12.05 답 2: 상태 '보류' 글자에만 경고색 */
   --inventory-alert-date-width: 120px; /* 12.05 08 알림 날짜 열 */
   --inventory-count-width: 232px; /* S05 1448:6996 남은 수량 입력 W232 */
   --inventory-stat-height: 120px; /* S04 요약 카드 H120 */

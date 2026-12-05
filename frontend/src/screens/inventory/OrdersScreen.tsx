@@ -56,7 +56,7 @@ function ReceiptRow({ target, drafts, busy, onChange, onSave }: { target: Receip
         이미 마감에서 셌어요
       </label>
       <button type="submit" className="btn compact primary" aria-label={`${target.name} 입고 저장`} disabled={busy !== null || request === null}>
-        {busy === "save" ? "저장 중…" : "저장"}
+        {busy === "save" ? "저장 중…" : "입고 저장"}
       </button>
     </form>
   );

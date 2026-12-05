@@ -75,7 +75,7 @@ describe("OrdersScreen 입고는 행마다 접힌 채 시작하고 펼친 행 �
     expect(html).not.toContain("원단 입고 수량");
     expect(html).toMatch(/aria-expanded="true"/);
     expect(html.indexOf("한빛 · 실")).toBeLessThan(html.indexOf("입고 수량</label>"));
-    expect(html).toMatch(/<button[^>]*type="submit"[^>]*>저장</);
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*>입고 저장</);
   });
   it("저장은 펼친 그 줄 하나만 보낸다", () => {
     const onReceive = vi.fn();

@@ -36,7 +36,8 @@ import { EXPORTED_NOTICE, EXPORT_BUSY_NOTICE, EXPORT_FAILED_NOTICE } from "../li
 import type { DocumentFormat } from "../lib/documentFormats";
 import { CONTEXT_CLEARED_NOTICE, NOTHING_LEFT_NOTICE, SECTION_EDITED_NOTICE, SESSION_DELETED_NOTICE, SESSION_RENAMED_NOTICE, VERSION_UNSAVED_NOTICE, SUPPLEMENTS_APPLIED_NOTICE, SUPPLEMENTS_SAVED_NOTICE, makeHandlers, routeAfterSession } from "./handlers";
 import type { Call, Runner } from "./requests";
-import { initialState } from "./state";
+import { criteriaRows } from "../lib/criteria";
+import { initialState, reducer } from "./state";
 import type { Action, AppState } from "./state";
 
 beforeEach(() => vi.clearAllMocks());
@@ -196,6 +197,20 @@ describe("makeHandlers — 요청", () => {
     for (const call of calls) await call.request();
     expect(submitAnswer).toHaveBeenNthCalledWith(1, "sess_1", "q_1", { answer_type: "easier", private: true });
     expect(submitAnswer).toHaveBeenNthCalledWith(2, "sess_1", "q_1", { answer_type: "easier", private: false });
+  });
+
+  it("답변 확인에서 한 답을 고치면 확인 화면으로 돌아와 고친 값만 바뀌고 다른 답은 그대로다(12.05 답 2)", () => {
+    const row = (field: string, value: string) => ({ ...makeSession().summary[0], field, label: field, value });
+    const before = makeSession({ next_question: null, status: "confirming", summary: [row("customer", "30대"), row("problem", "시간 부족")] });
+    const after = makeSession({ next_question: null, status: "confirming", summary: [row("customer", "40대 부모"), row("problem", "시간 부족")] });
+    const confirm = { name: "confirm" as const, sessionId: "sess_1" };
+    const { on, calls } = setup({ session: before });
+    on.revise("customer", { answer_type: "free_text", value: "40대 부모" });
+    const action = calls[0].done(after, 1);
+    expect(action).toMatchObject({ type: "sessionLoaded", next: confirm });
+    const state = reducer({ ...initialState({ name: "revise", sessionId: "sess_1", questionId: "customer" }), session: before, inflight: { seq: 1, load: null, generating: null, startedAt: 0 } }, action);
+    expect(state.route).toEqual(confirm);
+    expect(criteriaRows(state.session!.summary, state.session!.unknowns).map((r) => [r.field, r.value])).toEqual([["customer", "40대 부모"], ["problem", "시간 부족"]]);
   });
 
   it("답하기·다른 예시·원래 예시·고치기는 바뀐 세션의 다음 화면으로 간다", async () => {

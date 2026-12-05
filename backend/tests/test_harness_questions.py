@@ -204,6 +204,21 @@ def test_revise_makes_revised_record_the_only_current_one(harness, reply):
     assert state.facts["customer"].value == "40대 부모"
 
 
+def test_revise_one_answer_keeps_other_facts_unchanged(harness, reply):
+    state = harness.start("향초")
+    reply(harness, state, AnswerType.FREE_TEXT, value="30대 직장인")
+    reply(harness, state, AnswerType.FREE_TEXT, value="퇴근 후 쓸 곳이 없다")
+    first = state.asked_questions[0]
+    before = {name: (f.value, f.source) for name, f in state.facts.items() if name != "customer"}
+
+    harness.revise_answer(
+        state, Answer(question_id=first.question.question_id, answer_type=AnswerType.FREE_TEXT, value="40대 부모")
+    )
+
+    assert state.facts["customer"].value == "40대 부모"
+    assert {name: (f.value, f.source) for name, f in state.facts.items() if name != "customer"} == before
+
+
 def test_skip_does_not_supersede(harness, reply):
     state = harness.start("향초")
     reply(harness, state, AnswerType.SKIP)
