@@ -145,5 +145,6 @@
   --task-arrow-right: 16.982px;
   --task-title-reserve: 41.964px; /* 73.964 − 좌우 패딩 32 */
   --list-action-width: 264px;
+  --more-menu-width: 140px; /* 12.05 16 더보기 메뉴 최소 폭 */
   --dialog-width: 864px; /* M01 1448:8699·M02 1448:8756 모달 W864 */
 }

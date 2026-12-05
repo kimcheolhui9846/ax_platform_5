@@ -3,6 +3,7 @@ import type { FormEvent } from "react";
 
 import type { SessionSummary } from "../api/types";
 import { canRename, NAME_MAX, shouldRefocus } from "../lib/sessions";
+import { MoreMenu } from "./MoreMenu";
 
 type FormProps = { titleId: string; name: string; busy: boolean; onCancel: () => void };
 
@@ -64,14 +65,14 @@ type Props = {
 type Open = "rename" | "delete" | null;
 
 /**
- * 작업 항목의 '이름 바꾸기'·'삭제' 버튼과 모달. 어느 쪽이든 확인을 누르면 요청을 보내고 닫는다.
- * 닫히면 연 버튼으로 포커스를 돌려준다. 삭제가 성공하면 항목이 사라지므로 부른 쪽이 목록 제목으로 옮기고,
- * 실패해 항목이 남으면 요청이 끝난 뒤 '삭제' 버튼이 포커스를 되받는다.
+ * 작업 항목의 '더보기' 메뉴('이름 바꾸기'·'삭제')와 모달. 어느 쪽이든 확인을 누르면 요청을 보내고 닫는다.
+ * 닫히면 더보기 버튼으로 포커스를 돌려준다. 삭제가 성공하면 항목이 사라지므로 부른 쪽이 목록 제목으로 옮기고,
+ * 실패해 항목이 남으면 요청이 끝난 뒤 더보기 버튼이 포커스를 되받는다.
  */
 export function WorkItemActions({ summary, busy, onRename, onDelete }: Props) {
   const [open, setOpen] = useState<Open>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const buttons = { rename: useRef<HTMLButtonElement>(null), delete: useRef<HTMLButtonElement>(null) };
+  const more = useRef<HTMLButtonElement>(null);
   const refocus = useRef<Exclude<Open, null> | null>(null); // 닫힌 뒤 포커스를 돌려줄 버튼(없으면 돌려줄 차례가 아니다)
   const titleId = useId();
 
@@ -88,7 +89,7 @@ export function WorkItemActions({ summary, busy, onRename, onDelete }: Props) {
   // 저장 요청 중에는 버튼이 막혀 포커스를 받지 못하므로, 요청이 끝난 뒤(busy 해제)에 돌려준다.
   useEffect(() => {
     if (shouldRefocus(open, busy, refocus.current !== null)) {
-      buttons[refocus.current as Exclude<Open, null>].current?.focus();
+      more.current?.focus();
       refocus.current = null;
     }
   }, [open, busy]);
@@ -99,17 +100,15 @@ export function WorkItemActions({ summary, busy, onRename, onDelete }: Props) {
   };
   return (
     <div className="item-actions">
-      <button
-        ref={buttons.rename}
-        type="button"
-        className="btn compact"
-        aria-label={`${summary.name} 이름 바꾸기`}
-        disabled={busy} onClick={() => setOpen("rename")}>
-        이름 바꾸기
-      </button>
-      <button ref={buttons.delete} type="button" className="btn compact" aria-label={`${summary.name} 삭제`} disabled={busy} onClick={() => setOpen("delete")}>
-        삭제
-      </button>
+      <MoreMenu
+        label={`${summary.name} 더보기`}
+        disabled={busy}
+        triggerRef={more}
+        items={[
+          { key: "rename", label: "이름 바꾸기", onSelect: () => setOpen("rename") },
+          { key: "delete", label: "삭제", onSelect: () => setOpen("delete") },
+        ]}
+      />
       <dialog
         ref={dialog}
         className="dialog"

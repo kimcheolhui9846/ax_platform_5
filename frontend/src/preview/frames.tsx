@@ -70,6 +70,7 @@ import {
 import { ImageConfirm } from "../components/MediaPanel";
 import { imageConfirmText } from "../lib/media";
 import { DeleteConfirm, RenameForm } from "../components/WorkItemDialogs";
+import { MoreMenu } from "../components/MoreMenu";
 import { TermPopover, TermText } from "../components/TermText";
 import { markTerms } from "../lib/terms";
 import { NOOP_HANDLERS, NOOP_INVENTORY_HANDLERS } from "./handlers";
@@ -358,6 +359,20 @@ export const FRAMES: Frame[] = [
   dialogFrame("work-delete", "내 작업 · 삭제 확인", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <DeleteConfirm titleId={titleId} name={SESSIONS[0].name} busy={false} onDelete={() => {}} onCancel={() => {}} />
   )),
+  partFrame(
+    "work-more",
+    "내 작업 · 더보기 열림",
+    <div className="gallery-more">
+      <MoreMenu
+        label={`${SESSIONS[0].name} 더보기`}
+        initialOpen
+        items={[
+          { key: "rename", label: "이름 바꾸기", onSelect: noop },
+          { key: "delete", label: "삭제", onSelect: noop },
+        ]}
+      />
+    </div>,
+  ),
   frame("work-empty", "내 작업 · 비어 있음", { name: "work" }, { kind: "work", sessions: [] }),
   frame("documents", "결과물", { name: "documents" }, { kind: "documents", sessions: SESSIONS }),
   frame("documents-empty", "결과물 · 비어 있음", { name: "documents" }, { kind: "documents", sessions: [] }),

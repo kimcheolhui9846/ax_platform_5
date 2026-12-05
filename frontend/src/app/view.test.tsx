@@ -124,8 +124,9 @@ describe("renderScreen", () => {
     const { main, side } = draw({ kind: "work", sessions });
     expect(main).toContain("한글 파우치 계획 · 상품기획");
     expect(main).not.toContain("다른 글");
-    expect(main).toContain("이름 바꾸기");
-    expect(main).toContain(">삭제<");
+    expect(main).toContain('aria-label="한글 파우치 계획 더보기"'); // 이름 바꾸기·삭제는 더보기 메뉴 안(12.05 16)
+    expect(main).not.toContain(">삭제<");
+    expect(main).toMatch(/class="btn primary grow"[^>]*>이어서 작업하기 →/);
     expect(main).toContain("스탠다드 · 결과 V2 · 2026.10.16 18:00");
     expect(main).toContain("이어서 작업하기 →");
     expect(side).toBeNull();

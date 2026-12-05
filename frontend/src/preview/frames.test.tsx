@@ -69,6 +69,7 @@ describe("미리보기 프레임", () => {
       "work-finished",
       "work-rename",
       "work-delete",
+      "work-more",
       "work-empty",
       "documents",
       "documents-empty",

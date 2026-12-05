@@ -740,15 +740,15 @@ describe("작업 이름·삭제 대화상자", () => {
     expect(html).toContain(">취소<");
   });
 
-  it("WorkItemActions는 busy면 두 버튼을 막는다", () => {
+  it("WorkItemActions는 이름 바꾸기·삭제를 카드별 더보기 메뉴 하나로 묶고, busy면 막는다(12.05 16)", () => {
     const summary = makeSessionSummary();
     const on = renderToString(<WorkItemActions summary={summary} busy={false} onRename={noop} onDelete={noop} />);
-    expect(on).toContain("이름 바꾸기");
-    expect(on).toContain(`aria-label="${summary.name} 이름 바꾸기"`);
-    expect(on).toContain(`aria-label="${summary.name} 삭제"`);
+    expect(on).toContain(`aria-label="${summary.name} 더보기"`);
+    expect(on).toContain('aria-haspopup="menu"');
+    expect(on).not.toContain("이름 바꾸기"); // 메뉴를 열기 전에는 항목이 없다
     expect(on).not.toContain("disabled");
     const off = renderToString(<WorkItemActions summary={summary} busy={true} onRename={noop} onDelete={noop} />);
-    expect(off.match(/disabled/g)).toHaveLength(2);
+    expect(off.match(/disabled/g)).toHaveLength(1);
   });
 });
 

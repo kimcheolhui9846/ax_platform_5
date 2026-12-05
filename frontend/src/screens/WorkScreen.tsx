@@ -35,8 +35,8 @@ export function WorkScreen({ sessions, busy, onResume, onRename, onDelete, onHom
               </div>
               <p className="muted">{`${modeName(summary.mode)} · ${stageLabel(summary)} · ${formatDate(summary.updated_at)}`}</p>
             </div>
-            <div className="item-buttons">
-              <button type="button" className="btn" onClick={() => onResume(summary)}>
+            <div className="work-item-buttons">
+              <button type="button" className="btn primary grow" onClick={() => onResume(summary)}>
                 이어서 작업하기 →
               </button>
               <WorkItemActions
