@@ -104,6 +104,7 @@
   --icon-size-xs: 16px; /* 부가 정보(단계 표시) */
   --mode-track-width: 424px; /* C02 Mode / Segmented control 424×48 */
   --mode-option-height: 40px;
+  --mode-legend-offset: 28px; /* 모드 이름표(20) + 간격(8): 코칭 시작을 트랙 줄에 맞춘다 */
   --button-min-width: 120px;
   --spinner-size: 36px;
   --spinner-line: 3px;

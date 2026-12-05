@@ -34,8 +34,19 @@ describe("RequestScreen 큰 패널", () => {
     expect(order.every((i) => i > at("request-panel"))).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
-  it("제목 아래에 과제 이름을 muted로 보인다", () => {
-    expect(draw()).toMatch(/<p class="muted request-task">상품기획<\/p>/);
+  it("별도 과제 이름 줄은 없다(12.05 02)", () => {
+    expect(draw()).not.toContain("request-task");
+  });
+  it("예시와 삽입 버튼은 입력 양식 안에 묶이고, 코칭 방식과 코칭 시작은 같은 줄이다(12.05 02·03)", () => {
+    const html = draw();
+    const form = html.indexOf('<form class="composer"');
+    const row = html.indexOf('composer-row');
+    expect(form).toBeGreaterThan(-1);
+    expect(html.indexOf("이 문장 넣기")).toBeGreaterThan(form);
+    expect(html.indexOf("이 문장 넣기")).toBeLessThan(row);
+    expect(html.indexOf("<legend>코칭 방식")).toBeGreaterThan(row);
+    expect(html.indexOf("코칭 시작")).toBeGreaterThan(html.indexOf("<legend>코칭 방식"));
+    expect(html.indexOf("코칭 시작")).toBeLessThan(html.indexOf("</form>"));
   });
 });
 
