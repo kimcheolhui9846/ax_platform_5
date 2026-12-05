@@ -215,9 +215,23 @@ export function holdRows(view: InventoryView): HoldRow[] {
     }));
 }
 
+/** 행마다 강조할 다음 행동 하나(12.05 18). 넘기기·해결로 표시는 늘 보조라 여기에 없다. */
+export function holdNextAction(row: Pick<HoldRow, "canReview" | "canRefresh">): "review" | "refresh" | null {
+  if (row.canReview) return "review";
+  return row.canRefresh ? "refresh" : null;
+}
+
+export function orderNextAction(card: Pick<OrderCard, "canRefresh" | "canReceive">): "refresh" | "receive" | null {
+  if (card.canRefresh) return "refresh";
+  return card.canReceive ? "receive" : null;
+}
+
 // ---- 확인을 기다리는 자동 주문 ----
 
-export type PendingRow = { pendingId: string; name: string; quantityText: string; unitPriceText: string; amountText: string; createdText: string };
+/** 확인 대기 행의 상태 글(거절·접수와 같은 모양으로 보이지 않게 따로 둔다, 12.05 18). */
+export const PENDING_STATUS_LABEL = "확인 대기";
+
+export type PendingRow = { pendingId: string; name: string; statusLabel: string; quantityText: string; unitPriceText: string; amountText: string; createdText: string };
 
 /** 대기 중인 것만, 최근 것 먼저. */
 export function pendingRows(view: InventoryView): PendingRow[] {
@@ -229,6 +243,7 @@ export function pendingRows(view: InventoryView): PendingRow[] {
       return {
         pendingId: p.pending_id,
         name: item?.name ?? "알 수 없는 품목",
+        statusLabel: PENDING_STATUS_LABEL,
         quantityText: quantityText(p.quantity, item?.unit ?? ""),
         unitPriceText: moneyText(p.unit_price),
         amountText: moneyText(p.amount),

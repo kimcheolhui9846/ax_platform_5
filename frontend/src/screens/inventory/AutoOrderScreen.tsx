@@ -151,9 +151,9 @@ export function AutoOrderScreen({ model, items, saved, busy, on, initialSelected
         ) : (
           <ul className="inv-list">
             {model.alerts.map((a) => (
-              <li key={a.alertId} className="card stack8">
+              <li key={a.alertId} className="card inv-alert">
+                <time>{a.at}</time>
                 <span>{a.text}</span>
-                <span className="small muted">{a.at}</span>
               </li>
             ))}
           </ul>

@@ -137,6 +137,9 @@
   --inventory-row-height: 58px; /* S04 표 본문 행 */
   --inventory-head-height: 48px; /* S04 표 머리글 행 */
   --inventory-input-compact: 38px; /* S01 1448:6633 표 안 입력 H38 */
+  --inventory-col-status: 180px; /* 12.05 07·18 주문·입고 행의 공통 열: 품목 | 상태 | 수량 | 작업 */
+  --inventory-col-action: 440px;
+  --inventory-alert-date-width: 120px; /* 12.05 08 알림 날짜 열 */
   --inventory-count-width: 232px; /* S05 1448:6996 남은 수량 입력 W232 */
   --inventory-stat-height: 120px; /* S04 요약 카드 H120 */
   --image-slot-min: 160px;

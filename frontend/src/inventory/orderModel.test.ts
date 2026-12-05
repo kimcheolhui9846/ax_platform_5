@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Hold, InventoryView, ItemView, Order, PendingAutoOrder } from "../api/types";
+import { HOLD_LABELS } from "../lib/inventory/format";
 import { INVENTORY } from "../preview/fixtures";
-import { autoModel, autoRows, pendingRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
+import { autoModel, autoRows, holdNextAction, orderNextAction, PENDING_STATUS_LABEL, pendingRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
 
 const base = INVENTORY.items;
 const flour = base[0]; // it-1 부족, 제안 40, 거래처 sup-1(픽스처 확인)
@@ -257,6 +258,7 @@ describe("pendingRows", () => {
     expect(rows[1]).toEqual({
       pendingId: "pa-1",
       name: "국산 밀가루",
+      statusLabel: "확인 대기",
       quantityText: "40 kg",
       unitPriceText: "4,500원",
       amountText: "180,000원",
@@ -265,5 +267,27 @@ describe("pendingRows", () => {
   });
   it("지운 품목은 알 수 없는 품목", () => {
     expect(pendingRows({ ...INVENTORY, pending_orders: [pending({ item_id: "gone" })] })[0].name).toBe("알 수 없는 품목");
+  });
+});
+
+describe("행마다 강조할 다음 행동 하나 (12.05 18)", () => {
+  const row = (patch: Partial<ReturnType<typeof holdRows>[number]>) => ({ holdId: "h", itemName: "x", reasonLabel: "", createdDate: "", orderId: null, canReview: false, reordered: false, canRefresh: false, priceText: null, ...patch });
+  it("보류: 다시 주문할 수 있으면 다시 주문, 아니면 재조회, 둘 다 아니면 강조 없음(해결로 표시는 늘 보조)", () => {
+    expect(holdNextAction(row({ canReview: true, canRefresh: true }))).toBe("review");
+    expect(holdNextAction(row({ canRefresh: true }))).toBe("refresh");
+    expect(holdNextAction(row({ reordered: true }))).toBeNull();
+    expect(holdNextAction(row({}))).toBeNull();
+  });
+  it("주문: 접수 불명이면 재조회, 입고할 수 있으면 입고 저장, 그 밖엔 없음", () => {
+    const card = (patch: Partial<ReturnType<typeof orderCards>[number]>) => ({ ...orderCards(withItems(base, { orders: [order()] }))[0], ...patch });
+    expect(orderNextAction(card({ canRefresh: true, canReceive: false }))).toBe("refresh");
+    expect(orderNextAction(card({ canRefresh: false, canReceive: true }))).toBe("receive");
+    expect(orderNextAction(card({ canRefresh: false, canReceive: false }))).toBeNull();
+  });
+  it("확인 대기 행은 거절·접수와 다른 상태 글을 가진다", () => {
+    const pa: PendingAutoOrder = { pending_id: "p", item_id: "it-1", quantity: "5", unit_price: "100", amount: "500", status: "pending", created_at: "2026-11-08T03:00:00Z" } as PendingAutoOrder;
+    const [r] = pendingRows(withItems(base, { pending_orders: [pa] }));
+    expect(r.statusLabel).toBe(PENDING_STATUS_LABEL);
+    expect(PENDING_STATUS_LABEL).not.toBe(HOLD_LABELS.unknown);
   });
 });

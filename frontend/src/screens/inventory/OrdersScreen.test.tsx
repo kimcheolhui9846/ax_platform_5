@@ -1,14 +1,14 @@
 import { renderToString } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import type { PendingRow } from "../../inventory/orderModel";
-import { button, click, expand } from "../../testing/shallow";
+import type { OrderCard, PendingRow } from "../../inventory/orderModel";
+import { button, click, expand, findAll, submit } from "../../testing/shallow";
 import { OrdersScreen } from "./OrdersScreen";
 import type { OrdersHandlers } from "./OrdersScreen";
 
 vi.mock("react", async (original) => (await import("../../testing/shallow")).stubHooks(await original()));
 
-const ROW: PendingRow = { pendingId: "pa-1", name: "설탕", quantityText: "30 kg", unitPriceText: "1,800원", amountText: "54,000원", createdText: "2026-11-08" };
+const ROW: PendingRow = { pendingId: "pa-1", name: "설탕", statusLabel: "확인 대기", quantityText: "30 kg", unitPriceText: "1,800원", amountText: "54,000원", createdText: "2026-11-08" };
 
 function handlers() {
   return { onConfirmPending: vi.fn(), onDismissPending: vi.fn() } as unknown as OrdersHandlers & {
@@ -46,5 +46,24 @@ describe("OrdersScreen 확인을 기다리는 자동 주문", () => {
     const html = renderToString(draw([ROW], handlers(), "order"));
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>주문 중…/);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*>넘기기/);
+  });
+});
+
+describe("OrdersScreen 입고 저장은 품목 줄마다(12.05 07·18)", () => {
+  const CARD: OrderCard = {
+    orderId: "o-1", supplierName: "한빛", originLabel: "직접 주문", statusLabel: "접수", status: "accepted", createdDate: "2026-11-08", totalText: "2원",
+    lines: [
+      { itemId: "a", name: "원단", unit: "m", ordered: "20 m", received: "0 m", remaining: "20 m", remainingRaw: "20" },
+      { itemId: "b", name: "실", unit: "개", ordered: "10 개", received: "0 개", remaining: "10 개", remainingRaw: "10" },
+    ],
+    canRefresh: false, canReceive: true,
+  };
+  it("두 번째 줄의 저장은 그 줄만 보낸다", () => {
+    const onReceive = vi.fn();
+    const on = { onReceive, onEdited: vi.fn() } as unknown as OrdersHandlers;
+    const tree = expand(<OrdersScreen orders={[CARD]} holds={[]} pending={[]} saved={0} busy={null} on={on} />);
+    const [form] = findAll(tree, "form", (e) => e.props["aria-label"] === "실 입고");
+    submit(form);
+    expect(onReceive).toHaveBeenCalledWith("o-1", [{ item_id: "b", quantity: "10", already_counted: false }]);
   });
 });

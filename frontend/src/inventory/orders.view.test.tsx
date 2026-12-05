@@ -156,6 +156,32 @@ describe("OrdersScreen", () => {
     expect(html).not.toMatch(/aria-label="실 입고 수량/);
     expect(html).not.toContain("다시 확인");
   });
+  it("행동 강조(12.05 18): 상태마다 주 버튼은 하나, 해결로 표시·넘기기는 보조", () => {
+    const v = view({
+      items: [item("a", "원단"), item("c", "단추", { suggested_quantity: null })],
+      holds: [{ hold_id: "h-2", item_id: "c", order_id: "o-u", reason: "unknown_result", current_unit_price: null, created_at: "2026-11-08T01:00:00Z", resolved: false }],
+      orders: [order({ order_id: "o-u", status: "unknown" })],
+    });
+    const html = draw(v);
+    const buttons = [...html.matchAll(/<button[^>]*class="([^"]*)"[^>]*>(?:<[^>]*>)*([^<]*)</g)].map((m) => [m[2], m[1].includes("primary")]);
+    expect(buttons.filter(([t]) => t === "해결로 표시").every(([, p]) => p === false)).toBe(true);
+    expect(buttons.filter(([t]) => t === "다시 확인").every(([, p]) => p === true)).toBe(true);
+  });
+  it("확인 대기는 거절·접수와 다른 상태 글, 입고는 품목 줄마다 저장 버튼(수량 칸 옆)", () => {
+    const html = renderToString(
+      <OrdersScreen
+        orders={orderCards(view({ items: [item("a", "원단"), item("b", "실")], orders: [order({ lines: [{ item_id: "a", quantity: "20", unit_price: "1", received: "0" }, { item_id: "b", quantity: "10", unit_price: "1", received: "0" }] })] }))}
+        holds={[]}
+        pending={[{ pendingId: "p", name: "설탕", statusLabel: "확인 대기", quantityText: "3 kg", unitPriceText: "1원", amountText: "3원", createdText: "2026-11-08" }]}
+        saved={0}
+        busy={null}
+        on={ON}
+      />,
+    );
+    expect(html).toContain("확인 대기");
+    expect(html.match(/입고 저장/g)?.length).toBe(2);
+    expect(html).not.toContain("입고 기록");
+  });
   it("접수 불명 주문은 재조회만, 입고 양식 없음. 요청 중엔 확인 중", () => {
     const v = view({ orders: [order({ status: "unknown" })] });
     expect(draw(v)).toContain("다시 확인");
