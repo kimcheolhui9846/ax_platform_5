@@ -235,7 +235,8 @@ export const FRAMES: Frame[] = [
     session: { ...SESSION_FAILED, has_result: true },
   }),
   frame("result", "결과 문서", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {} }),
-  frame("result-finished", "결과 · 마무리함", result, { kind: "result", task: PRODUCT, session: SESSION_FINISHED, result: RESULT, images: {} }),
+  // 마무리한 과제는 마지막 버전을 저장한 상태다(마무리가 저장 표시를 한다)
+  frame("result-finished", "결과 · 마무리함", result, { kind: "result", task: PRODUCT, session: SESSION_FINISHED, result: { ...RESULT, version: { ...RESULT.version, saved: true } }, images: {} }),
   frame("result-context-outdated", "결과 · 가져온 작업에 새 버전", result, {
     kind: "result",
     task: PRODUCT,
