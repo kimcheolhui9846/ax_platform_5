@@ -137,8 +137,12 @@
   --inventory-row-height: 58px; /* S04 표 본문 행 */
   --inventory-head-height: 48px; /* S04 표 머리글 행 */
   --inventory-input-compact: 38px; /* S01 1448:6633 표 안 입력 H38 */
-  --inventory-col-status: 180px; /* 12.05 07·18 주문·입고 행의 공통 열: 품목 | 상태 | 수량 | 작업 */
-  --inventory-col-action: 440px;
+  --inventory-orders-col-title: 300px; /* 12.05 S11 한 표의 열: 주문·품목 */
+  --inventory-orders-col-qty: 120px; /* 주문·도착·남은 수량 */
+  --inventory-orders-col-status: 120px; /* 상태 */
+  --inv-pending-size: var(--text-status); /* 확인 대기 상태 글(12.05 답 4: 표에서 보고 디자이너가 조정) */
+  --inv-pending-weight: var(--font-bold);
+  --inv-pending-color: var(--color-ink);
   --inventory-alert-date-width: 120px; /* 12.05 08 알림 날짜 열 */
   --inventory-count-width: 232px; /* S05 1448:6996 남은 수량 입력 W232 */
   --inventory-stat-height: 120px; /* S04 요약 카드 H120 */

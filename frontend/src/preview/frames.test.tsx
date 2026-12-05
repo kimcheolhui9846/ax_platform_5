@@ -87,6 +87,7 @@ describe("미리보기 프레임", () => {
       "inventory-order-repriced",
       "inventory-order-result",
       "inventory-orders",
+      "inventory-orders-receipt",
       "inventory-orders-empty",
       "inventory-auto",
       "inventory-auto-edit",

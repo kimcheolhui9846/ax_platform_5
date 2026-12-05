@@ -1,6 +1,6 @@
 import type { InventoryTab } from "../lib/routes";
 import { closeModel, itemsModel, stockModel } from "./screenModel";
-import { autoModel, holdRows, orderCards, orderConfirmModel, orderResultText, pendingRows } from "./orderModel";
+import { autoModel, orderConfirmModel, orderResultText, orderTableRows } from "./orderModel";
 import type { OrderPanel } from "./orderModel";
 import type { InventoryState } from "./state";
 import type { InventoryScreenModel } from "./view";
@@ -15,7 +15,7 @@ export function inventoryScreen(state: InventoryState, tab: InventoryTab): Inven
     case "close":
       return { kind: "close", model: closeModel(view, state.close, filter), filter };
     case "orders":
-      return { kind: "orders", orders: orderCards(view), holds: holdRows(view), pending: pendingRows(view), saved: state.saved.receipt };
+      return { kind: "orders", rows: orderTableRows(view) };
     case "auto":
       return { kind: "auto", model: autoModel(view), items: view.items, saved: state.saved.auto };
     case "items":

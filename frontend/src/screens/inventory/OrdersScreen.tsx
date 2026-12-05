@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type { FormEvent } from "react";
 
-import { receiptFormKey, receiptRequest, receiptStart } from "../../inventory/forms";
-import type { ReceiptFieldLine } from "../../inventory/forms";
-import { holdNextAction, orderNextAction } from "../../inventory/orderModel";
-import type { HoldRow, OrderCard, PendingRow } from "../../inventory/orderModel";
+import { DataTable } from "../../components/DataTable";
+import type { DataColumn } from "../../components/DataTable";
+import { receiptDraftFor, receiptDraftKey, receiptOpenFor, receiptRequest, withReceiptDraft } from "../../inventory/forms";
+import type { ReceiptDrafts, ReceiptOpen } from "../../inventory/forms";
+import type { OrderTableRow, ReceiptTarget, RowAction } from "../../inventory/orderModel";
 import type { InventoryCall } from "../../inventory/state";
 
 export type OrdersHandlers = {
@@ -17,181 +18,136 @@ export type OrdersHandlers = {
   onEdited: (form: "receipt") => void;
 };
 
-type Props = { orders: OrderCard[]; holds: HoldRow[]; pending: PendingRow[]; saved: number; busy: InventoryCall | null; on: OrdersHandlers };
+type Props = { rows: OrderTableRow[]; busy: InventoryCall | null; on: OrdersHandlers; initialOpen?: string };
 
-/** 한 품목 줄의 입고 양식(12.05 07·18): 수량 칸 옆에 그 줄의 저장. 판단은 forms.ts의 receiptRequest, 보내는 것은 이 줄 하나뿐. */
-function ReceiptLineForm({ card, line, busy, onReceive, onEdited }: { card: OrderCard; line: OrderCard["lines"][number]; busy: InventoryCall | null; onReceive: OrdersHandlers["onReceive"]; onEdited: () => void }) {
-  const [f, setF] = useState<ReceiptFieldLine>(() => receiptStart(card).find((l) => l.itemId === line.itemId) ?? { itemId: line.itemId, quantity: "", alreadyCounted: false });
+/** 행동 종류 → 진행 중 표시를 켜는 요청 종류와 진행 글. */
+const PROGRESS: Record<RowAction["type"], { call: InventoryCall | null; text: string }> = {
+  confirm: { call: "order", text: "주문 중…" },
+  dismiss: { call: "resolve", text: "처리 중…" },
+  resolve: { call: "resolve", text: "처리 중…" },
+  refresh: { call: "refresh", text: "확인 중…" },
+  review: { call: null, text: "" },
+  receipt: { call: null, text: "" },
+};
+
+/** 한 줄의 입고 양식(12.05 S11): 행 바로 아래에 '입고 수량 [칸] [저장]'. 보내는 것은 이 줄 하나뿐. */
+function ReceiptRow({ target, drafts, busy, onChange, onSave }: { target: ReceiptTarget; drafts: ReceiptDrafts; busy: InventoryCall | null; onChange: (patch: { quantity?: string; alreadyCounted?: boolean }) => void; onSave: (lines: { item_id: string; quantity: string; already_counted: boolean }[]) => void }) {
+  const inputId = useId();
+  const f = receiptDraftFor(drafts, target);
   const request = receiptRequest([f]);
-  const set = (patch: Partial<ReceiptFieldLine>) => {
-    setF((current) => ({ ...current, ...patch }));
-    onEdited();
-  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (request !== null && busy === null) onReceive(card.orderId, request.lines);
+    if (request !== null && busy === null) onSave(request.lines);
   };
   return (
-    <form className="inv-receipt" aria-label={`${line.name} 입고`} onSubmit={submit}>
-      <input inputMode="decimal" aria-label={`${line.name} 입고 수량(${line.unit})`} disabled={busy !== null} value={f.quantity} onChange={(e) => set({ quantity: e.target.value })} />
+    <form className="inv-receipt" aria-label={`${target.name} 입고`} onSubmit={submit}>
+      <label htmlFor={inputId}>입고 수량</label>
+      <input
+        id={inputId}
+        inputMode="decimal"
+        aria-label={`${target.name} 입고 수량(${target.unit})`}
+        disabled={busy !== null}
+        value={f.quantity}
+        onChange={(e) => onChange({ quantity: e.target.value })}
+      />
+      <span className="inv-receipt-unit">{target.unit}</span>
       <label className="row">
-        <input type="checkbox" aria-label={`${line.name} 이미 마감에서 셌어요`} disabled={busy !== null} checked={f.alreadyCounted} onChange={(e) => set({ alreadyCounted: e.target.checked })} />
+        <input type="checkbox" aria-label={`${target.name} 이미 마감에서 셌어요`} disabled={busy !== null} checked={f.alreadyCounted} onChange={(e) => onChange({ alreadyCounted: e.target.checked })} />
         이미 마감에서 셌어요
       </label>
-      <button type="submit" className="btn compact primary" disabled={busy !== null || request === null}>
-        {busy === "save" ? "저장 중…" : "입고 저장"}
+      <button type="submit" className="btn compact primary" aria-label={`${target.name} 입고 저장`} disabled={busy !== null || request === null}>
+        {busy === "save" ? "저장 중…" : "저장"}
       </button>
     </form>
   );
 }
 
-const btnClass = (primary: boolean) => (primary ? "btn compact primary" : "btn compact");
+/** S10·S11 주문·입고 탭: 확인 대기·보류·주문 줄을 한 표에서 비교한다(주문 품목 하나가 한 행). */
+export function OrdersScreen({ rows, busy, on, initialOpen }: Props) {
+  const [open, setOpen] = useState<ReceiptOpen | null>(() => {
+    const target = initialOpen === undefined ? undefined : rows.find((r) => r.key === initialOpen)?.receipt;
+    return target ? { key: receiptDraftKey(target.orderId, target.itemId), received: target.received } : null;
+  });
+  const [drafts, setDrafts] = useState<ReceiptDrafts>({});
 
-function PendingItem({ row, busy, on }: { row: PendingRow; busy: InventoryCall | null; on: OrdersHandlers }) {
-  return (
-    <li className="card inv-card">
-      <div className="inv-row">
-        <div className="inv-cell-name">
-          <strong>{row.name}</strong>
-          <span className="small muted">{row.createdText}</span>
-        </div>
-        <span className="inv-status inv-status-pending">{row.statusLabel}</span>
-        <div className="inv-cell-qty">
-          <span>{row.quantityText}</span>
-          <span>{`단가 ${row.unitPriceText}`}</span>
-          <span>{`금액 ${row.amountText}`}</span>
-        </div>
-        <div className="inv-cell-actions">
-          <button type="button" className={btnClass(false)} aria-label={`${row.name} 넘기기`} disabled={busy !== null} onClick={() => on.onDismissPending(row.pendingId)}>
-            {busy === "resolve" ? "처리 중…" : "넘기기"}
-          </button>
-          <button type="button" className={btnClass(true)} aria-label={`${row.name} 주문하기`} disabled={busy !== null} onClick={() => on.onConfirmPending(row.pendingId)}>
-            {busy === "order" ? "주문 중…" : "주문하기"}
-          </button>
-        </div>
-      </div>
-    </li>
-  );
-}
+  const run = (row: OrderTableRow, action: RowAction) => {
+    switch (action.type) {
+      case "confirm":
+        return on.onConfirmPending(action.targetId);
+      case "dismiss":
+        return on.onDismissPending(action.targetId);
+      case "resolve":
+        return on.onResolveHold(action.targetId);
+      case "refresh":
+        return on.onRefreshOrder(action.targetId);
+      case "review":
+        return on.onReviewHold(action.targetId);
+      case "receipt": {
+        const target = row.receipt;
+        if (target === null) return;
+        return setOpen(receiptOpenFor(open, target) ? null : { key: receiptDraftKey(target.orderId, target.itemId), received: target.received });
+      }
+    }
+  };
 
-function HoldItem({ hold, busy, on }: { hold: HoldRow; busy: InventoryCall | null; on: OrdersHandlers }) {
-  const orderId = hold.orderId;
-  const next = holdNextAction(hold);
-  return (
-    <li className="card inv-card">
-      <div className="inv-row">
-        <div className="inv-cell-name">
-          <strong>{hold.itemName}</strong>
-          <span className="small muted">{hold.createdDate}</span>
-        </div>
-        <span className="inv-status inv-status-hold">{hold.reasonLabel}</span>
-        <div className="inv-cell-qty">{hold.priceText !== null && <span>{`새 단가 ${hold.priceText}`}</span>}</div>
-        <div className="inv-cell-actions">
-          <button type="button" className={btnClass(false)} disabled={busy !== null} onClick={() => on.onResolveHold(hold.holdId)}>
-            {busy === "resolve" ? "처리 중…" : "해결로 표시"}
-          </button>
-          {hold.canRefresh && orderId !== null && (
-            <button type="button" className={btnClass(next === "refresh")} disabled={busy !== null} onClick={() => on.onRefreshOrder(orderId)}>
-              {busy === "refresh" ? "확인 중…" : "다시 확인"}
-            </button>
-          )}
-          {hold.canReview && (
-            <button type="button" className={btnClass(next === "review")} disabled={busy !== null} onClick={() => on.onReviewHold(hold.holdId)}>
-              새 단가로 다시 주문
-            </button>
-          )}
-        </div>
-      </div>
-      {hold.reordered && <p className="muted">새 단가로 다시 주문했어요. 확인했으면 해결로 표시해 주세요.</p>}
-    </li>
-  );
-}
-
-function OrderItem({ card, saved, busy, on }: { card: OrderCard; saved: number; busy: InventoryCall | null; on: OrdersHandlers }) {
-  const next = orderNextAction(card);
-  return (
-    <li className="card inv-card">
-      <div className="inv-row">
-        <div className="inv-cell-name">
-          <h3>{card.supplierName}</h3>
-          <span className="small muted">{card.createdDate}</span>
-        </div>
-        <span className="inv-status inv-status-order">
-          <span className="inv-badge">{card.originLabel}</span>
-          <span className="inv-badge">{card.statusLabel}</span>
+  const columns: DataColumn<OrderTableRow>[] = [
+    {
+      key: "title",
+      header: "주문·품목",
+      cell: (r) => (
+        <span className="inv-cell-name">
+          <span>{r.title}</span>
+          <span className="small muted">{r.note}</span>
         </span>
-        <div className="inv-cell-qty">
-          <span>{`총액 ${card.totalText}`}</span>
+      ),
+    },
+    { key: "ordered", header: "주문 수량", cell: (r) => r.ordered },
+    { key: "received", header: "도착 수량", cell: (r) => r.received },
+    { key: "remaining", header: "남은 수량", cell: (r) => r.remaining },
+    { key: "status", header: "상태", cell: (r) => <span className={`inv-status inv-status-${r.kind}`}>{r.statusLabel}</span> },
+    {
+      key: "detail",
+      header: "내역",
+      cell: (r) => (
+        <div className="inv-cell-detail">
+          {r.detail !== null && <span className="inv-detail-text">{r.detail}</span>}
+          <span className="inv-cell-actions">
+            {r.actions.map((a) => {
+              const progress = PROGRESS[a.type];
+              const label = progress.call !== null && busy === progress.call ? progress.text : a.label;
+              const expanded = a.type === "receipt" && r.receipt !== null ? receiptOpenFor(open, r.receipt) : undefined;
+              return (
+                <button key={a.type} type="button" className={a.primary ? "btn compact primary" : "btn compact"} aria-label={`${r.title} ${a.label}`} aria-expanded={expanded} disabled={busy !== null} onClick={() => run(r, a)}>
+                  {label}
+                </button>
+              );
+            })}
+          </span>
         </div>
-        <div className="inv-cell-actions">
-          {card.canRefresh && (
-            <button type="button" className={btnClass(next === "refresh")} disabled={busy !== null} onClick={() => on.onRefreshOrder(card.orderId)}>
-              {busy === "refresh" ? "확인 중…" : "다시 확인"}
-            </button>
-          )}
-        </div>
-      </div>
-      <ul className="inv-lines">
-        {card.lines.map((l) => (
-          <li key={l.itemId} className="inv-row inv-row-line">
-            <span className="inv-cell-name">
-              <strong>{l.name}</strong>
-            </span>
-            <span className="inv-status inv-status-order">{`남은 ${l.remaining}`}</span>
-            <div className="inv-cell-qty">
-              <span>{`주문 ${l.ordered}`}</span>
-              <span>{`입고 ${l.received}`}</span>
-            </div>
-            <div className="inv-cell-actions">
-              {card.canReceive && Number(l.remainingRaw) > 0 && (
-                <ReceiptLineForm key={`${receiptFormKey(saved, card)}:${l.itemId}`} card={card} line={l} busy={busy} onReceive={on.onReceive} onEdited={() => on.onEdited("receipt")} />
-              )}
-            </div>
-          </li>
-        ))}
-      </ul>
-    </li>
-  );
-}
+      ),
+    },
+  ];
 
-/** S10·S11 주문·입고 탭: 위에 확인 대기, 보류, 아래에 주문 목록. */
-export function OrdersScreen({ orders, holds, pending, saved, busy, on }: Props) {
+  const expansion = (r: OrderTableRow) => {
+    const target = r.receipt;
+    if (target === null || !receiptOpenFor(open, target)) return null;
+    return (
+      <ReceiptRow
+        target={target}
+        drafts={drafts}
+        busy={busy}
+        onChange={(patch) => {
+          setDrafts((current) => withReceiptDraft(current, target, patch));
+          on.onEdited("receipt");
+        }}
+        onSave={(lines) => on.onReceive(target.orderId, lines)}
+      />
+    );
+  };
+
   return (
-    <div className="stack">
-      {pending.length > 0 && (
-        <section className="stack" aria-label="확인을 기다리는 자동 주문">
-          <h2>확인을 기다리는 자동 주문</h2>
-          <ul className="inv-list">
-            {pending.map((p) => (
-              <PendingItem key={p.pendingId} row={p} busy={busy} on={on} />
-            ))}
-          </ul>
-        </section>
-      )}
-      <section className="stack" aria-label="보류">
-        <h2>보류</h2>
-        {holds.length === 0 ? (
-          <p className="muted">보류된 일이 없어요</p>
-        ) : (
-          <ul className="inv-list">
-            {holds.map((h) => (
-              <HoldItem key={h.holdId} hold={h} busy={busy} on={on} />
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="stack" aria-label="주문">
-        <h2>주문</h2>
-        {orders.length === 0 ? (
-          <p className="muted">주문이 없어요</p>
-        ) : (
-          <ul className="inv-list">
-            {orders.map((o) => (
-              <OrderItem key={o.orderId} card={o} saved={saved} busy={busy} on={on} />
-            ))}
-          </ul>
-        )}
-      </section>
+    <div className="inv-table-card inv-orders">
+      <DataTable caption="주문·입고" columns={columns} rows={rows} rowKey={(r) => r.key} empty="확인할 주문과 보류가 없어요." expansion={expansion} />
     </div>
   );
 }

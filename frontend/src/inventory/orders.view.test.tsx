@@ -6,7 +6,7 @@ import { AutoOrderScreen } from "../screens/inventory/AutoOrderScreen";
 import { OrderConfirm, OrderResultNotice } from "../screens/inventory/OrderConfirm";
 import { OrderProposal } from "../screens/inventory/OrderProposal";
 import { OrdersScreen } from "../screens/inventory/OrdersScreen";
-import { autoModel, draftFromProposal, holdRows, pendingRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
+import { autoModel, draftFromProposal, orderConfirmModel, orderProposals, orderResultText, orderTableRows } from "./orderModel";
 import { railProps } from "../app/view";
 import { InventoryView as InventoryScreen } from "./view";
 import type { OrderConfirmHandlers } from "../screens/inventory/OrderConfirm";
@@ -114,14 +114,12 @@ describe("OrderResultNotice", () => {
 });
 
 describe("OrdersScreen", () => {
-  const draw = (v: InventoryView, busy: "refresh" | "resolve" | "save" | null = null) =>
-    renderToString(<OrdersScreen orders={orderCards(v)} holds={holdRows(v)} pending={pendingRows(v)} saved={0} busy={busy} on={ON} />);
-  it("비어 있으면 안내 두 가지", () => {
-    const html = draw(view());
-    expect(html).toContain("보류된 일이 없어요");
-    expect(html).toContain("주문이 없어요");
+  const draw = (v: InventoryView, busy: "refresh" | "resolve" | "save" | null = null, initialOpen?: string) =>
+    renderToString(<OrdersScreen rows={orderTableRows(v)} busy={busy} on={ON} initialOpen={initialOpen} />);
+  it("비어 있으면 안내 하나", () => {
+    expect(draw(view())).toContain("확인할 주문과 보류가 없어요");
   });
-  it("보류 줄: 사유·새 단가와 버튼 조건", () => {
+  it("보류 행: 품목 · 보류 · 사유·새 단가가 한 행에, 버튼 조건", () => {
     const v = view({
       items: [item("a", "원단"), item("c", "단추", { suggested_quantity: null })],
       holds: [
@@ -131,10 +129,10 @@ describe("OrdersScreen", () => {
       orders: [order({ order_id: "o-u", status: "unknown" })],
     });
     const html = draw(v);
-    expect(html.match(/새 단가로 다시 주문/g)?.length).toBe(1);
+    expect(html.match(/>새 단가로 다시 주문</g)?.length).toBe(1);
     expect(html).toContain("5,000");
-    expect(html.match(/해결로 표시/g)?.length).toBe(2);
-    expect(html.match(/다시 확인/g)?.length).toBeGreaterThanOrEqual(2); // 보류 줄 + 주문 카드
+    expect(html.match(/>해결로 표시</g)?.length).toBe(2);
+    expect(html.match(/다시 확인/g)?.length).toBeGreaterThanOrEqual(2); // 보류 행 + 주문 행
   });
   it("보류 뒤에 다시 주문했으면 다시 주문 버튼 대신 해결 안내", () => {
     const v = view({
@@ -146,17 +144,20 @@ describe("OrdersScreen", () => {
     expect(html).not.toMatch(/>\s*새 단가로 다시 주문\s*</); // 버튼 없음
     expect(html).toContain("새 단가로 다시 주문했어요");
   });
-  it("주문 카드: 접수 주문은 입고 양식(남은 0 줄 제외), 재조회 없음", () => {
+  it("주문 줄마다 한 행(남은 0 줄은 입고 기록 없음), 입력 칸은 접힌 채", () => {
     const html = draw(view({ items: [item("a", "원단"), item("b", "실")], orders: [order()] }));
-    expect(html).toContain("한빛상사");
-    expect(html).toContain("입고 저장");
-    expect(html).toContain("이미 마감에서 셌어요");
-    expect(html).toMatch(/<input type="checkbox"[^>]*aria-label="원단 이미 마감에서 셌어요"/); // 줄마다 구분되는 이름
-    expect(html).toMatch(/aria-label="원단 입고 수량\(m\)"[^>]*value="18"/);
-    expect(html).not.toMatch(/aria-label="실 입고 수량/);
+    expect(html).toContain("한빛상사 · 원단");
+    expect(html).toContain("한빛상사 · 실");
+    expect(html.match(/>입고 기록</g)?.length).toBe(1);
+    expect(html).not.toContain("이미 마감에서 셌어요");
     expect(html).not.toContain("다시 확인");
   });
-  it("행동 강조(12.05 18): 상태마다 주 버튼은 하나, 해결로 표시·넘기기는 보조", () => {
+  it("펼치면 그 줄의 입력 칸·이미 센 칸·저장", () => {
+    const html = draw(view({ items: [item("a", "원단"), item("b", "실")], orders: [order()] }), null, "order:o-1:a");
+    expect(html).toMatch(/<input type="checkbox"[^>]*aria-label="원단 이미 마감에서 셌어요"/);
+    expect(html).toMatch(/aria-label="원단 입고 수량\(m\)"[^>]*value="18"/);
+  });
+  it("행동 강조(12.05 18): 행마다 주 버튼은 하나 이하, 해결로 표시·넘기기는 보조", () => {
     const v = view({
       items: [item("a", "원단"), item("c", "단추", { suggested_quantity: null })],
       holds: [{ hold_id: "h-2", item_id: "c", order_id: "o-u", reason: "unknown_result", current_unit_price: null, created_at: "2026-11-08T01:00:00Z", resolved: false }],
@@ -167,29 +168,20 @@ describe("OrdersScreen", () => {
     expect(buttons.filter(([t]) => t === "해결로 표시").every(([, p]) => p === false)).toBe(true);
     expect(buttons.filter(([t]) => t === "다시 확인").every(([, p]) => p === true)).toBe(true);
   });
-  it("확인 대기는 거절·접수와 다른 상태 글, 입고는 품목 줄마다 저장 버튼(수량 칸 옆)", () => {
-    const html = renderToString(
-      <OrdersScreen
-        orders={orderCards(view({ items: [item("a", "원단"), item("b", "실")], orders: [order({ lines: [{ item_id: "a", quantity: "20", unit_price: "1", received: "0" }, { item_id: "b", quantity: "10", unit_price: "1", received: "0" }] })] }))}
-        holds={[]}
-        pending={[{ pendingId: "p", name: "설탕", statusLabel: "확인 대기", quantityText: "3 kg", unitPriceText: "1원", amountText: "3원", createdText: "2026-11-08" }]}
-        saved={0}
-        busy={null}
-        on={ON}
-      />,
-    );
+  it("확인 대기는 거절·접수와 다른 상태 글로 같은 표에", () => {
+    const pending = [{ pending_id: "p", item_id: "a", close_id: "c", quantity: "3", unit_price: "1", amount: "3", status: "pending", order_id: null, created_at: "2026-11-08T03:00:00Z", updated_at: "2026-11-08T03:00:00Z" }];
+    const html = draw(view({ pending_orders: pending, orders: [order()] }));
     expect(html).toContain("확인 대기");
-    expect(html.match(/입고 저장/g)?.length).toBe(2);
-    expect(html).not.toContain("입고 기록");
+    expect(html).toContain("주문 접수");
   });
-  it("접수 불명 주문은 재조회만, 입고 양식 없음. 요청 중엔 확인 중", () => {
+  it("접수 불명 주문은 재조회만, 입고 기록 없음. 요청 중엔 확인 중", () => {
     const v = view({ orders: [order({ status: "unknown" })] });
     expect(draw(v)).toContain("다시 확인");
-    expect(draw(v)).not.toContain("입고 저장");
+    expect(draw(v)).not.toContain("입고 기록");
     expect(draw(v, "refresh")).toContain("확인 중…");
   });
   it("입고 양식은 요청 중 막힌다", () => {
-    expect(draw(view({ orders: [order()] }), "save")).toMatch(/<button[^>]*disabled=""[^>]*>저장 중…/);
+    expect(draw(view({ orders: [order()] }), "save", "order:o-1:a")).toMatch(/<button[^>]*disabled=""[^>]*>저장 중…/);
   });
 });
 
@@ -290,9 +282,9 @@ describe("InventoryView의 주문 패널", () => {
   it("주문 탭과 자동 주문 탭을 그린다", () => {
     const v = view();
     const orders = renderToString(
-      <InventoryScreen tab="orders" model={{ kind: "orders", orders: orderCards(v), holds: holdRows(v), pending: pendingRows(v), saved: 0 }} panel={{ confirm: null, result: null }} busy={null} on={ON} rail={rail} />,
+      <InventoryScreen tab="orders" model={{ kind: "orders", rows: orderTableRows(v) }} panel={{ confirm: null, result: null }} busy={null} on={ON} rail={rail} />,
     );
-    expect(orders).toContain("주문이 없어요");
+    expect(orders).toContain("확인할 주문과 보류가 없어요");
     const auto = renderToString(
       <InventoryScreen tab="auto" model={{ kind: "auto", model: autoModel(v), items: v.items, saved: 0 }} panel={{ confirm: null, result: null }} busy={null} on={ON} rail={rail} />,
     );

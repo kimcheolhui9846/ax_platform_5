@@ -144,7 +144,9 @@ function inventoryFrame(id: string, title: string, tab: InventoryTab, model: Inv
 /** 상태에서 앱과 같은 순수 함수(inventoryScreen·orderPanel)로 만든 재고 프레임. */
 function inventoryStateFrame(id: string, title: string, tab: InventoryTab, state: InventoryState, initialSelected?: string): Frame {
   const model = inventoryScreen(state, tab);
-  return inventoryFrame(id, title, tab, model.kind === "auto" ? { ...model, initialSelected } : model, orderPanel(state));
+  // 자동 주문·주문·입고 탭은 고른 행·펼친 입고 줄(initialSelected)을 미리 정해 보여 준다.
+  const shown = model.kind === "auto" ? { ...model, initialSelected } : model.kind === "orders" ? { ...model, initialOpen: initialSelected } : model;
+  return inventoryFrame(id, title, tab, shown, orderPanel(state));
 }
 
 /** 갤러리에 그릴 화면 상태. 묶음이 늘 때마다 여기에 상태를 더한다. */
@@ -391,6 +393,7 @@ export const FRAMES: Frame[] = [
   inventoryStateFrame("inventory-order-repriced", "새 단가 주문 초안", "orders", ORDER_REPRICED),
   inventoryStateFrame("inventory-order-result", "주문 결과 안내", "stock", ORDER_RESULT),
   inventoryStateFrame("inventory-orders", "보류·주문·입고", "orders", INVENTORY_ORDERS_STATE),
+  inventoryStateFrame("inventory-orders-receipt", "주문·입고 표 · 입고 기록 행 펼침", "orders", INVENTORY_ORDERS_STATE, "order:ord-2:it-3"),
   inventoryStateFrame("inventory-orders-empty", "주문·보류 없음", "orders", INVENTORY_ORDERS_EMPTY_STATE),
   inventoryStateFrame("inventory-auto", "자동 주문 목록", "auto", INVENTORY_ORDERS_STATE),
   inventoryStateFrame("inventory-auto-edit", "자동 주문 편집 카드", "auto", INVENTORY_ORDERS_STATE, "it-2"),
