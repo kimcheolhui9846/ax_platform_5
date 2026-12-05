@@ -25,7 +25,7 @@ import { coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
 import type { NavKey } from "../lib/shell";
 import { ConfirmScreen } from "../screens/ConfirmScreen";
 import { FailedMain, FailedSide, GeneratingMain, GeneratingSide } from "../screens/GenerationScreens";
-import { DocumentsScreen } from "../screens/DocumentsScreen";
+import { DocumentsScreen, documentsSide } from "../screens/DocumentsScreen";
 import { EditMain, EditSide } from "../screens/EditScreen";
 import { EvidenceMain, EvidenceSide } from "../screens/EvidenceScreen";
 import { GuideScreen } from "../screens/GuideScreen";
@@ -38,7 +38,7 @@ import { ResultMain, ResultSide } from "../screens/ResultScreen";
 import { SavedMain, SavedSide } from "../screens/SavedScreen";
 import { LoadingScreen, UnavailableScreen } from "../screens/StatusScreens";
 import { VersionMain, VersionSide } from "../screens/VersionScreen";
-import { WorkScreen } from "../screens/WorkScreen";
+import { WorkScreen, workSide } from "../screens/WorkScreen";
 import { exportTarget } from "../lib/exportDialog";
 import { documentFileOf } from "./documentFile";
 import type { ScreenModel } from "./screenModel";
@@ -189,9 +189,9 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
     case "guide":
       return { main: <GuideScreen onStart={on.goHome} />, side: null };
     case "work":
-      return { main: <WorkScreen sessions={model.sessions} busy={busy} onResume={on.resume} onRename={on.renameSession} onDelete={on.deleteSession} onHome={on.goHome} />, side: null };
+      return { main: <WorkScreen sessions={model.sessions} busy={busy} onResume={on.resume} onRename={on.renameSession} onDelete={on.deleteSession} />, side: workSide(model.sessions, on.goHome) };
     case "documents":
-      return { main: <DocumentsScreen sessions={model.sessions} busy={busy} onOpen={on.openVersion} onUnsave={on.unsaveVersion} onHome={on.goHome} />, side: null };
+      return { main: <DocumentsScreen sessions={model.sessions} busy={busy} onOpen={on.openVersion} onUnsave={on.unsaveVersion} />, side: documentsSide(model.sessions, on.goHome) };
     case "request": {
       const task = model.task.task_type;
       return {

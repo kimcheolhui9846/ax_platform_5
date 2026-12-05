@@ -57,16 +57,25 @@ type FailedProps = {
   onShowResult: () => void;
 };
 
-/** 초안을 만들지 못했어요. 구체 사유는 알림으로 나가고, 여기서는 입력이 남아 있음을 알리고 다시 시도하게 한다. */
+/**
+ * 초안을 만들지 못했어요. 구체 사유는 알림으로 나가고, 여기서는 입력이 남아 있음을 알리고 다시 시도하게 한다.
+ * 오류 설명과 입력 유지 안내를 먼저 모으고, 버튼은 카드 오른쪽 아래 한 줄에 둔다.
+ * 순서는 디자이너 요청(12.05 2차 12 C05-error)을 따라 '다시 시도하기'(주) → '입력 내용 확인'(보조)이다.
+ * 일반 규칙(보조 → 주, 주 버튼이 맨 뒤)과 다른 화면 하나뿐인 예외다. 이전 결과 보기는 그 뒤에 붙는다.
+ */
 export function FailedMain({ hasResult, busy, canGenerate, onRetry, onConfirm, onShowResult }: FailedProps) {
   return (
     <section className="card generation-card stack">
       <p className="small">초안 만들기</p>
       <h1>초안을 만들지 못했어요</h1>
-      <p className="muted" role="alert">
-        초안을 끝까지 만들지 못했어요. 입력한 내용은 그대로 있으니 다시 시도해 주세요.
-      </p>
-      <div className="state-actions">
+      <div className="stack8 failed-notes">
+        <p className="muted" role="alert">
+          초안을 끝까지 만들지 못했어요. 입력한 내용은 그대로 있으니 다시 시도해 주세요.
+        </p>
+        <p className="small muted">입력 내용과 저장한 결과는 삭제되지 않았어요.</p>
+        {!canGenerate && <p className="small muted">지금은 다시 만들 수 없어요. 잠시 뒤에 다시 시도해 주세요.</p>}
+      </div>
+      <div className="state-actions failed-actions">
         <button type="button" className="btn primary" disabled={busy || !canGenerate} onClick={onRetry}>
           다시 시도하기
         </button>
@@ -79,8 +88,6 @@ export function FailedMain({ hasResult, busy, canGenerate, onRetry, onConfirm, o
           </button>
         )}
       </div>
-      {!canGenerate && <p className="small muted">지금은 다시 만들 수 없어요. 잠시 뒤에 다시 시도해 주세요.</p>}
-      <p className="small muted">입력 내용과 저장한 결과는 삭제되지 않았어요.</p>
     </section>
   );
 }

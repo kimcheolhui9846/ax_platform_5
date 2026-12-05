@@ -8,6 +8,7 @@
 .gallery-frame-desktop { width: var(--preview-desktop); }
 .gallery-frame-mobile { width: var(--preview-mobile); }
 .gallery-frame .app-shell { min-height: 0; }
+.gallery-frame-desktop .app-shell { min-height: var(--preview-desktop-height); }
 .gallery-frame .rail { position: static; height: auto; }
 /* 본문 바로가기는 키보드용이라 디자인 프레임에는 넣지 않는다. */
 .gallery .skip { display: none; }

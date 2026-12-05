@@ -28,7 +28,7 @@ describe("renderScreen", () => {
 
   it("홈은 과제 카드", () => {
     const { main, side } = draw({ kind: "home", tasks: [task], sessions: [] });
-    expect(main).toContain("만들고 싶은 상품을 구체화하고 싶어요");
+    expect(main).toContain("사용 장면과 핵심 기능, 제작 방향을 정리해요.");
     expect(main).toContain("완성할 것 · 상품 콘셉트 · 첫 제작 기획서");
     expect(main).toContain("선택한 작업 시작");
     expect(side).toBeNull();
@@ -117,6 +117,17 @@ describe("renderScreen", () => {
     expect(draw({ kind: "home", tasks: [task], sessions: [] }).main).not.toContain("이어하기");
     const finished = [makeSessionSummary({ has_question: false, has_result: true })];
     expect(draw({ kind: "home", tasks: [task], sessions: finished }).main).toContain("상품기획 결과 이어 보기 →");
+  });
+
+  it("저장한 결과·시작한 작업이 없으면 왼쪽에 안내, 오른쪽 '작업 안내'에 '새 코칭'이 있고 '과제 선택하기' 한 장짜리 카드는 없다(12.05 2차 3)", () => {
+    for (const kind of ["documents", "work"] as const) {
+      const { main, side } = draw({ kind, sessions: [] });
+      expect(main).not.toContain("과제 선택하기");
+      expect(side).toContain("작업 안내");
+      expect(side).toMatch(/class="btn primary full"[^>]*>새 코칭</);
+    }
+    // 있으면 오른쪽 패널은 없다
+    expect(draw({ kind: "work", sessions: [makeSessionSummary()] }).side).toBeNull();
   });
 
   it("내 작업은 세션마다 진행 단계와 이어서 작업하기, 없으면 빈 안내", () => {

@@ -17,12 +17,11 @@
 }
 .task:hover { border-color: var(--color-task-stroke); }
 .task.selected { background: var(--color-tint); border-color: var(--color-task-stroke); }
-.task-kicker { font-size: var(--text-xs); line-height: var(--text-xs-line); color: var(--color-muted); }
 .task-heading { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); color: var(--color-heading); }
 .task-text { font-size: var(--text-md); line-height: var(--text-md-line); color: var(--color-muted); }
 /* 12.05 C01 화살표(Icon/arrow-right 1033:193, 24px): 카드 클릭을 알리는 장식. 제목 영역은 화살표 자리만큼 줄인다 */
 .task-arrow { position: absolute; top: var(--task-arrow-top); right: var(--task-arrow-right); pointer-events: none; }
-.task > .task-kicker, .task > .task-heading { max-width: calc(100% - var(--task-title-reserve)); }
+.task > .task-heading { max-width: calc(100% - var(--task-title-reserve)); }
 .home-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
 
 /* 요청·입력창 */
@@ -228,7 +227,9 @@
 .listitem h2 { font-size: var(--text-lg); line-height: var(--text-lg-line); }
 .listitem .item-buttons, .listitem .work-item-buttons { width: var(--list-action-width); flex: none; }
 .listitem > .grow > .muted { font-size: var(--text-md); line-height: var(--text-md-line); }
-.empty { align-items: center; text-align: center; padding: var(--space-8); }
+/* 비었을 때 본문 패널(R01-empty 1448:4323): 왼쪽 정렬. 다음 행동은 오른쪽 작업 안내 패널이 맡는다 */
+.empty { align-items: flex-start; text-align: left; padding: var(--space-8); }
+.empty > .muted { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
 
 /* 결과 이미지·근거 검토 */
 .document-image {
@@ -342,6 +343,9 @@
 .skeleton span:nth-child(3) { width: 64%; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .state-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: var(--space-3); }
+/* C05-error 1448:2959: 버튼은 카드 오른쪽 아래 한 줄, 높이·간격 같게 */
+.failed-actions { align-self: stretch; justify-content: flex-end; }
+.failed-actions .btn { min-height: var(--control-height); }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 
 .stale-banner {

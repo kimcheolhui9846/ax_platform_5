@@ -105,7 +105,7 @@
   --icon-size-xs: 16px; /* 부가 정보(단계 표시) */
   --mode-track-width: 424px; /* C02 Mode / Segmented control 424×48 */
   --mode-option-height: 40px;
-  --mode-legend-offset: 28px; /* 모드 이름표(20) + 간격(8): 코칭 시작을 트랙 줄에 맞춘다 */
+  --mode-legend-offset: 20px; /* 12.05 2차 2: 모드 이름표 높이만큼 내려 코칭 시작(48)의 윗선·아랫선을 트랙(48)과 맞춘다(실측) */
   --button-min-width: 120px;
   --spinner-size: 36px;
   --spinner-line: 3px;
@@ -128,6 +128,7 @@
   --content-max: 1432px;
   --preview-desktop: 1512px;
   --preview-mobile: 390px;
+  --preview-desktop-height: 982px; /* 12.05 2차 3·11: 데스크톱 프레임은 1512×982 이상. 화면이 짧아도 배경·왼쪽 메뉴가 끝까지 이어진다 */
   --request-max: 936px;
   --summary-label-width: 88px;
   --inv-filter-query-min: 220px;

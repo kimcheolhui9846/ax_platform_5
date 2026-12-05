@@ -15,6 +15,7 @@ type Props = {
 
 /**
  * 홈(C01 1448:363): 과제 카드를 하나 고르고 아래 공통 버튼 '선택한 작업 시작'으로 시작한다(12.05 2차 1).
+ * 카드는 Figma처럼 제목(과제 이름)·설명·완성할 것 세 줄로 줄여 1512×982 안에 담는다(예전 카드 제목 문장 heading은 홈에서 뺐다).
  * 고른 카드는 이 화면 안에서 끝나는 UI 상태라 여기서 가진다. 고르기 전에는 시작 버튼이 막혀 있다.
  * 진행 중인 세션이 있는 과제는 시작 버튼 아래 '이어서 할 작업' 줄에서 이어 할 수 있다(새 시작과 따로).
  */
@@ -39,8 +40,7 @@ export function HomeScreen({ tasks, sessions, onStart, onResume, onWork, initial
               onClick={() => setSelected(task.task_type)}
             >
               <ArrowRightIcon className="task-arrow" />
-              <span className="task-kicker">{task.title}</span>
-              <span className="task-heading">{task.heading}</span>
+              <span className="task-heading">{task.title}</span>
               <span className="task-text">{task.description}</span>
               <span className="task-text">{`완성할 것 · ${task.deliverable}`}</span>
             </button>
