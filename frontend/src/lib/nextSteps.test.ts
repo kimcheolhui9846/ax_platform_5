@@ -42,15 +42,23 @@ describe("nextSteps", () => {
 });
 
 describe("refineItems", () => {
-  const base = { busy: false, canGenerate: true, hasEditableAnswer: true, supplementCount: 2, evidenceSources: 1 };
+  const base = { busy: false, canGenerate: true, resultStale: false, hasEditableAnswer: true, supplementCount: 2, evidenceSources: 1 };
 
   it("보완 방법을 순서대로 모은다", () => {
-    expect(refineItems(base).map((i) => i.action)).toEqual(["deepen", "change_answers", "supplements", "edit_text", "evidence", "continue"]);
+    expect(refineItems(base).map((i) => i.action)).toEqual(["deepen", "change_answers", "supplements", "edit_text", "evidence", "continue", "regenerate"]);
+  });
+
+  it("초안 다시 만들기는 결과가 최신일 때만(낡은 결과는 본문 배너가 맡는다), 막힘은 질문 더 받기와 같다", () => {
+    expect(refineItems({ ...base, resultStale: true }).map((i) => i.action)).not.toContain("regenerate");
+    const find = (input: typeof base) => refineItems(input).find((i) => i.action === "regenerate");
+    expect(find(base)).toMatchObject({ label: "초안 다시 만들기", disabled: false });
+    expect(find({ ...base, canGenerate: false })?.disabled).toBe(true);
+    expect(find({ ...base, busy: true })?.disabled).toBe(true);
   });
 
   it("없는 방법은 빼고, 고칠 답이 없으면 답 고치기를 막는다", () => {
     const items = refineItems({ ...base, hasEditableAnswer: false, supplementCount: 0, evidenceSources: 0 });
-    expect(items.map((i) => i.action)).toEqual(["deepen", "change_answers", "edit_text", "continue"]);
+    expect(items.map((i) => i.action)).toEqual(["deepen", "change_answers", "edit_text", "continue", "regenerate"]);
     expect(items[1].disabled).toBe(true);
   });
 

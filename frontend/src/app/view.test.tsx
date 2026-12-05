@@ -208,7 +208,7 @@ describe("renderScreen", () => {
     expect(fresh.main).not.toContain("stale-banner");
     expect(fresh.side).not.toContain(STALE_SAVE_HINT);
     expect(fresh.side).not.toContain("aria-describedby");
-    expect(fresh.side).toContain("초안 다시 만들기");
+    expect(fresh.side).not.toContain("다시 만들기"); // 최신일 때도 오른쪽에는 없고 보완 메뉴에 있다(12.05 답변 1)
     expect(fresh.side).not.toMatch(/<button[^>]*disabled=""[^>]*>문서 내려받기</);
   });
 
@@ -530,6 +530,8 @@ describe("이어가기 화면", () => {
       expect(on.refineRequest).toHaveBeenCalledWith("고쳐 줘", null);
       props.onItem("deepen");
       expect(on.deepen).toHaveBeenCalled();
+      props.onItem("regenerate");
+      expect(on.generate).toHaveBeenCalled();
     });
   });
 });

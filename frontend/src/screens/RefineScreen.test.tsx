@@ -7,7 +7,7 @@ import { RefineMain } from "./RefineScreen";
 
 vi.mock("react", async (original) => (await import("../testing/shallow")).stubHooks(await original()));
 
-const items = refineItems({ busy: false, canGenerate: true, hasEditableAnswer: true, supplementCount: 1, evidenceSources: 1 });
+const items = refineItems({ busy: false, canGenerate: true, resultStale: false, hasEditableAnswer: true, supplementCount: 1, evidenceSources: 1 });
 
 function drawMain(overrides = {}) {
   const props = {
@@ -61,5 +61,7 @@ describe("RefineMain", () => {
     expect(props.onItem).toHaveBeenCalledWith("deepen");
     click(button(tree, /질문 이어 가기/));
     expect(props.onItem).toHaveBeenCalledWith("continue");
+    click(button(tree, /초안 다시 만들기/));
+    expect(props.onItem).toHaveBeenCalledWith("regenerate");
   });
 });

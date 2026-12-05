@@ -6,7 +6,7 @@ import { FlowSummary } from "../components/FlowSummary";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { ResultDocument } from "../components/ResultDocument";
 import { SupplementPanel } from "../components/SupplementPanel";
-import { STALE_BANNER, STALE_SAVE_HINT, REGENERATE_ACTION, actionState, saveButton } from "../lib/actions";
+import { STALE_BANNER, STALE_SAVE_HINT, saveButton } from "../lib/actions";
 import { documentContent } from "../lib/document";
 import type { Images } from "../lib/document";
 import type { SupplementProps } from "./EditScreen";
@@ -73,9 +73,8 @@ type SideProps = {
   busy: boolean;
   supplements: SupplementProps;
   media: JSX.Element | null; // 이미지 패널(이 과제에서 이미지를 쓸 수 있고 목록을 받았을 때만)
-  onRegenerate: () => void;
   onSave: () => void;
-  onRefine: () => void; // 보완 메뉴 입구(문구 수정·기준 답변 바꾸기·질문 이어 가기가 그 안에 있다)
+  onRefine: () => void; // 보완 메뉴 입구(문구 수정·답 고치기·질문 이어 가기·초안 다시 만들기가 그 안에 있다)
   onDownload: (format: DocumentFormat) => void;
   next: JSX.Element | null;
 };
@@ -94,7 +93,6 @@ export function ResultSide({
   busy,
   supplements,
   media,
-  onRegenerate,
   onSave,
   onRefine,
   onDownload,
@@ -102,7 +100,6 @@ export function ResultSide({
 }: SideProps) {
   const hintId = useId();
   const stale = session.result_stale;
-  const regenerateState = actionState(REGENERATE_ACTION, busy, session.can_generate);
   const hinted = stale ? hintId : undefined;
   const save = saveButton(version, session.result_stale, withSources);
   return (
@@ -136,11 +133,6 @@ export function ResultSide({
         <button type="button" className="btn full" disabled={busy} onClick={onRefine}>
           이 과제 더 보완하기
         </button>
-        {!stale && (
-          <button type="button" className="btn full" disabled={regenerateState.disabled} onClick={onRegenerate}>
-            {regenerateState.label}
-          </button>
-        )}
       </div>
       <SupplementPanel {...supplements} busy={busy} />
       {(evidence || onBeforeEvidence) && (

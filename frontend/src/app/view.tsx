@@ -126,6 +126,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             items={refineItems({
               busy,
               canGenerate: model.session.can_generate,
+              resultStale: model.session.result_stale,
               hasEditableAnswer: firstEditable(model.session.flow) !== null,
               supplementCount: model.session.supplements.length,
               evidenceSources: model.task.evidence_sources,
@@ -289,7 +290,6 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               busy={busy}
               supplements={supplementProps(model.session, model.result, on)}
               media={model.media ? <MediaPanel view={model.media.view} estimateSeconds={model.media.estimateSeconds} images={model.images} busy={busy} now={model.media.now} onRequest={on.requestImage} onInsert={on.insertImage} /> : null}
-              onRegenerate={on.generate}
               onSave={on.saveVersion}
               onRefine={on.openRefine}
               onDownload={download}
@@ -366,6 +366,7 @@ function refineItemHandler(action: RefineItem["action"], model: Extract<ScreenMo
   else if (action === "edit_text" && firstSection) on.editSection(firstSection.order);
   else if (action === "evidence") on.reviewEvidence();
   else if (action === "continue") on.continueQuestions();
+  else if (action === "regenerate") on.generate();
 }
 
 function flowSide(session: SessionView, atConfirm: boolean): JSX.Element {

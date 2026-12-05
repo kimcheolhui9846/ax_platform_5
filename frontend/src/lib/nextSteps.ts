@@ -34,7 +34,7 @@ export function nextSteps(session: Pick<SessionView, "finished" | "result_stale"
 
 /** 보완 메뉴의 방법 하나('고쳐 달라고 말하기'는 메뉴 위 입력 칸이라 여기 없다). */
 export type RefineItem = {
-  action: "deepen" | "change_answers" | "supplements" | "edit_text" | "evidence" | "continue";
+  action: "deepen" | "change_answers" | "supplements" | "edit_text" | "evidence" | "continue" | "regenerate";
   label: string;
   description: string;
   disabled: boolean;
@@ -43,6 +43,7 @@ export type RefineItem = {
 export type RefineInput = {
   busy: boolean;
   canGenerate: boolean;
+  resultStale: boolean; // 낡은 결과의 다시 만들기는 본문 배너가 맡으므로 메뉴에 없다
   hasEditableAnswer: boolean;
   supplementCount: number; // 이 과제의 미확인 정보 항목 수(0이면 메뉴에 없다)
   evidenceSources: number; // 이 과제의 근거 자료 수(0이면 메뉴에 없다)
@@ -62,6 +63,9 @@ export function refineItems(input: RefineInput): RefineItem[] {
       ? { action: "evidence", label: "근거 자료 검토", description: "참고 자료로 결과를 점검해요.", disabled: busy }
       : null,
     { action: "continue", label: "질문 이어 가기", description: "남은 질문이 있으면 이어서 물어봐요.", disabled: busy },
+    input.resultStale
+      ? null
+      : { action: "regenerate", label: "초안 다시 만들기", description: "지금 기준으로 초안을 새로 만들어요. 새 버전으로 쌓여요.", disabled: busy || !input.canGenerate },
   ];
   return items.filter((item): item is RefineItem => item !== null);
 }
