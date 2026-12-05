@@ -192,3 +192,13 @@
 .inv-split-main .data-table th:first-child, .inv-split-main .data-table td:first-child { padding-inline-start: var(--space-6); }
 .inv .card.stack8 { gap: var(--space-2); }
 .inv .inv-order-line > input[inputmode] { min-height: var(--inventory-input-compact); border-radius: var(--radius-sm); font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium); }
+
+/* 12.05 2차 4 S11: 품목 행마다 얇은 가로 구분선(품목명부터 맨 오른쪽 버튼까지). 입고 기록을 펼친 행은 펼침과 한 묶음이라 사이에 선이 없고 펼침 아래에 선이 있다 */
+.inv-orders .data-table tbody td { border-bottom: var(--line-width) solid var(--color-line-soft); }
+.inv-orders .data-table tbody tr:has(+ .data-table-expansion) td { border-bottom: 0; }
+.inv-orders .data-table-expansion td { padding-inline: var(--space-6); }
+/* 12.05 2차 5 S08: 제목·선택 버튼·설명은 한 묶음, 다음 항목(동의 등) 앞에는 여백을 더 둔다 */
+.inv-option-group { margin-bottom: var(--space-3); }
+/* 12.05 2차 6 S09: 안내가 있는 행은 글 길이만큼 높아지고, 버튼과 안내 사이·행 아래에 여백을 둔다 */
+.inv-pick { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); padding-block: var(--space-2) var(--space-3); }
+.inv-pick > .small { line-height: var(--text-sm-body-line); }

@@ -101,6 +101,7 @@ function dialogFrame(id: string, title: string, route: Route, model: ScreenModel
         <div className="gallery-dialog-base">
           <AppView route={route} model={model} busy={false} on={NOOP_HANDLERS} glossary={PREVIEW_GLOSSARY} mainId={mainId} />
         </div>
+        <div className="gallery-dialog-scrim" aria-hidden="true" />
         <div className="dialog gallery-dialog" role="dialog" aria-labelledby={`${mainId}-dialog`}>
           {dialog(`${mainId}-dialog`)}
         </div>
