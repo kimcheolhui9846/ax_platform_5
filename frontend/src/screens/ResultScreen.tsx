@@ -3,7 +3,7 @@ import type { JSX } from "react";
 import type { GlossaryTerm, ResultView, SessionView, TaskSummary, VersionSummary } from "../api/types";
 import { ContextOutdatedNote } from "../components/ContextOutdatedNote";
 import { FlowSummary } from "../components/FlowSummary";
-import { DownloadMenu } from "../components/DownloadMenu";
+import { ExportButton } from "../components/ExportDialog";
 import { ResultDocument } from "../components/ResultDocument";
 import { SupplementPanel } from "../components/SupplementPanel";
 import { STALE_BANNER, STALE_SAVE_HINT, saveButton } from "../lib/actions";
@@ -75,6 +75,7 @@ type SideProps = {
   media: JSX.Element | null; // 이미지 패널(이 과제에서 이미지를 쓸 수 있고 목록을 받았을 때만)
   onSave: () => void;
   onRefine: () => void; // 보완 메뉴 입구(문구 수정·답 고치기·질문 이어 가기·초안 다시 만들기가 그 안에 있다)
+  exportTarget: string; // 내보내기 대화상자에 보일 문서 이름·버전
   onDownload: (format: DocumentFormat) => void;
   next: JSX.Element | null;
 };
@@ -95,6 +96,7 @@ export function ResultSide({
   media,
   onSave,
   onRefine,
+  exportTarget,
   onDownload,
   next,
 }: SideProps) {
@@ -122,7 +124,7 @@ export function ResultSide({
         >
           {save.label}
         </button>
-        <DownloadMenu full disabled={busy || stale} describedBy={hinted} onDownload={onDownload} />
+        <ExportButton full disabled={busy || stale} describedBy={hinted} target={exportTarget} onExport={onDownload} />
       </div>
       {stale && (
         <p id={hintId} className="small muted">

@@ -8,6 +8,7 @@
 .gallery-frame-desktop { width: var(--preview-desktop); }
 .gallery-frame-mobile { width: var(--preview-mobile); }
 .gallery-frame .app-shell { min-height: 0; }
+.gallery-frame-desktop .app-shell { min-height: var(--preview-desktop-height); }
 .gallery-frame .rail { position: static; height: auto; }
 /* 본문 바로가기는 키보드용이라 디자인 프레임에는 넣지 않는다. */
 .gallery .skip { display: none; }
@@ -17,6 +18,8 @@
 .gallery-dialog-frame { display: grid; container: app / inline-size; }
 .gallery-part-frame { padding: var(--space-6); background: var(--color-surface); }
 .gallery-dialog-base { grid-area: 1 / 1; }
+/* 실제 대화상자의 ::backdrop 자리: 배경이 어두워진다(M01) */
+.gallery-dialog-scrim { grid-area: 1 / 1; background: var(--color-backdrop); }
 .gallery-dialog { grid-area: 1 / 1; align-self: start; justify-self: center; margin-top: var(--space-12); max-height: none; overflow: visible; }
 /* 부품 하나만 그리는 프레임: 더보기 메뉴가 펼쳐질 자리 */
 .gallery-more { display: flex; justify-content: flex-end; padding: var(--space-6) var(--space-6) calc(var(--space-12) * 2); }

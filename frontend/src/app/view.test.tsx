@@ -28,9 +28,9 @@ describe("renderScreen", () => {
 
   it("홈은 과제 카드", () => {
     const { main, side } = draw({ kind: "home", tasks: [task], sessions: [] });
-    expect(main).toContain("만들고 싶은 상품을 구체화하고 싶어요");
+    expect(main).toContain("사용 장면과 핵심 기능, 제작 방향을 정리해요.");
     expect(main).toContain("완성할 것 · 상품 콘셉트 · 첫 제작 기획서");
-    expect(main).toContain("상품기획 시작하기 →");
+    expect(main).toContain("선택한 작업 시작");
     expect(side).toBeNull();
   });
 
@@ -43,8 +43,8 @@ describe("renderScreen", () => {
       "ir_pitch",
     ]);
     const { main } = draw({ kind: "home", tasks: TASKS, sessions: [] });
-    expect(main.match(/class="card task stack"/g)).toHaveLength(5);
-    expect(main).toContain("IR 피치덱 시작하기 →");
+    expect(main.match(/class="card task"/g)).toHaveLength(5);
+    expect(main).toContain("IR 피치덱");
   });
 
   it("요청은 입력창과 예시", () => {
@@ -108,15 +108,26 @@ describe("renderScreen", () => {
     expect(draw({ kind: "guide" }).main).toContain("질문은 하나씩, 맥락은 끝까지");
   });
 
-  it("홈은 과제마다 진행 중인 세션이 있으면 이어하기와 새로 시작을 보인다", () => {
+  it("홈은 진행 중인 세션이 있으면 이어하기를 따로 보이고 시작은 공통 버튼 하나다", () => {
     const sessions = [makeSessionSummary({ task_type: "product_planning" })];
     const { main } = draw({ kind: "home", tasks: [task], sessions });
     expect(main).toContain("진행 중인 상품기획 이어하기 →");
-    expect(main).toContain("새로 시작하기");
-    expect(main).toContain("내 작업 보기");
-    expect(draw({ kind: "home", tasks: [task], sessions: [] }).main).toContain("상품기획 시작하기 →");
+    expect(main).not.toContain("새로 시작하기");
+    expect(main).toContain("코칭 작업실 보기");
+    expect(draw({ kind: "home", tasks: [task], sessions: [] }).main).not.toContain("이어하기");
     const finished = [makeSessionSummary({ has_question: false, has_result: true })];
     expect(draw({ kind: "home", tasks: [task], sessions: finished }).main).toContain("상품기획 결과 이어 보기 →");
+  });
+
+  it("저장한 결과·시작한 작업이 없으면 왼쪽에 안내, 오른쪽 '작업 안내'에 '새 코칭'이 있고 '과제 선택하기' 한 장짜리 카드는 없다(12.05 2차 3)", () => {
+    for (const kind of ["documents", "work"] as const) {
+      const { main, side } = draw({ kind, sessions: [] });
+      expect(main).not.toContain("과제 선택하기");
+      expect(side).toContain("작업 안내");
+      expect(side).toMatch(/class="btn primary full"[^>]*>새 코칭</);
+    }
+    // 있으면 오른쪽 패널은 없다
+    expect(draw({ kind: "work", sessions: [makeSessionSummary()] }).side).toBeNull();
   });
 
   it("내 작업은 세션마다 진행 단계와 이어서 작업하기, 없으면 빈 안내", () => {
@@ -129,6 +140,7 @@ describe("renderScreen", () => {
     expect(main).toMatch(/class="btn primary grow"[^>]*>이어서 작업하기 →/);
     expect(main).toContain("스탠다드 · 결과 V2 · 2026.10.16 18:00");
     expect(main).toContain("이어서 작업하기 →");
+    expect(main).toContain(">코칭 작업실</h1>");
     expect(side).toBeNull();
     expect(draw({ kind: "work", sessions: [] }).main).toContain("아직 시작한 작업이 없어요");
   });
@@ -136,10 +148,11 @@ describe("renderScreen", () => {
   it("결과물은 저장한 버전마다 열기, 없으면 빈 안내", () => {
     const saved = { version: 2, created_at: "2026-10-16T10:00:00Z", reason: "regenerate" as const, saved: true };
     const { main } = draw({ kind: "documents", sessions: [makeSessionSummary({ saved_versions: [saved] })] });
+    expect(main).toContain(">결과 보관함</h1>");
     expect(main).toContain("상품기획 초안 · V2");
     expect(main).toContain("수제 향초");
-    expect(main).toContain("결과물에서 빼기");
-    expect(main).toContain("수제 향초 V2 결과물에서 빼기");
+    expect(main).toContain("결과 보관함에서 빼기");
+    expect(main).toContain("수제 향초 V2 결과 보관함에서 빼기");
     expect(main).toContain("V2 · 다시 만든 초안 · 2026.10.16 19:00");
     expect(main).toContain("이 버전 열기 →");
     expect(draw({ kind: "documents", sessions: [makeSessionSummary()] }).main).toContain("아직 저장한 결과가 없어요");
@@ -240,7 +253,7 @@ describe("renderScreen", () => {
     const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} });
     expect(main).toMatch(/<h1[^>]*>✓ 저장 완료 · V1<\/h1>/);
     expect(main).toContain("상품기획 초안을 저장했어요.");
-    expect(main).toContain("결과물 목록 보기");
+    expect(main).toContain("결과 보관함 보기");
     expect(main).toContain("저장한 결과 다시 보기");
     expect(main).toContain("문서 내려받기");
     expect(side).toContain("질문 흐름");
@@ -336,6 +349,8 @@ describe("projectOf·pageTitle", () => {
     expect(projectOf({ kind: "home", tasks: [], sessions: [] })).toBeNull();
     expect(projectOf({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("상품기획");
     expect(pageTitle({ kind: "guide" })).toBe("창작자 AX");
+    expect(pageTitle({ kind: "work", sessions: [] })).toBe("창작자 AX · 코칭 작업실");
+    expect(pageTitle({ kind: "documents", sessions: [] })).toBe("창작자 AX · 결과 보관함");
     expect(pageTitle({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("창작자 AX · 상품기획");
   });
 });

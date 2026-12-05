@@ -197,7 +197,7 @@ const RESULT_FLOW: Transition[] = [
     screen: "saved",
   },
   {
-    name: "내 작업 → 버전 보기(이동, 세션·버전 응답)",
+    name: "코칭 작업실 → 버전 보기(이동, 세션·버전 응답)",
     from: at(WORK, { sessions: SESSIONS }),
     actions: [
       { type: "navigated", route: VERSION },
@@ -212,7 +212,7 @@ const RESULT_FLOW: Transition[] = [
 
 const LIST_FLOW: Transition[] = [
   {
-    name: "결과 → 내 작업(메뉴, 목록 응답)",
+    name: "결과 → 코칭 작업실(메뉴, 목록 응답)",
     from: at(RESULT_ROUTE, { session: DONE, result: RESULT, sessions: SESSIONS }),
     actions: [
       { type: "navigated", route: WORK },
@@ -221,8 +221,8 @@ const LIST_FLOW: Transition[] = [
     ],
     screen: "work",
   },
-  { name: "내 작업 → 결과물(메뉴)", from: at(WORK, { sessions: SESSIONS }), actions: [{ type: "navigated", route: DOCUMENTS }], screen: "documents" },
-  { name: "결과물 → 홈(메뉴)", from: at(DOCUMENTS, { sessions: SESSIONS }), actions: [{ type: "navigated", route: HOME }], screen: "home" },
+  { name: "코칭 작업실 → 결과 보관함(메뉴)", from: at(WORK, { sessions: SESSIONS }), actions: [{ type: "navigated", route: DOCUMENTS }], screen: "documents" },
+  { name: "결과 보관함 → 홈(메뉴)", from: at(DOCUMENTS, { sessions: SESSIONS }), actions: [{ type: "navigated", route: HOME }], screen: "home" },
 ];
 
 describe("TC1 화면 전환 계산 시간", () => {
@@ -234,7 +234,7 @@ describe("TC1 화면 전환 계산 시간", () => {
     check(RESULT_FLOW);
   });
 
-  it("TC1-3 목록 화면 전환(작업 200개, 내 작업·결과물·홈)은 0.5ms 이하", () => {
+  it("TC1-3 목록 화면 전환(작업 200개, 코칭 작업실·결과 보관함·홈)은 0.5ms 이하", () => {
     check(LIST_FLOW);
   });
 });

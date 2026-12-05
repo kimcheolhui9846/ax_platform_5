@@ -306,7 +306,7 @@ describe("makeHandlers — 요청", () => {
     expect(calls[0].load).toBeNull();
   });
 
-  it("작업 삭제·이름 바꾸기·결과물에서 빼기는 각각 맞는 요청을 보내고 상태 액션으로 답한다", async () => {
+  it("작업 삭제·이름 바꾸기·결과 보관함에서 빼기는 각각 맞는 요청을 보내고 상태 액션으로 답한다", async () => {
     const { on, calls } = setup();
     on.deleteSession("sess_9");
     on.renameSession("sess_9", "새 이름");
@@ -322,7 +322,7 @@ describe("makeHandlers — 요청", () => {
     expect(calls[2].done(summary, 7)).toEqual({ type: "summaryChanged", seq: 7, summary, notice: VERSION_UNSAVED_NOTICE });
     expect(SESSION_DELETED_NOTICE).toBe("작업을 삭제했어요.");
     expect(SESSION_RENAMED_NOTICE).toBe("작업 이름을 바꿨어요.");
-    expect(VERSION_UNSAVED_NOTICE).toBe("결과물에서 뺐어요. 작업에서 다시 저장할 수 있어요.");
+    expect(VERSION_UNSAVED_NOTICE).toBe("결과 보관함에서 뺐어요. 작업에서 다시 저장할 수 있어요.");
     expect(calls.every((call) => call.load === null && call.generating === null)).toBe(true);
   });
 

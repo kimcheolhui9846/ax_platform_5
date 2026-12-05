@@ -18,7 +18,9 @@
   border: var(--line-width) solid var(--color-line-soft); border-radius: var(--radius-button);
   background: var(--color-surface); color: var(--color-ink);
   font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium);
+  text-align: center; word-break: keep-all; overflow-wrap: anywhere; /* 라벨이 두 줄로 나뉜다('코칭⏎작업실') */
 }
+.rail-item span { max-width: 3.5em; } /* 세 글자 폭(+여유)이라 띄어 쓴 두 낱말 라벨은 공백에서 두 줄로 나뉜다(재고⏎관리, Figma 1448:1153) */
 .rail-item:enabled:not(.is-active):hover { border-color: var(--color-accent); }
 .rail-item:focus-visible { outline: var(--focus-ring) solid var(--color-accent); outline-offset: var(--focus-gap); }
 .rail-item.is-active { background: var(--color-nav-active); border-color: var(--color-nav-active); color: var(--color-on-accent); }

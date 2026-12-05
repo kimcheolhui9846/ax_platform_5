@@ -87,3 +87,13 @@ describe("RequestScreen 코칭 방식", () => {
     expect(draw({ draft: "향초", acknowledged: true, busy: true })).toMatch(/<button[^>]*disabled[^>]*>코칭을 준비하는 중…<\/button>/);
   });
 });
+
+describe("RequestScreen 코칭 방식 줄(12.05 2차 2)", () => {
+  it("모드 설명은 선택 줄(트랙) 아래에 있고 코칭 시작 버튼은 그 줄과 같은 줄 쪽(composer-actions)에 있다", () => {
+    for (const html of [draw({ acknowledged: false }), draw({ acknowledged: true })]) {
+      expect(html.indexOf("choice-cards-row")).toBeGreaterThan(-1);
+      expect(html.indexOf("choice-cards-row")).toBeLessThan(html.indexOf("스탠다드 ·"));
+      expect(html.indexOf("스탠다드 ·")).toBeLessThan(html.indexOf("composer-actions"));
+    }
+  });
+});

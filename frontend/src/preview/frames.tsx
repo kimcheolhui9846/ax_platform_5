@@ -8,8 +8,9 @@ import { closeModel, itemsModel, stockModel } from "../inventory/screenModel";
 import type { InventoryState } from "../inventory/state";
 import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
+import { HomeScreen } from "../screens/HomeScreen";
 import { RequestScreen } from "../screens/RequestScreen";
-import { DownloadMenu } from "../components/DownloadMenu";
+import { ExportForm } from "../components/ExportDialog";
 import { GuideContent } from "../components/GuideDialog";
 import { SupplementForm } from "../components/SupplementForm";
 import { sectionText } from "../lib/document";
@@ -100,6 +101,7 @@ function dialogFrame(id: string, title: string, route: Route, model: ScreenModel
         <div className="gallery-dialog-base">
           <AppView route={route} model={model} busy={false} on={NOOP_HANDLERS} glossary={PREVIEW_GLOSSARY} mainId={mainId} />
         </div>
+        <div className="gallery-dialog-scrim" aria-hidden="true" />
         <div className="dialog gallery-dialog" role="dialog" aria-labelledby={`${mainId}-dialog`}>
           {dialog(`${mainId}-dialog`)}
         </div>
@@ -152,10 +154,11 @@ function inventoryStateFrame(id: string, title: string, tab: InventoryTab, state
 /** 갤러리에 그릴 화면 상태. 묶음이 늘 때마다 여기에 상태를 더한다. */
 export const FRAMES: Frame[] = [
   frame("home", "홈 · 이어하기", HOME, { kind: "home", tasks: TASKS, sessions: SESSIONS }),
-  dialogFrame("guide-dialog", "과제 소개 창 · IR", HOME, { kind: "home", tasks: TASKS, sessions: [] }, (titleId) => (
+  dialogFrame("guide-dialog", "과제 소개 창 · IR (요청 화면)", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }, (titleId) => (
     <GuideContent title={TASKS[4].title} guide={TASKS[4].guide} titleId={titleId} />
   )),
   frame("home-new", "홈 · 처음 방문", HOME, { kind: "home", tasks: TASKS, sessions: [] }),
+  partFrame("home-selected", "홈 · 카드를 고른 상태(C01)", <HomeScreen tasks={TASKS} sessions={SESSIONS} onStart={noop} onResume={noop} onWork={noop} initialSelected={TASKS[1].task_type} />),
   frame("request", "01 내 요청", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }),
   partFrame(
     "request-precise",
@@ -286,10 +289,10 @@ export const FRAMES: Frame[] = [
   ),
   dialogFrame(
     "result-download",
-    "결과 · 문서 내려받기 형식 고르기",
+    "결과 · 내보내기 대화상자(M01)",
     result,
     { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {} },
-    () => <DownloadMenu full initialOpen onDownload={() => {}} />,
+    (titleId) => <ExportForm titleId={titleId} target="상품기획 초안 · V1" format="pdf" onFormatChange={() => {}} onPrepare={() => {}} onClose={() => {}} />,
   ),
   dialogFrame(
     "supplement-form",
@@ -351,20 +354,20 @@ export const FRAMES: Frame[] = [
     { name: "version", sessionId: SESSION_ID, version: 1 },
     { kind: "version", task: PRODUCT, session: SESSION_DONE, version: OLD_VERSION, images: {} },
   ),
-  frame("work", "내 작업", { name: "work" }, { kind: "work", sessions: SESSIONS }),
-  frame("work-finished", "내 작업 · 마무리 표시", { name: "work" }, {
+  frame("work", "코칭 작업실", { name: "work" }, { kind: "work", sessions: SESSIONS }),
+  frame("work-finished", "코칭 작업실 · 마무리 표시", { name: "work" }, {
     kind: "work",
     sessions: SESSIONS.map((summary, index) => (index === 0 ? { ...summary, finished: true } : summary)),
   }),
-  dialogFrame("work-rename", "내 작업 · 이름 바꾸기", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
+  dialogFrame("work-rename", "코칭 작업실 · 이름 바꾸기", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <RenameForm titleId={titleId} name={SESSIONS[0].name} busy={false} onSave={() => {}} onCancel={() => {}} />
   )),
-  dialogFrame("work-delete", "내 작업 · 삭제 확인", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
+  dialogFrame("work-delete", "코칭 작업실 · 삭제 확인", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <DeleteConfirm titleId={titleId} name={SESSIONS[0].name} busy={false} onDelete={() => {}} onCancel={() => {}} />
   )),
   partFrame(
     "work-more",
-    "내 작업 · 더보기 열림",
+    "코칭 작업실 · 더보기 열림",
     <div className="gallery-more">
       <MoreMenu
         label={`${SESSIONS[0].name} 더보기`}
@@ -376,9 +379,9 @@ export const FRAMES: Frame[] = [
       />
     </div>,
   ),
-  frame("work-empty", "내 작업 · 비어 있음", { name: "work" }, { kind: "work", sessions: [] }),
-  frame("documents", "결과물", { name: "documents" }, { kind: "documents", sessions: SESSIONS }),
-  frame("documents-empty", "결과물 · 비어 있음", { name: "documents" }, { kind: "documents", sessions: [] }),
+  frame("work-empty", "코칭 작업실 · 비어 있음", { name: "work" }, { kind: "work", sessions: [] }),
+  frame("documents", "결과 보관함", { name: "documents" }, { kind: "documents", sessions: SESSIONS }),
+  frame("documents-empty", "결과 보관함 · 비어 있음", { name: "documents" }, { kind: "documents", sessions: [] }),
   frame("guide", "흐름 안내", { name: "guide" }, { kind: "guide" }),
   frame("unavailable", "불러오지 못함", question, { kind: "unavailable" }),
   inventoryFrame("inventory-stock", "품목 있음(부족·미입력·배송 중)", "stock", { kind: "stock", model: stockModel(INVENTORY, ALL), hasItems: true, filter: ALL }),

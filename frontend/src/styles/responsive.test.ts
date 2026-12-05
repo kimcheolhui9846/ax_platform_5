@@ -27,12 +27,12 @@ describe("반응형 배치", () => {
     expect(sheets["./layout.css"]).toContain("@container app (max-width: 719px)");
   });
 
-  // 미리보기가 앱 배치를 고치는 곳은 프레임 안에서 창 높이(100vh)에 묶인 값을 푸는 두 규칙과 본문 바로가기 숨김뿐이다.
+  // 미리보기가 앱 배치를 고치는 곳은 프레임 안에서 창 높이(100vh)에 묶인 값을 푸는 두 규칙과, 데스크톱 프레임의 공통 최소 높이(12.05 2차 3·11), 본문 바로가기 숨김뿐이다.
   it("미리보기는 앱 배치 규칙을 따로 베끼지 않는다", () => {
     const css = sheets["./preview.css"] ?? "";
     const selectors = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{/g)].map((m) => m[1].trim());
     const touchingApp = selectors.filter((selector) => !/^\.gallery[\w-]*$/.test(selector));
-    expect(touchingApp).toEqual([".gallery-frame .app-shell", ".gallery-frame .rail", ".gallery .skip"]);
+    expect(touchingApp).toEqual([".gallery-frame .app-shell", ".gallery-frame-desktop .app-shell", ".gallery-frame .rail", ".gallery .skip"]);
     expect(css).not.toMatch(/@(media|container)\b/);
   });
 

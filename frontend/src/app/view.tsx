@@ -21,11 +21,11 @@ import { nextSteps, nextTaskRows, refineItems } from "../lib/nextSteps";
 import type { NextStep, NextTaskRow, RefineItem } from "../lib/nextSteps";
 import type { Route } from "../lib/routes";
 import { versionIsStale } from "../lib/sessions";
-import { coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
+import { NAV_LABELS, coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
 import type { NavKey } from "../lib/shell";
 import { ConfirmScreen } from "../screens/ConfirmScreen";
 import { FailedMain, FailedSide, GeneratingMain, GeneratingSide } from "../screens/GenerationScreens";
-import { DocumentsScreen } from "../screens/DocumentsScreen";
+import { DocumentsScreen, documentsSide } from "../screens/DocumentsScreen";
 import { EditMain, EditSide } from "../screens/EditScreen";
 import { EvidenceMain, EvidenceSide } from "../screens/EvidenceScreen";
 import { GuideScreen } from "../screens/GuideScreen";
@@ -38,7 +38,8 @@ import { ResultMain, ResultSide } from "../screens/ResultScreen";
 import { SavedMain, SavedSide } from "../screens/SavedScreen";
 import { LoadingScreen, UnavailableScreen } from "../screens/StatusScreens";
 import { VersionMain, VersionSide } from "../screens/VersionScreen";
-import { WorkScreen } from "../screens/WorkScreen";
+import { WorkScreen, workSide } from "../screens/WorkScreen";
+import { exportTarget } from "../lib/exportDialog";
 import { documentFileOf } from "./documentFile";
 import type { ScreenModel } from "./screenModel";
 
@@ -98,6 +99,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
   const download = (format: DocumentFormat) => {
     if (file) on.download(file, format);
   };
+  const target = exportTarget(file?.basename ?? "");
   switch (model.kind) {
     case "generating":
       return { main: <GeneratingMain generation={model.generation} startedAt={model.startedAt} estimateSeconds={model.estimateSeconds} now={model.now} />, side: <GeneratingSide flow={model.session.flow} /> };
@@ -187,9 +189,9 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
     case "guide":
       return { main: <GuideScreen onStart={on.goHome} />, side: null };
     case "work":
-      return { main: <WorkScreen sessions={model.sessions} busy={busy} onResume={on.resume} onRename={on.renameSession} onDelete={on.deleteSession} onHome={on.goHome} />, side: null };
+      return { main: <WorkScreen sessions={model.sessions} busy={busy} onResume={on.resume} onRename={on.renameSession} onDelete={on.deleteSession} />, side: workSide(model.sessions, on.goHome) };
     case "documents":
-      return { main: <DocumentsScreen sessions={model.sessions} busy={busy} onOpen={on.openVersion} onUnsave={on.unsaveVersion} onHome={on.goHome} />, side: null };
+      return { main: <DocumentsScreen sessions={model.sessions} busy={busy} onOpen={on.openVersion} onUnsave={on.unsaveVersion} />, side: documentsSide(model.sessions, on.goHome) };
     case "request": {
       const task = model.task.task_type;
       return {
@@ -292,6 +294,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               media={model.media ? <MediaPanel view={model.media.view} estimateSeconds={model.media.estimateSeconds} images={model.images} busy={busy} now={model.media.now} onRequest={on.requestImage} onInsert={on.insertImage} /> : null}
               onSave={on.saveVersion}
               onRefine={on.openRefine}
+              exportTarget={target}
               onDownload={download}
               next={model.result.version.saved ? <NextSteps steps={nextSteps(model.session, busy, true, true).filter((step) => step.action !== "refine")} onAct={stepHandler(model.result.version.version, on)} /> : null}
             />
@@ -325,6 +328,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest, model.version.version.saved)} onAct={stepHandler(model.version.version.version, on)} />}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
+            exportTarget={target}
             onDownload={download}
           />
         ),
@@ -342,7 +346,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onCurrent={on.showResult}
           />
         ),
-        side: <VersionSide version={model.version} onDocuments={() => on.navigate("documents")} onDownload={download} />,
+        side: <VersionSide version={model.version} exportTarget={target} onDocuments={() => on.navigate("documents")} onDownload={download} />,
       };
   }
 }
@@ -412,8 +416,13 @@ export function workHeadOf(model: ScreenModel, busy: boolean, onPickTask: () => 
   return project === null || model.kind === "request" ? null : { title: project, onPickTask, pickDisabled: busy };
 }
 
+/** 목록 화면의 이름(왼쪽 메뉴 이름과 같다). */
+function listTitle(kind: "work" | "documents"): string {
+  return NAV_LABELS[kind === "work" ? "work" : "documents"];
+}
+
 export function pageTitle(model: ScreenModel): string {
-  const project = projectOf(model);
+  const project = projectOf(model) ?? (model.kind === "work" || model.kind === "documents" ? listTitle(model.kind) : null);
   return project ? `창작자 AX · ${project}` : "창작자 AX";
 }
 

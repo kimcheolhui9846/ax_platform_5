@@ -60,10 +60,12 @@ function AutoEditForm({ item, busy, onSave, onEdited }: { item: ItemView; busy: 
         <input type="checkbox" disabled={busy !== null} checked={f.enabled} onChange={(e) => set({ enabled: e.target.checked })} />
         자동 주문 켜기
       </label>
-      <ChoiceCards legend="주문 방식" options={METHOD_OPTIONS} value={f.method} disabled={busy !== null} onChange={(method) => set({ method })} />
-      <p className="small muted">{METHOD_HINTS[f.method]}</p>
+      <div className="inv-option-group stack8">
+        <ChoiceCards legend="주문 방식" options={METHOD_OPTIONS} value={f.method} disabled={busy !== null} onChange={(method) => set({ method })} />
+        <p className="small muted">{METHOD_HINTS[f.method]}</p>
+      </div>
       {f.method === "auto" && (
-        <>
+        <div className="inv-option-group stack8">
           <ChoiceCards
             legend="주문 전 알림"
             options={NOTIFY_OPTIONS}
@@ -72,7 +74,7 @@ function AutoEditForm({ item, busy, onSave, onEdited }: { item: ItemView; busy: 
             onChange={(value) => set({ notifyBefore: value === "on" })}
           />
           <p className="small muted">주문 전에 알림을 보내요. 주문 결과와 실패 알림은 계속 받아요.</p>
-        </>
+        </div>
       )}
       {f.enabled && (
         <label className="row">
@@ -111,7 +113,7 @@ export function AutoOrderScreen({ model, items, saved, busy, on, initialSelected
       key: "pick",
       header: "설정",
       cell: (r) => (
-        <span className="stack">
+        <span className="inv-pick">
           <button type="button" className="btn compact" aria-label={`${r.name} 선택`} disabled={busy !== null || !r.orderable} onClick={() => setSelectedId(r.itemId)}>
             선택
           </button>

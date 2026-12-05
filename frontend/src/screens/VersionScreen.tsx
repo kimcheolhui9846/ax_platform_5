@@ -1,5 +1,5 @@
 import type { GlossaryTerm, TaskSummary, VersionView } from "../api/types";
-import { DownloadMenu } from "../components/DownloadMenu";
+import { ExportButton } from "../components/ExportDialog";
 import { ResultDocument } from "../components/ResultDocument";
 import { documentContent } from "../lib/document";
 import type { Images } from "../lib/document";
@@ -26,19 +26,19 @@ export function VersionMain({ task, version, stale, images, glossary, onCurrent 
   );
 }
 
-type SideProps = { version: VersionView; onDocuments: () => void; onDownload: (format: DocumentFormat) => void };
+type SideProps = { version: VersionView; exportTarget: string; onDocuments: () => void; onDownload: (format: DocumentFormat) => void };
 
-export function VersionSide({ version, onDocuments, onDownload }: SideProps) {
+export function VersionSide({ version, exportTarget, onDocuments, onDownload }: SideProps) {
   const summary = version.version;
   return (
     <section className="card side-card stack" aria-label="이 버전">
       <h2>이 버전</h2>
       <p>{`${versionLine(summary)} · ${formatDate(summary.created_at)}`}</p>
-      {summary.saved && <p className="small muted">결과물에 저장한 버전이에요.</p>}
+      {summary.saved && <p className="small muted">결과 보관함에 저장한 버전이에요.</p>}
       <div className="stack8">
-        <DownloadMenu full onDownload={onDownload} />
+        <ExportButton full target={exportTarget} onExport={onDownload} />
         <button type="button" className="btn full" onClick={onDocuments}>
-          결과물 목록 보기
+          결과 보관함 보기
         </button>
       </div>
     </section>

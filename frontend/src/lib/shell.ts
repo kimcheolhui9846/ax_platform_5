@@ -6,7 +6,7 @@ export type RailItem = { key: NavKey; label: string; active: boolean; disabled: 
 
 export const COACHING_STEPS = ["내 요청", "함께 구체화", "결과 만들기"] as const;
 
-const NAV_LABELS: Record<NavKey, string> = { home: "홈", work: "내 작업", documents: "결과물", inventory: "재고" };
+export const NAV_LABELS: Record<NavKey, string> = { home: "홈", work: "코칭 작업실", documents: "결과 보관함", inventory: "재고 관리" };
 const NAV_ORDER: readonly NavKey[] = ["home", "work", "documents", "inventory"];
 
 /** 코칭의 3단계 표시(오른쪽 '이번 코칭의 흐름' 패널). */

@@ -20,7 +20,6 @@ type Props = {
 export function ConfirmScreen({ task, session, busy, onAct, editableFields, onEditAnswer, onBackToQuestion, onClearContext }: Props) {
   return (
     <section className="card confirm stack">
-      <p className="small">02 / 답변 의미 확인</p>
       <h1>이렇게 이해했어요. 맞나요?</h1>
       {session.context && <ContextBox context={session.context} busy={busy} outdated={session.context_outdated} onExclude={onClearContext} />}
       <CriteriaBox rows={criteriaRows(session.summary, session.unknowns)} edit={{ fields: editableFields, busy, onEdit: onEditAnswer }} />

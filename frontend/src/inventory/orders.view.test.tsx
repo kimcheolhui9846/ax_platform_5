@@ -251,6 +251,17 @@ describe("AutoOrderScreen 주문 방식·알림", () => {
     expect(html).toContain("받지 않기");
     expect(html).toContain("주문 전에 알림을 보내요. 주문 결과와 실패 알림은 계속 받아요.");
   });
+  it("주문 전 알림 제목·받기/받지 않기·설명은 한 묶음 안에 있고 동의 칸은 그 묶음 밖 뒤에 온다(12.05 2차 5)", () => {
+    const html = draw(view({ items: [item("a", "원단", { auto_order: setting({ method: "auto" }) })] }));
+    const group = html.match(/<div class="inv-option-group stack8">(?:(?!<div class="inv-option-group)[\s\S])*?주문 전 알림[\s\S]*?계속 받아요\.<\/p><\/div>/)?.[0] ?? "";
+    expect(group).toContain("받지 않기");
+    expect(group).not.toContain("동의해요");
+    expect(html.indexOf("동의해요")).toBeGreaterThan(html.indexOf(group) + group.length - 1);
+  });
+  it("선택 버튼과 안내는 같은 칸에서 간격을 두고 따로 놓인다(12.05 2차 6)", () => {
+    const html = draw(view({ items: [item("n", "끈", { policy: null })] }));
+    expect(html).toMatch(/<span class="inv-pick"><button[^>]*disabled[^>]*>선택<\/button><span class="small muted">/);
+  });
   it("표 머리에 주문 방식 열과 값", () => {
     const html = draw(view({ items: [item("a", "원단", { auto_order: setting() })] }));
     expect(html).toContain("<th");
