@@ -30,7 +30,7 @@ describe("renderScreen", () => {
     const { main, side } = draw({ kind: "home", tasks: [task], sessions: [] });
     expect(main).toContain("만들고 싶은 상품을 구체화하고 싶어요");
     expect(main).toContain("완성할 것 · 상품 콘셉트 · 첫 제작 기획서");
-    expect(main).toContain("상품기획 시작하기 →");
+    expect(main).toContain("선택한 작업 시작");
     expect(side).toBeNull();
   });
 
@@ -43,8 +43,8 @@ describe("renderScreen", () => {
       "ir_pitch",
     ]);
     const { main } = draw({ kind: "home", tasks: TASKS, sessions: [] });
-    expect(main.match(/class="card task stack"/g)).toHaveLength(5);
-    expect(main).toContain("IR 피치덱 시작하기 →");
+    expect(main.match(/class="card task"/g)).toHaveLength(5);
+    expect(main).toContain("IR 피치덱");
   });
 
   it("요청은 입력창과 예시", () => {
@@ -108,13 +108,13 @@ describe("renderScreen", () => {
     expect(draw({ kind: "guide" }).main).toContain("질문은 하나씩, 맥락은 끝까지");
   });
 
-  it("홈은 과제마다 진행 중인 세션이 있으면 이어하기와 새로 시작을 보인다", () => {
+  it("홈은 진행 중인 세션이 있으면 이어하기를 따로 보이고 시작은 공통 버튼 하나다", () => {
     const sessions = [makeSessionSummary({ task_type: "product_planning" })];
     const { main } = draw({ kind: "home", tasks: [task], sessions });
     expect(main).toContain("진행 중인 상품기획 이어하기 →");
-    expect(main).toContain("새로 시작하기");
+    expect(main).not.toContain("새로 시작하기");
     expect(main).toContain("내 작업 보기");
-    expect(draw({ kind: "home", tasks: [task], sessions: [] }).main).toContain("상품기획 시작하기 →");
+    expect(draw({ kind: "home", tasks: [task], sessions: [] }).main).not.toContain("이어하기");
     const finished = [makeSessionSummary({ has_question: false, has_result: true })];
     expect(draw({ kind: "home", tasks: [task], sessions: finished }).main).toContain("상품기획 결과 이어 보기 →");
   });

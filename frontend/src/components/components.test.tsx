@@ -18,7 +18,6 @@ import { coachingSteps } from "../lib/shell";
 import { FlowPanel } from "./FlowPanel";
 import { FlowSummary } from "./FlowSummary";
 import { GuideContent } from "./GuideDialog";
-import { HomeScreen } from "../screens/HomeScreen";
 import { QuestionCard } from "./QuestionCard";
 import { TermPopover, TermText } from "./TermText";
 import { ResultDocument } from "./ResultDocument";
@@ -761,12 +760,6 @@ describe("SavedMain", () => {
 });
 
 describe("과제 소개", () => {
-  it("홈은 과제 카드마다 '이게 뭐예요?' 버튼을 그린다", () => {
-    const tasks = [makeTask(), makeTask({ task_type: "branding", title: "브랜딩" })];
-    const html = renderToString(<HomeScreen tasks={tasks} sessions={[]} onStart={() => {}} onResume={() => {}} onWork={() => {}} />);
-    expect(html.split("이게 뭐예요?").length - 1).toBe(2);
-  });
-
   it("GuideContent는 제목·요약·소요·목록 세 개를 그린다", () => {
     const task = makeTask();
     const html = renderToString(<GuideContent title={task.title} guide={task.guide} titleId="t" />);

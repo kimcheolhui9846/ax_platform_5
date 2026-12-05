@@ -1,7 +1,6 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 import type { SessionSummary, TaskSummary } from "../api/types";
-import { GuideDialog } from "../components/GuideDialog";
 import { ArrowRightIcon } from "../layout/icons";
 import { latestByTask, resumeLabel } from "../lib/sessions";
 
@@ -11,56 +10,57 @@ type Props = {
   onStart: (task: string) => void;
   onResume: (summary: SessionSummary) => void;
   onWork: () => void;
+  initialSelected?: string | null; // 미리보기 갤러리에서 카드를 고른 상태를 그릴 때
 };
 
-/** 홈: 과제 중 하나를 고른다. 진행 중인 세션이 있는 과제는 이어서 할 수 있다. */
-export function HomeScreen({ tasks, sessions, onStart, onResume, onWork }: Props) {
+/**
+ * 홈(C01 1448:363): 과제 카드를 하나 고르고 아래 공통 버튼 '선택한 작업 시작'으로 시작한다(12.05 2차 1).
+ * 고른 카드는 이 화면 안에서 끝나는 UI 상태라 여기서 가진다. 고르기 전에는 시작 버튼이 막혀 있다.
+ * 진행 중인 세션이 있는 과제는 시작 버튼 아래 '이어서 할 작업' 줄에서 이어 할 수 있다(새 시작과 따로).
+ */
+export function HomeScreen({ tasks, sessions, onStart, onResume, onWork, initialSelected = null }: Props) {
   const latest = latestByTask(sessions);
-  const [guideTask, setGuideTask] = useState<string | null>(null); // 소개 창을 연 과제(홈에서 연 것은 첫 방문 기록과 상관없다)
-  const guided = tasks.find((task) => task.task_type === guideTask) ?? tasks[0] ?? null; // 닫힌 동안에도 대화상자는 그려 둔다
-  const opener = useRef<HTMLElement | null>(null); // 소개 창을 연 버튼
+  const [selected, setSelected] = useState<string | null>(initialSelected);
+  const resumable = tasks.flatMap((task) => latest.get(task.task_type) ?? []);
   return (
     <section className="home stack">
       <p className="small">START YOUR PROJECT</p>
       <h1 className="screen-title">오늘 어떤 작업을 함께 해볼까요?</h1>
       <p className="muted">아래에서 하나만 고르세요. 다음 화면에서 하고 싶은 이야기를 보내면 코칭이 시작돼요.</p>
-      <div className="taskgrid">
+      <div className="taskgrid" role="group" aria-label="코칭 과제">
         {tasks.map((task) => {
-          const resume = latest.get(task.task_type);
+          const chosen = task.task_type === selected;
           return (
-            <article key={task.task_type} className="card task stack">
+            <button
+              key={task.task_type}
+              type="button"
+              className={chosen ? "card task selected" : "card task"}
+              aria-pressed={chosen}
+              onClick={() => setSelected(task.task_type)}
+            >
               <ArrowRightIcon className="task-arrow" />
-              <p className="small">{task.title}</p>
-              <h2>{task.heading}</h2>
-              <p className="muted">{task.description}</p>
-              <p className="muted">{`완성할 것 · ${task.deliverable}`}</p>
-              <button type="button" className="btn textbtn" onClick={(event) => {
-                  opener.current = event.currentTarget;
-                  setGuideTask(task.task_type);
-                }}>
-                이게 뭐예요?
-              </button>
-              <div className="task-actions">
-                {resume ? (
-                  <>
-                    <button type="button" className="btn primary full" onClick={() => onResume(resume)}>
-                      {resumeLabel(resume)}
-                    </button>
-                    <button type="button" className="btn textbtn" onClick={() => onStart(task.task_type)}>
-                      새로 시작하기
-                    </button>
-                  </>
-                ) : (
-                  <button type="button" className="btn full" onClick={() => onStart(task.task_type)}>
-                    {`${task.title} 시작하기 →`}
-                  </button>
-                )}
-              </div>
-            </article>
+              <span className="task-kicker">{task.title}</span>
+              <span className="task-heading">{task.heading}</span>
+              <span className="task-text">{task.description}</span>
+              <span className="task-text">{`완성할 것 · ${task.deliverable}`}</span>
+            </button>
           );
         })}
       </div>
-      {guided && <GuideDialog title={guided.title} guide={guided.guide} open={guideTask !== null} onClose={() => setGuideTask(null)} opener={opener} />}
+      <div className="home-actions">
+        <button type="button" className="btn primary" disabled={selected === null} onClick={() => selected !== null && onStart(selected)}>
+          선택한 작업 시작
+        </button>
+      </div>
+      {resumable.length > 0 && (
+        <section className="home-resume" aria-label="이어서 할 작업">
+          {resumable.map((summary) => (
+            <button key={summary.session_id} type="button" className="btn compact" onClick={() => onResume(summary)}>
+              {resumeLabel(summary)}
+            </button>
+          ))}
+        </section>
+      )}
       <div className="recent">
         <p className="muted grow">
           {sessions.length > 0

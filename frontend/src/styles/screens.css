@@ -9,18 +9,21 @@
 .home > h1 + .muted { line-height: var(--text-sm-body-line); color: var(--color-faint); }
 .taskgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6); }
 .taskgrid > .task:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* 과제 카드(12.05 2차 1): 눌러서 하나를 고르는 버튼. 제목 Bold 18/28, 설명 16/26 secondary, 고르면 채우기 tint·테두리 task-stroke */
 .task {
-  gap: var(--space-3); padding: var(--space-4);
-  border-color: var(--color-line); border-radius: var(--radius-card); box-shadow: none;
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); position: relative;
+  padding: var(--space-4); font: inherit; text-align: left; color: inherit; cursor: pointer;
+  background: var(--color-surface); border: var(--line-width) solid var(--color-line); border-radius: var(--radius-card); box-shadow: none;
 }
-/* 과제 카드 제목 Bold 18/28, 설명 16/26 secondary */
-.task h2 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); letter-spacing: 0; }
-.task > .muted { font-size: var(--text-md); line-height: var(--text-md-line); }
-.task .btn { margin-top: auto; }
+.task:hover { border-color: var(--color-task-stroke); }
+.task.selected { background: var(--color-tint); border-color: var(--color-task-stroke); }
+.task-kicker { font-size: var(--text-xs); line-height: var(--text-xs-line); color: var(--color-muted); }
+.task-heading { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); color: var(--color-heading); }
+.task-text { font-size: var(--text-md); line-height: var(--text-md-line); color: var(--color-muted); }
 /* 12.05 C01 화살표(Icon/arrow-right 1033:193, 24px): 카드 클릭을 알리는 장식. 제목 영역은 화살표 자리만큼 줄인다 */
-.task { position: relative; }
 .task-arrow { position: absolute; top: var(--task-arrow-top); right: var(--task-arrow-right); pointer-events: none; }
-.task > .small, .task > h2 { max-width: calc(100% - var(--task-title-reserve)); }
+.task > .task-kicker, .task > .task-heading { max-width: calc(100% - var(--task-title-reserve)); }
+.home-actions { display: flex; justify-content: flex-end; gap: var(--space-3); }
 
 /* 요청·입력창 */
 /* C02 1448:423 입력 작업 카드: W936·가운데(X335) */
@@ -211,8 +214,6 @@
 .review-needed { color: var(--color-error); }
 
 /* 홈 카드의 이어하기·새로 시작 */
-.task-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-2); margin-top: auto; }
-.task-actions .textbtn { align-self: center; }
 .recent { display: flex; align-items: center; gap: var(--space-6); }
 .recent .btn { width: var(--list-action-width); }
 
@@ -443,3 +444,4 @@
 .export-format { width: 100%; }
 .export-format.selected { background: var(--color-tint); border-color: var(--color-accent); color: var(--color-accent); }
 .export-format.selected::before { content: "✓"; margin-right: var(--space-2); }
+.home-resume { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }

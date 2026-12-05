@@ -20,6 +20,7 @@ describe("미리보기 프레임", () => {
       "home",
       "guide-dialog",
       "home-new",
+      "home-selected",
       "request",
       "request-precise",
       "request-context",

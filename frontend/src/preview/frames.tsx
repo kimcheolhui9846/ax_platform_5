@@ -8,6 +8,7 @@ import { closeModel, itemsModel, stockModel } from "../inventory/screenModel";
 import type { InventoryState } from "../inventory/state";
 import { INVENTORY_TAB_LABELS, InventoryView } from "../inventory/view";
 import type { InventoryScreenModel } from "../inventory/view";
+import { HomeScreen } from "../screens/HomeScreen";
 import { RequestScreen } from "../screens/RequestScreen";
 import { ExportForm } from "../components/ExportDialog";
 import { GuideContent } from "../components/GuideDialog";
@@ -152,10 +153,11 @@ function inventoryStateFrame(id: string, title: string, tab: InventoryTab, state
 /** 갤러리에 그릴 화면 상태. 묶음이 늘 때마다 여기에 상태를 더한다. */
 export const FRAMES: Frame[] = [
   frame("home", "홈 · 이어하기", HOME, { kind: "home", tasks: TASKS, sessions: SESSIONS }),
-  dialogFrame("guide-dialog", "과제 소개 창 · IR", HOME, { kind: "home", tasks: TASKS, sessions: [] }, (titleId) => (
+  dialogFrame("guide-dialog", "과제 소개 창 · IR (요청 화면)", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }, (titleId) => (
     <GuideContent title={TASKS[4].title} guide={TASKS[4].guide} titleId={titleId} />
   )),
   frame("home-new", "홈 · 처음 방문", HOME, { kind: "home", tasks: TASKS, sessions: [] }),
+  partFrame("home-selected", "홈 · 카드를 고른 상태(C01)", <HomeScreen tasks={TASKS} sessions={SESSIONS} onStart={noop} onResume={noop} onWork={noop} initialSelected={TASKS[1].task_type} />),
   frame("request", "01 내 요청", request, { kind: "request", task: PRODUCT, form: FORM, draft: REQUEST, context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false }),
   partFrame(
     "request-precise",
