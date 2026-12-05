@@ -113,7 +113,7 @@ describe("renderScreen", () => {
     const { main } = draw({ kind: "home", tasks: [task], sessions });
     expect(main).toContain("진행 중인 상품기획 이어하기 →");
     expect(main).not.toContain("새로 시작하기");
-    expect(main).toContain("내 작업 보기");
+    expect(main).toContain("코칭 작업실 보기");
     expect(draw({ kind: "home", tasks: [task], sessions: [] }).main).not.toContain("이어하기");
     const finished = [makeSessionSummary({ has_question: false, has_result: true })];
     expect(draw({ kind: "home", tasks: [task], sessions: finished }).main).toContain("상품기획 결과 이어 보기 →");
@@ -140,6 +140,7 @@ describe("renderScreen", () => {
     expect(main).toMatch(/class="btn primary grow"[^>]*>이어서 작업하기 →/);
     expect(main).toContain("스탠다드 · 결과 V2 · 2026.10.16 18:00");
     expect(main).toContain("이어서 작업하기 →");
+    expect(main).toContain(">코칭 작업실</h1>");
     expect(side).toBeNull();
     expect(draw({ kind: "work", sessions: [] }).main).toContain("아직 시작한 작업이 없어요");
   });
@@ -147,10 +148,11 @@ describe("renderScreen", () => {
   it("결과물은 저장한 버전마다 열기, 없으면 빈 안내", () => {
     const saved = { version: 2, created_at: "2026-10-16T10:00:00Z", reason: "regenerate" as const, saved: true };
     const { main } = draw({ kind: "documents", sessions: [makeSessionSummary({ saved_versions: [saved] })] });
+    expect(main).toContain(">결과 보관함</h1>");
     expect(main).toContain("상품기획 초안 · V2");
     expect(main).toContain("수제 향초");
-    expect(main).toContain("결과물에서 빼기");
-    expect(main).toContain("수제 향초 V2 결과물에서 빼기");
+    expect(main).toContain("결과 보관함에서 빼기");
+    expect(main).toContain("수제 향초 V2 결과 보관함에서 빼기");
     expect(main).toContain("V2 · 다시 만든 초안 · 2026.10.16 19:00");
     expect(main).toContain("이 버전 열기 →");
     expect(draw({ kind: "documents", sessions: [makeSessionSummary()] }).main).toContain("아직 저장한 결과가 없어요");
@@ -251,7 +253,7 @@ describe("renderScreen", () => {
     const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} });
     expect(main).toMatch(/<h1[^>]*>✓ 저장 완료 · V1<\/h1>/);
     expect(main).toContain("상품기획 초안을 저장했어요.");
-    expect(main).toContain("결과물 목록 보기");
+    expect(main).toContain("결과 보관함 보기");
     expect(main).toContain("저장한 결과 다시 보기");
     expect(main).toContain("문서 내려받기");
     expect(side).toContain("질문 흐름");
@@ -347,6 +349,8 @@ describe("projectOf·pageTitle", () => {
     expect(projectOf({ kind: "home", tasks: [], sessions: [] })).toBeNull();
     expect(projectOf({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("상품기획");
     expect(pageTitle({ kind: "guide" })).toBe("창작자 AX");
+    expect(pageTitle({ kind: "work", sessions: [] })).toBe("창작자 AX · 코칭 작업실");
+    expect(pageTitle({ kind: "documents", sessions: [] })).toBe("창작자 AX · 결과 보관함");
     expect(pageTitle({ kind: "request", task, form, draft: "", context: null, carryFailed: false, noticeAcknowledged: true, guideAutoOpen: false })).toBe("창작자 AX · 상품기획");
   });
 });

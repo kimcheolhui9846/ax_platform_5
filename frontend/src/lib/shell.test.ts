@@ -17,9 +17,9 @@ describe("railItems", () => {
   it("홈·내 작업·결과물·재고 순서이고, 활성과 사용 가능 여부를 표시한다", () => {
     expect(railItems("home", new Set(["home"]))).toEqual([
       { key: "home", label: "홈", active: true, disabled: false },
-      { key: "work", label: "내 작업", active: false, disabled: true },
-      { key: "documents", label: "결과물", active: false, disabled: true },
-      { key: "inventory", label: "재고", active: false, disabled: true },
+      { key: "work", label: "코칭 작업실", active: false, disabled: true },
+      { key: "documents", label: "결과 보관함", active: false, disabled: true },
+      { key: "inventory", label: "재고 관리", active: false, disabled: true },
     ]);
   });
 
@@ -82,7 +82,7 @@ describe("문구 수정 화면", () => {
 
 describe("재고 메뉴", () => {
   it("결과물 다음에 재고가 있고 재고 주소가 켜진다", () => {
-    expect(railItems(null, enabledNav(false)).map((i) => i.label)).toEqual(["홈", "내 작업", "결과물", "재고"]);
+    expect(railItems(null, enabledNav(false)).map((i) => i.label)).toEqual(["홈", "코칭 작업실", "결과 보관함", "재고 관리"]);
     expect(railActive({ name: "inventory", tab: "stock" })).toBe("inventory");
   });
 });

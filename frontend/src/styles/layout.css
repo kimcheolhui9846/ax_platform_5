@@ -18,7 +18,9 @@
   border: var(--line-width) solid var(--color-line-soft); border-radius: var(--radius-button);
   background: var(--color-surface); color: var(--color-ink);
   font-size: var(--text-sm); line-height: var(--text-sm-line); font-weight: var(--font-medium);
+  text-align: center; word-break: keep-all; overflow-wrap: anywhere; /* 라벨이 두 줄로 나뉜다('코칭⏎작업실') */
 }
+.rail-item span { max-width: 4em; } /* 4글자 폭이라 공백에서 두 줄로 나뉜다 */
 .rail-item:enabled:not(.is-active):hover { border-color: var(--color-accent); }
 .rail-item:focus-visible { outline: var(--focus-ring) solid var(--color-accent); outline-offset: var(--focus-gap); }
 .rail-item.is-active { background: var(--color-nav-active); border-color: var(--color-nav-active); color: var(--color-on-accent); }

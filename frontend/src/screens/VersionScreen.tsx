@@ -34,11 +34,11 @@ export function VersionSide({ version, exportTarget, onDocuments, onDownload }: 
     <section className="card side-card stack" aria-label="이 버전">
       <h2>이 버전</h2>
       <p>{`${versionLine(summary)} · ${formatDate(summary.created_at)}`}</p>
-      {summary.saved && <p className="small muted">결과물에 저장한 버전이에요.</p>}
+      {summary.saved && <p className="small muted">결과 보관함에 저장한 버전이에요.</p>}
       <div className="stack8">
         <ExportButton full target={exportTarget} onExport={onDownload} />
         <button type="button" className="btn full" onClick={onDocuments}>
-          결과물 목록 보기
+          결과 보관함 보기
         </button>
       </div>
     </section>

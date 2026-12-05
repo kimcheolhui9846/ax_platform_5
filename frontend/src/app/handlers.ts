@@ -45,7 +45,7 @@ export const SUPPLEMENTS_APPLIED_NOTICE = "입력한 정보를 초안의 보완 
 export const CONTEXT_CLEARED_NOTICE = "가져온 내용을 뺐어요.";
 export const SESSION_DELETED_NOTICE = "작업을 삭제했어요.";
 export const SESSION_RENAMED_NOTICE = "작업 이름을 바꿨어요.";
-export const VERSION_UNSAVED_NOTICE = "결과물에서 뺐어요. 작업에서 다시 저장할 수 있어요.";
+export const VERSION_UNSAVED_NOTICE = "결과 보관함에서 뺐어요. 작업에서 다시 저장할 수 있어요.";
 export const SECTION_EDITED_NOTICE = "문구를 반영했어요. 다른 기준과 검토 기록은 그대로예요.";
 
 /** [순수] 답이 바뀐 세션의 다음 화면. 걸린 질문이 있으면 질문, 없으면 답변 확인. */

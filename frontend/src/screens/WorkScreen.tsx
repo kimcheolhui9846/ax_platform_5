@@ -28,7 +28,7 @@ export function WorkScreen({ sessions, busy, onResume, onRename, onDelete }: Pro
   return (
     <section className="list stack">
       <p className="small">MY WORK</p>
-      <h1 ref={heading} tabIndex={-1} className="screen-title">내 작업</h1>
+      <h1 ref={heading} tabIndex={-1} className="screen-title">코칭 작업실</h1>
       <p className="muted">자동 저장된 단계부터 이어서 작업하세요.</p>
       {sessions.map((summary) => (
           <article key={summary.session_id} className="card listitem">

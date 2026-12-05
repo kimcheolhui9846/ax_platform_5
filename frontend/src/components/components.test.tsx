@@ -735,7 +735,7 @@ describe("SavedMain", () => {
     const out = html();
     expect(out.match(/class="saved-actions"/g)).toHaveLength(1);
     const group = out.match(/<div class="saved-actions">.*?<\/dialog><\/div>/)?.[0] ?? "";
-    expect(group).toContain("결과물 목록 보기");
+    expect(group).toContain("결과 보관함 보기");
     expect(group).toContain("저장한 결과 다시 보기");
     expect(group).toContain('aria-haspopup="dialog"');
     expect(group).not.toContain("시작");
@@ -744,14 +744,14 @@ describe("SavedMain", () => {
 
   it("저장한 결과 다시 보기가 맨 앞이고 주 버튼이다. 마무리한 뒤에는 주 버튼이 아니다(12.05 14)", () => {
     const out = html();
-    expect(out.indexOf("저장한 결과 다시 보기")).toBeLessThan(out.indexOf("결과물 목록 보기"));
+    expect(out.indexOf("저장한 결과 다시 보기")).toBeLessThan(out.indexOf("결과 보관함 보기"));
     expect(out).toMatch(/class="btn primary"[^>]*>저장한 결과 다시 보기/);
     const done = renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} exportTarget="결과 · V1" onDownload={noop} />);
     expect(done).not.toContain("primary");
   });
 
-  it("결과물 목록 보기는 주 버튼이 아니다", () => {
-    expect(html()).toMatch(/class="btn"[^>]*>결과물 목록 보기/);
+  it("결과 보관함 보기는 주 버튼이 아니다", () => {
+    expect(html()).toMatch(/class="btn"[^>]*>결과 보관함 보기/);
   });
 
   it("내려받기 버튼은 다른 버튼처럼 칸 폭을 채운다(full)", () => {

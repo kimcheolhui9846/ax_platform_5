@@ -68,7 +68,7 @@ export function HomeScreen({ tasks, sessions, onStart, onResume, onWork, initial
             : "하나의 아이디어를 사업계획부터 마케팅 콘텐츠까지 이어서 정리해 보세요."}
         </p>
         <button type="button" className="btn" onClick={onWork}>
-          내 작업 보기
+          코칭 작업실 보기
         </button>
       </div>
     </section>

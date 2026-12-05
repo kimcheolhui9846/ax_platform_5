@@ -21,7 +21,7 @@ import { nextSteps, nextTaskRows, refineItems } from "../lib/nextSteps";
 import type { NextStep, NextTaskRow, RefineItem } from "../lib/nextSteps";
 import type { Route } from "../lib/routes";
 import { versionIsStale } from "../lib/sessions";
-import { coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
+import { NAV_LABELS, coachingSteps, enabledNav, railActive, railItems } from "../lib/shell";
 import type { NavKey } from "../lib/shell";
 import { ConfirmScreen } from "../screens/ConfirmScreen";
 import { FailedMain, FailedSide, GeneratingMain, GeneratingSide } from "../screens/GenerationScreens";
@@ -416,8 +416,13 @@ export function workHeadOf(model: ScreenModel, busy: boolean, onPickTask: () => 
   return project === null || model.kind === "request" ? null : { title: project, onPickTask, pickDisabled: busy };
 }
 
+/** 목록 화면의 이름(왼쪽 메뉴 이름과 같다). */
+function listTitle(kind: "work" | "documents"): string {
+  return NAV_LABELS[kind === "work" ? "work" : "documents"];
+}
+
 export function pageTitle(model: ScreenModel): string {
-  const project = projectOf(model);
+  const project = projectOf(model) ?? (model.kind === "work" || model.kind === "documents" ? listTitle(model.kind) : null);
   return project ? `창작자 AX · ${project}` : "창작자 AX";
 }
 

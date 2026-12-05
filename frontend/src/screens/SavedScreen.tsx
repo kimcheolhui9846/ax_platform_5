@@ -23,13 +23,13 @@ export function SavedMain({ task, version, finished, steps, onDocuments, onOpen,
     <section className="card saved stack">
       <h1>{`✓ 저장 완료 · V${version.version.version}`}</h1>
       <p className="bodycopy">{`${task.title} 초안을 저장했어요.`}</p>
-      <p className="muted">{`결과물 목록에서 이 버전(${versionLine(version.version)})을 다시 열 수 있어요.`}</p>
+      <p className="muted">{`결과 보관함에서 이 버전(${versionLine(version.version)})을 다시 열 수 있어요.`}</p>
       <div className="saved-actions">
         <button type="button" className={finished ? "btn" : "btn primary"} onClick={onOpen}>
           저장한 결과 다시 보기
         </button>
         <button type="button" className="btn" onClick={onDocuments}>
-          결과물 목록 보기
+          결과 보관함 보기
         </button>
         <ExportButton full target={exportTarget} onExport={onDownload} />
       </div>

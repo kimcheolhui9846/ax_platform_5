@@ -29,7 +29,7 @@ export function DocumentsScreen({ sessions, busy, onOpen, onUnsave }: Props) {
   return (
     <section className="list stack">
       <p className="small">MY DOCUMENTS</p>
-      <h1 ref={heading} tabIndex={-1} className="screen-title">결과물</h1>
+      <h1 ref={heading} tabIndex={-1} className="screen-title">결과 보관함</h1>
       <p className="muted">저장한 버전을 골라 다시 확인하세요.</p>
       {documents.map(({ session, version }) => (
           <article key={`${session.session_id}-${version.version}`} className="card listitem">
@@ -48,9 +48,9 @@ export function DocumentsScreen({ sessions, busy, onOpen, onUnsave }: Props) {
               <button
                 type="button"
                 className="btn compact"
-                aria-label={`${session.name} V${version.version} 결과물에서 빼기`}
+                aria-label={`${session.name} V${version.version} 결과 보관함에서 빼기`}
                 disabled={busy} onClick={() => onUnsave(session.session_id, version.version)}>
-                결과물에서 빼기
+                결과 보관함에서 빼기
               </button>
             </div>
           </article>

@@ -5,7 +5,7 @@ export type NextStep = { action: "finish" | "refine" | "other"; label: string; p
 
 export const FINISH_STALE_HINT = "바뀐 기준으로 결과를 먼저 다시 만들어야 마무리할 수 있어요.";
 export const FINISH_OLD_VERSION_HINT = "최신 버전에서 마무리할 수 있어요.";
-export const FINISHED_NOTICE = "이 과제를 마무리했어요. 결과물에서 다시 볼 수 있어요.";
+export const FINISHED_NOTICE = "이 과제를 마무리했어요. 결과 보관함에서 다시 볼 수 있어요.";
 export const REFINE_REQUEST_MAX = 500; // 백엔드 RefineRequest와 같다
 
 /**

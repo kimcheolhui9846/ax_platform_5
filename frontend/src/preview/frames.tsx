@@ -354,20 +354,20 @@ export const FRAMES: Frame[] = [
     { name: "version", sessionId: SESSION_ID, version: 1 },
     { kind: "version", task: PRODUCT, session: SESSION_DONE, version: OLD_VERSION, images: {} },
   ),
-  frame("work", "내 작업", { name: "work" }, { kind: "work", sessions: SESSIONS }),
-  frame("work-finished", "내 작업 · 마무리 표시", { name: "work" }, {
+  frame("work", "코칭 작업실", { name: "work" }, { kind: "work", sessions: SESSIONS }),
+  frame("work-finished", "코칭 작업실 · 마무리 표시", { name: "work" }, {
     kind: "work",
     sessions: SESSIONS.map((summary, index) => (index === 0 ? { ...summary, finished: true } : summary)),
   }),
-  dialogFrame("work-rename", "내 작업 · 이름 바꾸기", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
+  dialogFrame("work-rename", "코칭 작업실 · 이름 바꾸기", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <RenameForm titleId={titleId} name={SESSIONS[0].name} busy={false} onSave={() => {}} onCancel={() => {}} />
   )),
-  dialogFrame("work-delete", "내 작업 · 삭제 확인", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
+  dialogFrame("work-delete", "코칭 작업실 · 삭제 확인", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <DeleteConfirm titleId={titleId} name={SESSIONS[0].name} busy={false} onDelete={() => {}} onCancel={() => {}} />
   )),
   partFrame(
     "work-more",
-    "내 작업 · 더보기 열림",
+    "코칭 작업실 · 더보기 열림",
     <div className="gallery-more">
       <MoreMenu
         label={`${SESSIONS[0].name} 더보기`}
@@ -379,9 +379,9 @@ export const FRAMES: Frame[] = [
       />
     </div>,
   ),
-  frame("work-empty", "내 작업 · 비어 있음", { name: "work" }, { kind: "work", sessions: [] }),
-  frame("documents", "결과물", { name: "documents" }, { kind: "documents", sessions: SESSIONS }),
-  frame("documents-empty", "결과물 · 비어 있음", { name: "documents" }, { kind: "documents", sessions: [] }),
+  frame("work-empty", "코칭 작업실 · 비어 있음", { name: "work" }, { kind: "work", sessions: [] }),
+  frame("documents", "결과 보관함", { name: "documents" }, { kind: "documents", sessions: SESSIONS }),
+  frame("documents-empty", "결과 보관함 · 비어 있음", { name: "documents" }, { kind: "documents", sessions: [] }),
   frame("guide", "흐름 안내", { name: "guide" }, { kind: "guide" }),
   frame("unavailable", "불러오지 못함", question, { kind: "unavailable" }),
   inventoryFrame("inventory-stock", "품목 있음(부족·미입력·배송 중)", "stock", { kind: "stock", model: stockModel(INVENTORY, ALL), hasItems: true, filter: ALL }),
