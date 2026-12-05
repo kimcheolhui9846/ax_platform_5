@@ -103,6 +103,8 @@
 /* 답변 후보 Button / Choice 48 높이·사이 12 */
 .options { display: flex; flex-direction: column; gap: var(--space-3); }
 .choice { justify-content: center; text-align: center; }
+/* 12.05 11: 예시 전환은 선택지 옆(바로 아래, 오른쪽 끝)에 둔다 */
+.example-switch { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
 .choice[aria-pressed="true"] { background: var(--color-tint); border-color: var(--color-accent); }
 .badge { margin-left: var(--space-2); font-size: var(--text-xs); line-height: var(--text-xs-line); color: var(--color-faint); }
 

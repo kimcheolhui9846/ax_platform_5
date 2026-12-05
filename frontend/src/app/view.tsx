@@ -11,7 +11,7 @@ import type { RailProps } from "../layout/Rail";
 import { firstSectionOrder } from "../lib/document";
 import type { DocumentFile } from "../lib/document";
 import type { DocumentFormat } from "../lib/documentFormats";
-import { answeredBefore, firstEditable, previousEditable, questionPosition } from "../lib/flowView";
+import { answeredBefore, firstEditable, questionPosition } from "../lib/flowView";
 import { modeName } from "../lib/modes";
 import { isPrivate } from "../lib/privacy";
 import { questionKicker } from "../lib/question";
@@ -234,7 +234,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onEarlyDraft={on.earlyDraft}
           />
         ),
-        side: flowSide(model.session, false, busy, on),
+        side: flowSide(model.session, false),
       };
     case "revise": {
       const questionId = model.item.question.question_id;
@@ -251,7 +251,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onCancel={on.backToQuestions}
           />
         ),
-        side: flowSide(model.session, false, busy, on),
+        side: flowSide(model.session, false),
       };
     }
     case "confirm": {
@@ -268,7 +268,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onClearContext={on.clearContext}
           />
         ),
-        side: flowSide(model.session, true, busy, on),
+        side: flowSide(model.session, true),
       };
     }
     case "result": {
@@ -366,8 +366,7 @@ function refineItemHandler(action: RefineItem["action"], model: Extract<ScreenMo
   else if (action === "evidence") on.reviewEvidence();
 }
 
-function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: Handlers): JSX.Element {
-  const previous = previousEditable(session.flow);
+function flowSide(session: SessionView, atConfirm: boolean): JSX.Element {
   return (
     <FlowPanel
       modeLabel={modeName(session.mode)}
@@ -376,9 +375,6 @@ function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: H
       stages={coachingSteps(1)}
       flow={session.flow}
       atConfirm={atConfirm}
-      busy={busy}
-      onEdit={on.edit}
-      onPrevious={previous ? () => on.edit(previous) : null}
     />
   );
 }
