@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { Hold, InventoryView, ItemView, Order, PendingAutoOrder } from "../api/types";
+import { HOLD_LABELS } from "../lib/inventory/format";
 import { INVENTORY } from "../preview/fixtures";
-import { autoModel, autoRows, pendingRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText } from "./orderModel";
+import { autoModel, autoRows, holdNextAction, orderNextAction, PENDING_STATUS_LABEL, pendingRows, draftFromHold, draftFromProposal, holdRows, orderCards, orderConfirmModel, orderProposals, orderResultText, orderTableRows } from "./orderModel";
 
 const base = INVENTORY.items;
 const flour = base[0]; // it-1 부족, 제안 40, 거래처 sup-1(픽스처 확인)
@@ -257,6 +258,7 @@ describe("pendingRows", () => {
     expect(rows[1]).toEqual({
       pendingId: "pa-1",
       name: "국산 밀가루",
+      statusLabel: "확인 대기",
       quantityText: "40 kg",
       unitPriceText: "4,500원",
       amountText: "180,000원",
@@ -265,5 +267,80 @@ describe("pendingRows", () => {
   });
   it("지운 품목은 알 수 없는 품목", () => {
     expect(pendingRows({ ...INVENTORY, pending_orders: [pending({ item_id: "gone" })] })[0].name).toBe("알 수 없는 품목");
+  });
+});
+
+describe("행마다 강조할 다음 행동 하나 (12.05 18)", () => {
+  const row = (patch: Partial<ReturnType<typeof holdRows>[number]>) => ({ holdId: "h", itemName: "x", reasonLabel: "", createdDate: "", orderId: null, canReview: false, reordered: false, canRefresh: false, priceText: null, ...patch });
+  it("보류: 다시 주문할 수 있으면 다시 주문, 아니면 재조회, 둘 다 아니면 강조 없음(해결로 표시는 늘 보조)", () => {
+    expect(holdNextAction(row({ canReview: true, canRefresh: true }))).toBe("review");
+    expect(holdNextAction(row({ canRefresh: true }))).toBe("refresh");
+    expect(holdNextAction(row({ reordered: true }))).toBeNull();
+    expect(holdNextAction(row({}))).toBeNull();
+  });
+  it("주문: 접수 불명이면 재조회, 입고할 수 있으면 입고 저장, 그 밖엔 없음", () => {
+    const card = (patch: Partial<ReturnType<typeof orderCards>[number]>) => ({ ...orderCards(withItems(base, { orders: [order()] }))[0], ...patch });
+    expect(orderNextAction(card({ canRefresh: true, canReceive: false }))).toBe("refresh");
+    expect(orderNextAction(card({ canRefresh: false, canReceive: true }))).toBe("receive");
+    expect(orderNextAction(card({ canRefresh: false, canReceive: false }))).toBeNull();
+  });
+  it("확인 대기 행은 거절·접수와 다른 상태 글을 가진다", () => {
+    const pa: PendingAutoOrder = { pending_id: "p", item_id: "it-1", quantity: "5", unit_price: "100", amount: "500", status: "pending", created_at: "2026-11-08T03:00:00Z" } as PendingAutoOrder;
+    const [r] = pendingRows(withItems(base, { pending_orders: [pa] }));
+    expect(r.statusLabel).toBe(PENDING_STATUS_LABEL);
+    expect(PENDING_STATUS_LABEL).not.toBe(HOLD_LABELS.unknown);
+  });
+});
+
+describe("orderTableRows (12.05 S11 한 표)", () => {
+  const pa = { pending_id: "pa-1", item_id: "it-1", close_id: "c", quantity: "5", unit_price: "100", amount: "500", status: "pending", order_id: null, created_at: "2026-11-08T03:00:00Z", updated_at: "2026-11-08T03:00:00Z" } as PendingAutoOrder;
+  const view = withItems(base, {
+    pending_orders: [pa],
+    holds: [hold({ hold_id: "h-1", order_id: null })],
+    orders: [
+      order({ order_id: "o-1", lines: [{ item_id: "it-1", quantity: "40", unit_price: "4500", received: "15.5" }, { item_id: "it-2", quantity: "10", unit_price: "1800", received: "10" }], status: "partially_received" }),
+      order({ order_id: "o-2", status: "unknown" }),
+    ],
+  });
+  const rows = orderTableRows(view);
+  it("확인 대기, 보류, 주문 줄 순서로 한 줄씩(주문 하나에 줄 둘이면 두 행)", () => {
+    expect(rows.map((r) => r.kind)).toEqual(["pending", "hold", "order", "order", "order"]);
+    expect(new Set(rows.map((r) => r.key)).size).toBe(rows.length);
+  });
+  it("주문 줄은 거래처 · 품목, 수량 세 칸, 상태, 구분용 날짜·출처", () => {
+    expect(rows[2]).toMatchObject({ title: "한빛 식자재 · 국산 밀가루", ordered: "40 kg", received: "15.5 kg", remaining: "24.5 kg", statusLabel: "일부 입고" });
+    expect(rows[2].note).toContain("2026-11-08");
+    expect(rows[2].note).toContain("직접 주문");
+  });
+  it("접수 불명 주문은 도착·남은 수량을 — 로 두고 재조회만", () => {
+    expect(rows[4]).toMatchObject({ received: "—", remaining: "—", statusLabel: "접수 불명" });
+    expect(rows[4].actions.map((a) => a.type)).toEqual(["refresh"]);
+  });
+  it("입고 기록은 남은 수량이 있는 줄에만, 대상은 주문+줄", () => {
+    expect(rows[2].actions.map((a) => a.type)).toEqual(["receipt"]);
+    expect(rows[2].receipt).toMatchObject({ orderId: "o-1", itemId: "it-1", name: "국산 밀가루", unit: "kg", remainingRaw: "24.5", received: "15.5 kg" });
+    expect(rows[3].actions).toEqual([]);
+    expect(rows[3].receipt).toBeNull();
+  });
+  it("확인 대기: 상태 글, 넘기기(보조)와 주문하기(강조 하나), 수량 칸은 주문 수량만", () => {
+    expect(rows[0]).toMatchObject({ statusLabel: "확인 대기", ordered: "5 kg", received: "—", remaining: "—" });
+    expect(rows[0].actions.map((a) => [a.type, a.primary])).toEqual([["dismiss", false], ["confirm", true]]);
+    expect(rows[0].detail).toContain("100원");
+  });
+  it("보류: 품목명 · 보류 · 사유가 한 행, 수량 —, 해결·재확인·다시 주문 버튼", () => {
+    expect(rows[1]).toMatchObject({ title: "국산 밀가루", statusLabel: "보류", ordered: "—", received: "—", remaining: "—" });
+    expect(rows[1].detail).toContain("가격이 바뀌었어요");
+    expect(rows[1].detail).toContain("5,000원");
+    expect(rows[1].actions.map((a) => a.type)).toEqual(["resolve", "review"]);
+    expect(rows[1].actions.filter((a) => a.primary)).toHaveLength(1);
+  });
+  it("보류 뒤에 다시 주문했으면 해결 안내 글", () => {
+    const again = orderTableRows(withItems(base, { holds: [hold({ order_id: null, created_at: "2026-11-08T01:00:00Z" })], orders: [order({ created_at: "2026-11-08T02:00:00Z" })] }));
+    expect(again[0].detail).toContain("새 단가로 다시 주문했어요");
+    expect(again[0].actions.map((a) => a.type)).toEqual(["resolve"]);
+  });
+  it("재조회 가능한 보류는 다시 확인이 강조", () => {
+    const r = orderTableRows(withItems(base, { holds: [hold({ reason: "unknown", current_unit_price: null })], orders: [order({ status: "unknown" })] }))[0];
+    expect(r.actions.map((a) => [a.type, a.primary])).toEqual([["resolve", false], ["refresh", true]]);
   });
 });

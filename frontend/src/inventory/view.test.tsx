@@ -206,3 +206,20 @@ describe("InventoryView", () => {
     expect(draw("items", { kind: "items", model: itemsModel(view([]), NO_SAVES) })).toContain("품목 일괄 등록");
   });
 });
+
+describe("품목·기준 폼 저장 버튼 이름(12.05 17)", () => {
+  const sup = { supplier_id: "s1", name: "한빛", mock_outcome: "accept" };
+  const v = { ...view([item("a", "원단", { policy: null })]), suppliers: [sup] } as unknown as InventoryView;
+  const html = renderToString(<ItemsScreen model={itemsModel(v, NO_SAVES)} busy={null} on={ON as never} initialSelected="a" />);
+  it("각 폼의 저장 버튼은 저장 대상을 글에 담는다", () => {
+    for (const label of ["품목 등록", "품목 편집 저장", "보충 기준 저장", "설정 저장", "거래처 저장", "거래처 추가"]) expect(html).toContain(`>${label}<`);
+    expect(html).not.toMatch(/>저장</);
+  });
+  it("줄 추가는 등록 버튼과 같은 줄에 있지 않고 줄 쪽 보조 행동으로 둔다", () => {
+    const addAt = html.indexOf(">줄 추가<");
+    const registerAt = html.indexOf(">품목 등록<");
+    expect(addAt).toBeGreaterThan(-1);
+    expect(html.slice(addAt, registerAt)).toContain("</div>"); // 다른 상자
+    expect(html.slice(html.lastIndexOf("<button", addAt), addAt)).toContain("compact");
+  });
+});

@@ -51,3 +51,13 @@ export function InventoryIcon() {
     </svg>
   );
 }
+
+/** 다음 이동 · arrow-right (Figma 1033:193). 장식으로 쓰면 className만 준다. */
+export function ArrowRightIcon({ className }: { className?: string }) {
+  return (
+    <svg {...svgProps} className={className}>
+      <path d="M5 12H19" />
+      <path d="M12 5L19 12L12 19" />
+    </svg>
+  );
+}

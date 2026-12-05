@@ -1,5 +1,5 @@
 import type { AutoMethod, AutoOrderRequest, AutoOrderSetting, InventorySettingsRequest, ItemDraft, ItemKind, ItemView, Procurement, ReorderPolicyRequest } from "../api/types";
-import type { OrderCard } from "./orderModel";
+import type { ReceiptTarget } from "./orderModel";
 
 export const MAX_BULK_ROWS = 200;
 
@@ -67,13 +67,6 @@ export function settingsRequest(f: SettingsFields): InventorySettingsRequest | n
 
 export type ReceiptFieldLine = { itemId: string; quantity: string; alreadyCounted: boolean };
 
-/** 입고 양식의 처음 값: 남은 수량이 있는 줄만, 수량은 남은 수량으로. */
-export function receiptStart(card: OrderCard): ReceiptFieldLine[] {
-  return card.lines
-    .filter((l) => Number(l.remainingRaw) > 0)
-    .map((l) => ({ itemId: l.itemId, quantity: l.remainingRaw, alreadyCounted: false }));
-}
-
 /** 빈 칸 줄은 보내지 않고, 쓴 줄이 모두 양수여야 한다. 쓴 줄이 없으면 null. */
 export type ReceiptBody = { lines: { item_id: string; quantity: string; already_counted: boolean }[] };
 
@@ -83,9 +76,34 @@ export function receiptRequest(lines: ReceiptFieldLine[]): ReceiptBody | null {
   return { lines: filled.map((l) => ({ item_id: l.itemId, quantity: l.quantity.trim(), already_counted: l.alreadyCounted })) };
 }
 
-/** 입고 양식은 입고 저장이 성공했거나 주문의 입고 수량이 바뀌면 처음 값으로 다시 시작한다. */
-export function receiptFormKey(saved: number, card: OrderCard): string {
-  return `${saved}:${card.orderId}:${card.lines.map((l) => l.received).join(",")}`;
+/** 입고 초안(줄마다): 어느 도착 수량 위에서 쓴 입력인지(`received`)를 함께 둔다. */
+export type ReceiptDraft = ReceiptFieldLine & { received: string };
+export type ReceiptDrafts = Record<string, ReceiptDraft>;
+/** 지금 펼쳐 둔 줄: 줄 키와 그때의 도착 수량. */
+export type ReceiptOpen = { key: string; received: string };
+
+export const receiptDraftKey = (orderId: string, itemId: string): string => `${orderId}:${itemId}`;
+
+type ReceiptLineTarget = Pick<ReceiptTarget, "orderId" | "itemId" | "remainingRaw" | "received">;
+
+/**
+ * 그 줄의 입력. 초안이 없거나 그 뒤로 도착 수량이 바뀌었으면(저장됐으면) 남은 수량으로 새로 시작한다.
+ * 다른 줄의 초안은 건드리지 않는다.
+ */
+export function receiptDraftFor(drafts: ReceiptDrafts, target: ReceiptLineTarget): ReceiptFieldLine {
+  const draft = drafts[receiptDraftKey(target.orderId, target.itemId)];
+  if (draft !== undefined && draft.received === target.received) return { itemId: draft.itemId, quantity: draft.quantity, alreadyCounted: draft.alreadyCounted };
+  return { itemId: target.itemId, quantity: target.remainingRaw, alreadyCounted: false };
+}
+
+export function withReceiptDraft(drafts: ReceiptDrafts, target: ReceiptLineTarget, patch: Partial<Omit<ReceiptFieldLine, "itemId">>): ReceiptDrafts {
+  const next = { ...receiptDraftFor(drafts, target), ...patch };
+  return { ...drafts, [receiptDraftKey(target.orderId, target.itemId)]: { ...next, received: target.received } };
+}
+
+/** 펼침은 같은 줄이고 그 뒤로 도착 수량이 바뀌지 않았을 때만 열려 있다(저장이 성공하면 저절로 접힌다). */
+export function receiptOpenFor(open: ReceiptOpen | null, target: ReceiptLineTarget): boolean {
+  return open !== null && open.key === receiptDraftKey(target.orderId, target.itemId) && open.received === target.received;
 }
 
 // ---- 자동 주문 양식 ----

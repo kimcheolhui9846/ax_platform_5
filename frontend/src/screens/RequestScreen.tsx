@@ -46,7 +46,6 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
         <header className="request-head">
           <p className="small muted">01 / 내 요청</p>
           <h1>{`${task.title}에서 어떤 도움이 필요한가요?`}</h1>
-          <p className="muted request-task">{task.title}</p>
           <button ref={opener} type="button" className="btn textbtn" onClick={() => setManual(true)}>
             이게 뭐예요?
           </button>
@@ -64,22 +63,27 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
           submitLabel={busy ? "코칭을 준비하는 중…" : "코칭 시작"}
           busy={busy}
           canSubmit={acknowledged && !carryFailed}
+          hint={
+            <div className="request-mode stack8">
+              <ChoiceCards legend="코칭 방식" options={modes.map((m) => ({ value: m, label: MODE_COPY[m].name }))} value={mode} disabled={busy} onChange={setMode} />
+              <p className="small muted">{`${MODE_COPY[mode].name} · ${MODE_COPY[mode].headline}`}</p>
+            </div>
+          }
           onChange={onChange}
           onSubmit={() => onStart(mode)}
         >
+          <p className="small muted">짧게 적어도 괜찮아요.</p>
           {example && (
-            <div className="request-example stack12">
-              <p className="label">막막하다면 이렇게 시작해 보세요</p>
-              <p>{example}</p>
+            <div className="request-example">
+              <div className="stack8 grow">
+                <p className="label">막막하다면 이렇게 시작해 보세요</p>
+                <p>{example}</p>
+              </div>
               <button type="button" className="btn" onClick={() => onChange(example)}>
                 이 문장 넣기
               </button>
             </div>
           )}
-          <div className="request-mode stack8">
-            <ChoiceCards legend="코칭 방식" options={modes.map((m) => ({ value: m, label: MODE_COPY[m].name }))} value={mode} disabled={busy} onChange={setMode} />
-            <p className="small muted">{`${MODE_COPY[mode].name} · ${MODE_COPY[mode].headline}`}</p>
-          </div>
         </Composer>
         <div className="request-notice stack8">
           <p className="label">외부 AI 전송 안내</p>

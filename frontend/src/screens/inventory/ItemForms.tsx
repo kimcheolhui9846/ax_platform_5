@@ -11,9 +11,10 @@ import { KIND_LABELS, MOCK_OUTCOME_LABELS, PROCUREMENT_LABELS } from "../../lib/
 
 type BusyProps = { busy: InventoryCall | null }; // 요청 중이면 모든 입력·버튼을 막고, 눌린 버튼에만 진행 글
 
-function SaveButton({ busy, disabled = false, label = "저장" }: BusyProps & { disabled?: boolean; label?: string }) {
+/** 저장 버튼은 무엇을 저장하는지 글에 담는다(12.05 17). 같은 이름이 여럿이면 접근성 이름에 대상을 더한다. */
+function SaveButton({ busy, disabled = false, label, name }: BusyProps & { disabled?: boolean; label: string; name?: string }) {
   return (
-    <button type="submit" className="btn primary" disabled={busy !== null || disabled}>
+    <button type="submit" className="btn primary" aria-label={name} disabled={busy !== null || disabled}>
       {busy === "save" ? "저장 중…" : label}
     </button>
   );
@@ -90,13 +91,13 @@ export function BulkItemsForm({ suppliers, busy, onCreate, onEdited }: BusyProps
           </button>
         </div>
       ))}
-      <div className="row inv-actions">
-        <button type="button" className="btn" disabled={busy !== null || rows.length >= MAX_BULK_ROWS} onClick={() => { setRows((c) => [...c, emptyBulkRow()]); onEdited(); }}>
+      <div className="inv-row-add">
+        <button type="button" className="btn compact" disabled={busy !== null || rows.length >= MAX_BULK_ROWS} onClick={() => { setRows((c) => [...c, emptyBulkRow()]); onEdited(); }}>
           줄 추가
         </button>
-        <button type="submit" className="btn primary" disabled={busy !== null || drafts === null}>
-          {busy === "save" ? "저장 중…" : "등록"}
-        </button>
+      </div>
+      <div className="row inv-actions">
+        <SaveButton busy={busy} disabled={drafts === null} label="품목 등록" />
       </div>
     </form>
   );
@@ -150,7 +151,7 @@ export function ItemEditForm({ item, suppliers, busy, onSave, onEdited }: BusyPr
         <button type="button" className="btn" disabled={busy !== null} onClick={() => onSave(item.itemId, { archived: true })}>
           숨기기
         </button>
-        <SaveButton busy={busy} disabled={!valid} />
+        <SaveButton busy={busy} disabled={!valid} label="품목 편집 저장" />
       </div>
     </form>
   );
@@ -172,7 +173,7 @@ function SupplierRow({ supplier, busy, onSave, onEdited }: BusyProps & { supplie
       <select disabled={busy !== null} aria-label={`${supplier.name} 모의 거래처 응답`} value={outcome} onChange={(e) => { setOutcome(e.target.value as MockOutcome); onEdited(); }}>
         <Options labels={MOCK_OUTCOME_LABELS} />
       </select>
-      <SaveButton busy={busy} disabled={!changed || name.trim() === ""} />
+      <SaveButton busy={busy} disabled={!changed || name.trim() === ""} label="거래처 저장" name={`${supplier.name} 거래처 저장`} />
     </form>
   );
 }
@@ -262,7 +263,7 @@ export function PolicyForm({
         <button type="button" className="btn" disabled={working || p === null} onClick={() => onSuggest(item.itemId)}>
           {suggesting ? "추천 받는 중…" : "AI 추천 받기"}
         </button>
-        <SaveButton busy={busy} disabled={request === null} />
+        <SaveButton busy={busy} disabled={request === null} label="보충 기준 저장" />
       </div>
       {p === null && <p className="small muted">보충 기준을 저장하면 AI 추천을 받을 수 있어요.</p>}
       {item.suggestion !== null && (
@@ -310,7 +311,7 @@ export function SettingsForm({ settings, busy, onSave, onEdited }: BusyProps & {
         <input disabled={busy !== null} id={`${uid}-set-stale`} inputMode="numeric" value={f.staleDays} onChange={(e) => set({ staleDays: e.target.value })} />
       </div>
       <div className="row inv-actions">
-        <SaveButton busy={busy} disabled={request === null} />
+        <SaveButton busy={busy} disabled={request === null} label="설정 저장" />
       </div>
     </form>
   );

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoFormKey, autoOrderRequest, autoOrderStart, bulkDrafts, emptyBulkRow, policyRequest, receiptFormKey, receiptRequest, receiptStart, settingsRequest } from "./forms";
-import type { OrderCard } from "./orderModel";
+import { autoFormKey, autoOrderRequest, autoOrderStart, bulkDrafts, emptyBulkRow, policyRequest, receiptDraftFor, receiptDraftKey, receiptOpenFor, receiptRequest, withReceiptDraft, settingsRequest } from "./forms";
 import type { ItemView } from "../api/types";
 
 describe("bulkDrafts", () => {
@@ -34,22 +33,7 @@ describe("policyRequest·settingsRequest", () => {
   });
 });
 
-const CARD = {
-  orderId: "o-1",
-  lines: [
-    { itemId: "a", remainingRaw: "18", received: "0" },
-    { itemId: "b", remainingRaw: "0", received: "4" },
-    { itemId: "c", remainingRaw: "2.5", received: "1" },
-  ],
-} as unknown as OrderCard;
-
 describe("입고 양식", () => {
-  it("처음 값은 남은 수량이 있는 줄만, 남은 수량으로, 마감에서 센 것은 아님", () => {
-    expect(receiptStart(CARD)).toEqual([
-      { itemId: "a", quantity: "18", alreadyCounted: false },
-      { itemId: "c", quantity: "2.5", alreadyCounted: false },
-    ]);
-  });
   it("빈 칸 줄은 보내지 않고 수량은 다듬고 already_counted를 싣는다", () => {
     expect(
       receiptRequest([
@@ -64,10 +48,32 @@ describe("입고 양식", () => {
     expect(receiptRequest([{ itemId: "a", quantity: "x", alreadyCounted: false }, { itemId: "c", quantity: "1", alreadyCounted: false }])).toBeNull();
     expect(receiptRequest([])).toBeNull();
   });
-  it("저장 횟수나 입고 수량이 바뀌면 key가 바뀐다", () => {
-    const next = { ...CARD, lines: [{ ...CARD.lines[0], received: "3" }] } as OrderCard;
-    expect(receiptFormKey(0, CARD)).not.toBe(receiptFormKey(1, CARD));
-    expect(receiptFormKey(0, CARD)).not.toBe(receiptFormKey(0, next));
+  const T = { orderId: "o-1", itemId: "a", remainingRaw: "18", received: "0 kg" };
+  const U = { orderId: "o-1", itemId: "c", remainingRaw: "2.5", received: "1 kg" };
+  it("초안 키는 주문+줄이고, 초안이 없으면 남은 수량으로 시작", () => {
+    expect(receiptDraftKey("o-1", "a")).not.toBe(receiptDraftKey("o-1", "c"));
+    expect(receiptDraftKey("o-1", "a")).not.toBe(receiptDraftKey("o-2", "a"));
+    expect(receiptDraftFor({}, T)).toEqual({ itemId: "a", quantity: "18", alreadyCounted: false });
+  });
+  it("한 줄의 입력을 고쳐도 다른 줄의 쓰던 수량은 그대로", () => {
+    let drafts = withReceiptDraft({}, T, { quantity: "5" });
+    drafts = withReceiptDraft(drafts, U, { quantity: "1", alreadyCounted: true });
+    drafts = withReceiptDraft(drafts, T, { quantity: "6" });
+    expect(receiptDraftFor(drafts, T).quantity).toBe("6");
+    expect(receiptDraftFor(drafts, U)).toEqual({ itemId: "c", quantity: "1", alreadyCounted: true });
+  });
+  it("그 줄의 도착 수량이 바뀌면(저장됐으면) 그 줄의 초안만 새로 시작한다", () => {
+    const drafts = withReceiptDraft(withReceiptDraft({}, T, { quantity: "5" }), U, { quantity: "1" });
+    const saved = { ...T, remainingRaw: "13", received: "5 kg" };
+    expect(receiptDraftFor(drafts, saved)).toEqual({ itemId: "a", quantity: "13", alreadyCounted: false });
+    expect(receiptDraftFor(drafts, U).quantity).toBe("1");
+  });
+  it("펼침은 같은 줄·같은 도착 수량일 때만 열려 있다(저장되면 접힌다)", () => {
+    const open = { key: receiptDraftKey("o-1", "a"), received: "0 kg" };
+    expect(receiptOpenFor(open, T)).toBe(true);
+    expect(receiptOpenFor(open, U)).toBe(false);
+    expect(receiptOpenFor(open, { ...T, received: "5 kg" })).toBe(false);
+    expect(receiptOpenFor(null, T)).toBe(false);
   });
 });
 

@@ -104,6 +104,7 @@
   --icon-size-xs: 16px; /* 부가 정보(단계 표시) */
   --mode-track-width: 424px; /* C02 Mode / Segmented control 424×48 */
   --mode-option-height: 40px;
+  --mode-legend-offset: 28px; /* 모드 이름표(20) + 간격(8): 코칭 시작을 트랙 줄에 맞춘다 */
   --button-min-width: 120px;
   --spinner-size: 36px;
   --spinner-line: 3px;
@@ -136,10 +137,19 @@
   --inventory-row-height: 58px; /* S04 표 본문 행 */
   --inventory-head-height: 48px; /* S04 표 머리글 행 */
   --inventory-input-compact: 38px; /* S01 1448:6633 표 안 입력 H38 */
+  --inventory-orders-col-title: 300px; /* 12.05 S11 한 표의 열: 주문·품목 */
+  --inventory-orders-col-qty: 120px; /* 주문·도착·남은 수량 */
+  --inventory-orders-col-status: 120px; /* 상태 */
+  --inv-hold-color: var(--color-error); /* 12.05 답 2: 상태 '보류' 글자에만 경고색 */
+  --inventory-alert-date-width: 120px; /* 12.05 08 알림 날짜 열 */
   --inventory-count-width: 232px; /* S05 1448:6996 남은 수량 입력 W232 */
   --inventory-stat-height: 120px; /* S04 요약 카드 H120 */
   --image-slot-min: 160px;
   --image-slot-max: 280px;
+  --task-arrow-top: 18.982px; /* 12.05 C01: 카드 화살표 위치·제목 영역 폭(카드 폭 − 73.964px) */
+  --task-arrow-right: 16.982px;
+  --task-title-reserve: 41.964px; /* 73.964 − 좌우 패딩 32 */
   --list-action-width: 264px;
+  --more-menu-width: 140px; /* 12.05 16 더보기 메뉴 최소 폭 */
   --dialog-width: 864px; /* M01 1448:8699·M02 1448:8756 모달 W864 */
 }

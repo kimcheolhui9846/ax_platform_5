@@ -61,6 +61,9 @@
 .app-main { flex: 1; min-width: 0; max-width: var(--main-width); display: flex; flex-direction: column; gap: var(--space-6); }
 /* 재고 업무 화면은 S04 1448:6510 '재고 업무 화면' 폭 1336으로 넓게 쓴다 */
 .app-main:has(> .inv) { max-width: var(--inventory-width); }
+/* 12.05 수정 06: 재고 본문·머리는 가운데가 아니라 왼쪽 기준선에 붙인다(1512에서 x128, 폭 1336은 그대로) */
+.app-body:has(> .app-main > .inv) { justify-content: flex-start; }
+.app-header.is-page .header-page { align-self: flex-start; }
 /* 화면·모달 제목 색(최종 HF 실측) */
 .app-main h1, .dialog h2 { color: var(--color-heading); }
 /* 화면이 바뀌면 앱이 본문으로 초점을 옮긴다(화면 읽기 프로그램용). 본문 전체에 테두리는 그리지 않는다. */

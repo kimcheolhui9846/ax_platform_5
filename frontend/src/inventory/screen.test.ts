@@ -28,7 +28,7 @@ describe("주문·자동 주문 탭", () => {
   it("모델과 현황의 제안", () => {
     const state = { ...initialInventoryState("2026-11-08"), view: INVENTORY };
     const orders = inventoryScreen(state, "orders");
-    expect(orders.kind === "orders" && orders.orders).toEqual([]);
+    expect(orders.kind === "orders" && orders.rows).toEqual([]);
     const auto = inventoryScreen(state, "auto");
     expect(auto.kind === "auto" && auto.items.length).toBe(INVENTORY.items.length);
     const stock = inventoryScreen(state, "stock");
@@ -37,14 +37,12 @@ describe("주문·자동 주문 탭", () => {
 });
 
 describe("orderPanel and saved", () => {
-  it("panel is empty without a draft or result, saved counters reach the tab models", () => {
+  it("panel is empty without a draft or result, saved counter reaches the auto tab model", () => {
     const base = { ...initialInventoryState("2026-11-08"), view: INVENTORY };
     expect(orderPanel(base)).toEqual({ confirm: null, result: null });
     expect(orderPanel({ ...base, orderResult: { status: "accepted", holdReason: null } }).result).toBe("주문이 접수됐어요");
     const saved = { ...base.saved, receipt: 2, auto: 3 };
-    const orders = inventoryScreen({ ...base, saved }, "orders");
     const auto = inventoryScreen({ ...base, saved }, "auto");
-    expect(orders.kind === "orders" && orders.saved).toBe(2);
     expect(auto.kind === "auto" && auto.saved).toBe(3);
   });
 });

@@ -8,10 +8,9 @@ import { ReviseCard } from "../components/ReviseCard";
 import { AppShell } from "../layout/AppShell";
 import type { WorkHeadProps } from "../layout/AppShell";
 import type { RailProps } from "../layout/Rail";
-import { firstSectionOrder } from "../lib/document";
 import type { DocumentFile } from "../lib/document";
 import type { DocumentFormat } from "../lib/documentFormats";
-import { answeredBefore, firstEditable, previousEditable, questionPosition } from "../lib/flowView";
+import { answeredBefore, firstEditable, isEditable, questionPosition } from "../lib/flowView";
 import { modeName } from "../lib/modes";
 import { isPrivate } from "../lib/privacy";
 import { questionKicker } from "../lib/question";
@@ -127,6 +126,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             items={refineItems({
               busy,
               canGenerate: model.session.can_generate,
+              resultStale: model.session.result_stale,
               hasEditableAnswer: firstEditable(model.session.flow) !== null,
               supplementCount: model.session.supplements.length,
               evidenceSources: model.task.evidence_sources,
@@ -234,7 +234,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onEarlyDraft={on.earlyDraft}
           />
         ),
-        side: flowSide(model.session, false, busy, on),
+        side: flowSide(model.session, false),
       };
     case "revise": {
       const questionId = model.item.question.question_id;
@@ -251,11 +251,11 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             onCancel={on.backToQuestions}
           />
         ),
-        side: flowSide(model.session, false, busy, on),
+        side: flowSide(model.session, false),
       };
     }
     case "confirm": {
-      const editable = firstEditable(model.session.flow);
+      const editable = model.session.flow.filter(isEditable);
       return {
         main: (
           <ConfirmScreen
@@ -263,16 +263,19 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             session={model.session}
             busy={busy}
             onAct={(action) => (action === "generate" ? on.generate() : on.showResult())}
-            onChangeAnswers={editable ? () => on.edit(editable) : null}
+            editableFields={editable.map((item) => item.field)}
+            onEditAnswer={(field) => {
+              const item = editable.find((i) => i.field === field);
+              if (item) on.edit(item.question.question_id);
+            }}
             onBackToQuestion={model.session.next_question ? on.backToQuestions : null}
             onClearContext={on.clearContext}
           />
         ),
-        side: flowSide(model.session, true, busy, on),
+        side: flowSide(model.session, true),
       };
     }
     case "result": {
-      const editable = firstEditable(model.session.flow);
       return {
         main: <ResultMain task={model.task} session={model.session} result={model.result} images={model.images} glossary={glossary} busy={busy} onConfirm={on.confirm} onRegenerate={on.generate} />,
         side:
@@ -287,13 +290,10 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
               busy={busy}
               supplements={supplementProps(model.session, model.result, on)}
               media={model.media ? <MediaPanel view={model.media.view} estimateSeconds={model.media.estimateSeconds} images={model.images} busy={busy} now={model.media.now} onRequest={on.requestImage} onInsert={on.insertImage} /> : null}
-              onEditText={editTextOf(model.result, on)}
-              onRegenerate={on.generate}
               onSave={on.saveVersion}
-              onChangeAnswers={editable ? () => on.edit(editable) : null}
-              onContinue={on.continueQuestions}
+              onRefine={on.openRefine}
               onDownload={download}
-              next={<NextSteps steps={nextSteps(model.session, busy, true, model.result.version.saved)} onAct={stepHandler(model.result.version.version, on)} />}
+              next={model.result.version.saved ? <NextSteps steps={nextSteps(model.session, busy, true, true).filter((step) => step.action !== "refine")} onAct={stepHandler(model.result.version.version, on)} /> : null}
             />
           ),
       };
@@ -321,6 +321,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
           <SavedMain
             task={model.task}
             version={model.version}
+            finished={model.session.finished}
             steps={<NextSteps steps={nextSteps(model.session, busy, model.version.latest, model.version.version.saved)} onAct={stepHandler(model.version.version.version, on)} />}
             onDocuments={() => on.navigate("documents")}
             onOpen={() => on.openVersion(model.session.session_id, model.version.version.version)}
@@ -364,10 +365,11 @@ function refineItemHandler(action: RefineItem["action"], model: Extract<ScreenMo
   else if (action === "supplements") on.showResult();
   else if (action === "edit_text" && firstSection) on.editSection(firstSection.order);
   else if (action === "evidence") on.reviewEvidence();
+  else if (action === "continue") on.continueQuestions();
+  else if (action === "regenerate") on.generate();
 }
 
-function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: Handlers): JSX.Element {
-  const previous = previousEditable(session.flow);
+function flowSide(session: SessionView, atConfirm: boolean): JSX.Element {
   return (
     <FlowPanel
       modeLabel={modeName(session.mode)}
@@ -376,9 +378,6 @@ function flowSide(session: SessionView, atConfirm: boolean, busy: boolean, on: H
       stages={coachingSteps(1)}
       flow={session.flow}
       atConfirm={atConfirm}
-      busy={busy}
-      onEdit={on.edit}
-      onPrevious={previous ? () => on.edit(previous) : null}
     />
   );
 }
@@ -399,12 +398,6 @@ function supplementProps(session: SessionView, result: ResultView, on: Handlers)
 function evidenceAction(task: TaskSummary, result: ResultView, on: Handlers) {
   const button = evidenceButton(task.evidence_sources, result.result.evidence.length > 0);
   return button === null ? null : { ...button, onReview: on.reviewEvidence };
-}
-
-/** 결과 화면의 '소개 문구 수정하기': 첫 섹션을 연다. 섹션이 없으면 버튼을 두지 않는다. */
-function editTextOf(result: ResultView, on: Handlers): (() => void) | null {
-  const order = firstSectionOrder(result.result.sections);
-  return order === null ? null : () => on.editSection(order);
 }
 
 /** 과제 이름(작업 패널 제목·문서 제목). 과제 밖 화면은 null이다. */

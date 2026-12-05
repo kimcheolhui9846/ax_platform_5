@@ -6,7 +6,7 @@ import { FlowSummary } from "../components/FlowSummary";
 import { DownloadMenu } from "../components/DownloadMenu";
 import { ResultDocument } from "../components/ResultDocument";
 import { SupplementPanel } from "../components/SupplementPanel";
-import { STALE_BANNER, STALE_SAVE_HINT, REGENERATE_ACTION, actionState, saveButton } from "../lib/actions";
+import { STALE_BANNER, STALE_SAVE_HINT, saveButton } from "../lib/actions";
 import { documentContent } from "../lib/document";
 import type { Images } from "../lib/document";
 import type { SupplementProps } from "./EditScreen";
@@ -73,16 +73,16 @@ type SideProps = {
   busy: boolean;
   supplements: SupplementProps;
   media: JSX.Element | null; // 이미지 패널(이 과제에서 이미지를 쓸 수 있고 목록을 받았을 때만)
-  onEditText: (() => void) | null;
-  onRegenerate: () => void;
   onSave: () => void;
-  onChangeAnswers: (() => void) | null;
-  onContinue: () => void;
+  onRefine: () => void; // 보완 메뉴 입구(문구 수정·답 고치기·질문 이어 가기·초안 다시 만들기가 그 안에 있다)
   onDownload: (format: DocumentFormat) => void;
   next: JSX.Element | null;
 };
 
-/** 결과 화면 오른쪽: 흐름 요약과 다음 할 일(다시 만들기·저장·답변 바꾸기·이어 가기·내려받기). */
+/**
+ * 결과 화면 오른쪽(12.05 09): 저장·내려받기가 맨 앞, 이어서 보완 메뉴 입구, 그 뒤에 정보 입력·근거·이미지 묶음.
+ * 마무리·다른 과제(next)는 저장한 뒤에만 부른 쪽이 넘긴다.
+ */
 export function ResultSide({
   session,
   version,
@@ -93,17 +93,13 @@ export function ResultSide({
   busy,
   supplements,
   media,
-  onEditText,
-  onRegenerate,
   onSave,
-  onChangeAnswers,
-  onContinue,
+  onRefine,
   onDownload,
   next,
 }: SideProps) {
   const hintId = useId();
   const stale = session.result_stale;
-  const regenerateState = actionState(REGENERATE_ACTION, busy, session.can_generate);
   const hinted = stale ? hintId : undefined;
   const save = saveButton(version, session.result_stale, withSources);
   return (
@@ -116,19 +112,7 @@ export function ResultSide({
       )}
       {session.context_outdated && <ContextOutdatedNote />}
       <FlowSummary flow={session.flow} />
-      <SupplementPanel {...supplements} busy={busy} />
-      {media}
       <div className="stack8">
-        {evidence && (
-          <button type="button" className="btn textbtn" disabled={busy} onClick={evidence.onReview}>
-            {evidence.label}
-          </button>
-        )}
-        {!stale && (
-          <button type="button" className="btn full" disabled={regenerateState.disabled} onClick={onRegenerate}>
-            {regenerateState.label}
-          </button>
-        )}
         <button
           type="button"
           className={save.primary ? "btn primary full" : "btn full"}
@@ -138,24 +122,6 @@ export function ResultSide({
         >
           {save.label}
         </button>
-        {onEditText && (
-          <button type="button" className="btn full" disabled={busy} onClick={onEditText}>
-            소개 문구 수정하기
-          </button>
-        )}
-        {onChangeAnswers && (
-          <button type="button" className="btn full" disabled={busy} onClick={onChangeAnswers}>
-            기준 답변 바꾸기
-          </button>
-        )}
-        {onBeforeEvidence && (
-          <button type="button" className="btn full" disabled={busy} onClick={onBeforeEvidence}>
-            근거 반영 전 보기
-          </button>
-        )}
-        <button type="button" className="btn full" disabled={busy} onClick={onContinue}>
-          질문 이어 가기
-        </button>
         <DownloadMenu full disabled={busy || stale} describedBy={hinted} onDownload={onDownload} />
       </div>
       {stale && (
@@ -163,6 +129,27 @@ export function ResultSide({
           {STALE_SAVE_HINT}
         </p>
       )}
+      <div className="stack8">
+        <button type="button" className="btn full" disabled={busy} onClick={onRefine}>
+          이 과제 더 보완하기
+        </button>
+      </div>
+      <SupplementPanel {...supplements} busy={busy} />
+      {(evidence || onBeforeEvidence) && (
+        <section className="info-panel stack8" aria-label="근거 자료">
+          {evidence && (
+            <button type="button" className="btn textbtn" disabled={busy} onClick={evidence.onReview}>
+              {evidence.label}
+            </button>
+          )}
+          {onBeforeEvidence && (
+            <button type="button" className="btn full" disabled={busy} onClick={onBeforeEvidence}>
+              근거 반영 전 보기
+            </button>
+          )}
+        </section>
+      )}
+      {media}
       {next}
       <p className="small muted">AI 제안과 외부 사실은 따로 검토가 필요해요.</p>
     </section>

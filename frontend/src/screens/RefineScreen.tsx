@@ -18,7 +18,7 @@ type MainProps = {
   onBack: () => void;
 };
 
-/** 보완 메뉴: 위는 '고쳐 달라고 말하기'(한 줄 요청, 섹션 고르기), 아래는 다른 보완 방법. */
+/** 보완 메뉴: 위는 '고쳐 달라고 말하기'(입력에서 보낸다), 아래는 고르는 보완 방법 목록(12.05 15). 돌아가기는 글자 버튼이다. */
 export function RefineMain({ sections, items, text, busy, canGenerate, onTextChange, onRefine, onItem, onBack }: MainProps) {
   const [order, setOrder] = useState<number | null>(null); // 고를 섹션은 이 화면 안에서 끝나는 UI 상태다
   const selectId = useId();
@@ -56,13 +56,18 @@ export function RefineMain({ sections, items, text, busy, canGenerate, onTextCha
       </div>
       <div className="stack8" aria-label="다른 보완 방법">
         <p className="label">다른 보완 방법</p>
-        {items.map((item) => (
-          <button key={item.action} type="button" className="btn full" disabled={item.disabled} onClick={() => onItem(item.action)}>
-            {`${item.label} · ${item.description}`}
-          </button>
-        ))}
+        <ul className="method-list">
+          {items.map((item) => (
+            <li key={item.action}>
+              <button type="button" className="method-item" disabled={item.disabled} onClick={() => onItem(item.action)}>
+                <span className="method-name">{item.label}</span>
+                <span className="small muted">{item.description}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       </div>
-      <button type="button" className="btn" disabled={busy} onClick={onBack}>
+      <button type="button" className="btn textbtn refine-back" disabled={busy} onClick={onBack}>
         ← 결과로 돌아가기
       </button>
     </section>

@@ -52,6 +52,13 @@ export function QuestionCard({ question, help, helpOpen, glossary, text, onTextC
       )}
       <PrivacyToggle label="🔒 이 답은 AI에 보내지 않기" checked={hidden} disabled={busy} onChange={setHidden} />
       <OptionList question={question} busy={busy} onChoose={(ids) => onAnswer({ answer_type: "option", option_ids: ids, private: hidden })} />
+      <div className="example-switch">
+        {exampleActions(question).map(({ action, label }) => (
+          <button key={action} type="button" className="btn" disabled={busy} onClick={() => onExample(action, hidden)}>
+            {label}
+          </button>
+        ))}
+      </div>
       <Composer
         label="직접 답변 · 의견"
         value={text}
@@ -63,16 +70,9 @@ export function QuestionCard({ question, help, helpOpen, glossary, text, onTextC
         onChange={onTextChange}
         onSubmit={(value) => onAnswer({ answer_type: "free_text", value, private: hidden })}
         actions={
-          <>
-            {exampleActions(question).map(({ action, label }) => (
-              <button key={action} type="button" className="btn" disabled={busy} onClick={() => onExample(action, hidden)}>
-                {label}
-              </button>
-            ))}
-            <button type="button" className="btn" disabled={busy} onClick={() => onAnswer({ answer_type: "skip" })}>
-              아직 모르겠어요
-            </button>
-          </>
+          <button type="button" className="btn" disabled={busy} onClick={() => onAnswer({ answer_type: "skip" })}>
+            아직 모르겠어요
+          </button>
         }
       />
       <div className="question-actions">

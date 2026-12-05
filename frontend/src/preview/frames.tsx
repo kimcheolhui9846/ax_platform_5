@@ -70,6 +70,7 @@ import {
 import { ImageConfirm } from "../components/MediaPanel";
 import { imageConfirmText } from "../lib/media";
 import { DeleteConfirm, RenameForm } from "../components/WorkItemDialogs";
+import { MoreMenu } from "../components/MoreMenu";
 import { TermPopover, TermText } from "../components/TermText";
 import { markTerms } from "../lib/terms";
 import { NOOP_HANDLERS, NOOP_INVENTORY_HANDLERS } from "./handlers";
@@ -143,7 +144,9 @@ function inventoryFrame(id: string, title: string, tab: InventoryTab, model: Inv
 /** 상태에서 앱과 같은 순수 함수(inventoryScreen·orderPanel)로 만든 재고 프레임. */
 function inventoryStateFrame(id: string, title: string, tab: InventoryTab, state: InventoryState, initialSelected?: string): Frame {
   const model = inventoryScreen(state, tab);
-  return inventoryFrame(id, title, tab, model.kind === "auto" ? { ...model, initialSelected } : model, orderPanel(state));
+  // 자동 주문·주문·입고 탭은 고른 행·펼친 입고 줄(initialSelected)을 미리 정해 보여 준다.
+  const shown = model.kind === "auto" ? { ...model, initialSelected } : model.kind === "orders" ? { ...model, initialOpen: initialSelected } : model;
+  return inventoryFrame(id, title, tab, shown, orderPanel(state));
 }
 
 /** 갤러리에 그릴 화면 상태. 묶음이 늘 때마다 여기에 상태를 더한다. */
@@ -234,7 +237,8 @@ export const FRAMES: Frame[] = [
     session: { ...SESSION_FAILED, has_result: true },
   }),
   frame("result", "결과 문서", result, { kind: "result", task: PRODUCT, session: SESSION_DONE, result: RESULT, images: {} }),
-  frame("result-finished", "결과 · 마무리함", result, { kind: "result", task: PRODUCT, session: SESSION_FINISHED, result: RESULT, images: {} }),
+  // 마무리한 과제는 마지막 버전을 저장한 상태다(마무리가 저장 표시를 한다)
+  frame("result-finished", "결과 · 마무리함", result, { kind: "result", task: PRODUCT, session: SESSION_FINISHED, result: { ...RESULT, version: { ...RESULT.version, saved: true } }, images: {} }),
   frame("result-context-outdated", "결과 · 가져온 작업에 새 버전", result, {
     kind: "result",
     task: PRODUCT,
@@ -358,6 +362,20 @@ export const FRAMES: Frame[] = [
   dialogFrame("work-delete", "내 작업 · 삭제 확인", { name: "work" }, { kind: "work", sessions: SESSIONS }, (titleId) => (
     <DeleteConfirm titleId={titleId} name={SESSIONS[0].name} busy={false} onDelete={() => {}} onCancel={() => {}} />
   )),
+  partFrame(
+    "work-more",
+    "내 작업 · 더보기 열림",
+    <div className="gallery-more">
+      <MoreMenu
+        label={`${SESSIONS[0].name} 더보기`}
+        initialOpen
+        items={[
+          { key: "rename", label: "이름 바꾸기", onSelect: noop },
+          { key: "delete", label: "삭제", onSelect: noop },
+        ]}
+      />
+    </div>,
+  ),
   frame("work-empty", "내 작업 · 비어 있음", { name: "work" }, { kind: "work", sessions: [] }),
   frame("documents", "결과물", { name: "documents" }, { kind: "documents", sessions: SESSIONS }),
   frame("documents-empty", "결과물 · 비어 있음", { name: "documents" }, { kind: "documents", sessions: [] }),
@@ -375,6 +393,7 @@ export const FRAMES: Frame[] = [
   inventoryStateFrame("inventory-order-repriced", "새 단가 주문 초안", "orders", ORDER_REPRICED),
   inventoryStateFrame("inventory-order-result", "주문 결과 안내", "stock", ORDER_RESULT),
   inventoryStateFrame("inventory-orders", "보류·주문·입고", "orders", INVENTORY_ORDERS_STATE),
+  inventoryStateFrame("inventory-orders-receipt", "주문·입고 표 · 입고 기록 행 펼침", "orders", INVENTORY_ORDERS_STATE, "order:ord-2:it-3"),
   inventoryStateFrame("inventory-orders-empty", "주문·보류 없음", "orders", INVENTORY_ORDERS_EMPTY_STATE),
   inventoryStateFrame("inventory-auto", "자동 주문 목록", "auto", INVENTORY_ORDERS_STATE),
   inventoryStateFrame("inventory-auto-edit", "자동 주문 편집 카드", "auto", INVENTORY_ORDERS_STATE, "it-2"),

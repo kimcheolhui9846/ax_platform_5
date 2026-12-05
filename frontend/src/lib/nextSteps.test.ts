@@ -11,14 +11,10 @@ describe("nextSteps", () => {
     expect(steps.some((s) => s.primary)).toBe(false);
   });
 
-  it("보는 버전을 저장했으면 마무리가 주 버튼이다", () => {
-    const steps = nextSteps(makeSession({ has_result: true }), false, true, true);
-    expect(steps.map((s) => s.primary)).toEqual([true, false, false]);
-  });
-
-  it("저장했어도 결과가 낡았거나 지난 버전이면 마무리는 주 버튼이 아니다", () => {
-    expect(nextSteps(makeSession({ has_result: true, result_stale: true }), false, true, true)[0].primary).toBe(false);
-    expect(nextSteps(makeSession({ has_result: true }), false, false, true)[0].primary).toBe(false);
+  it("저장했어도 마무리는 테두리 보조 버튼이다(12.05 05): 마무리 뒤에야 다른 과제가 주 버튼이 된다", () => {
+    for (const [stale, latest] of [[false, true], [true, true], [false, false]] as const) {
+      expect(nextSteps(makeSession({ has_result: true, result_stale: stale }), false, latest, true).some((s) => s.primary)).toBe(false);
+    }
   });
 
   it("결과가 낡았으면 마무리를 막고 이유를 보인다", () => {
@@ -33,10 +29,11 @@ describe("nextSteps", () => {
     expect(done).toMatchObject({ label: "마무리했어요", disabled: true });
   });
 
-  it("마무리했으면 마무리 버튼은 표시만 하고 다른 과제가 주 버튼이다", () => {
+  it("마무리했으면 마무리는 상태 글(버튼이 아님)이고 다른 과제가 주 버튼이다(12.05 09)", () => {
     const steps = nextSteps(makeSession({ has_result: true, finished: true }), false, true, true);
-    expect(steps[0]).toMatchObject({ label: "마무리했어요", disabled: true, primary: false });
+    expect(steps[0]).toMatchObject({ label: "마무리했어요", disabled: true, primary: false, status: true });
     expect(steps[2].primary).toBe(true);
+    expect(nextSteps(makeSession({ has_result: true }), false, true, true)[0].status).toBe(false);
   });
 
   it("요청을 기다리는 동안은 모두 막는다", () => {
@@ -45,15 +42,23 @@ describe("nextSteps", () => {
 });
 
 describe("refineItems", () => {
-  const base = { busy: false, canGenerate: true, hasEditableAnswer: true, supplementCount: 2, evidenceSources: 1 };
+  const base = { busy: false, canGenerate: true, resultStale: false, hasEditableAnswer: true, supplementCount: 2, evidenceSources: 1 };
 
   it("보완 방법을 순서대로 모은다", () => {
-    expect(refineItems(base).map((i) => i.action)).toEqual(["deepen", "change_answers", "supplements", "edit_text", "evidence"]);
+    expect(refineItems(base).map((i) => i.action)).toEqual(["deepen", "change_answers", "supplements", "edit_text", "evidence", "continue", "regenerate"]);
+  });
+
+  it("초안 다시 만들기는 결과가 최신일 때만(낡은 결과는 본문 배너가 맡는다), 막힘은 질문 더 받기와 같다", () => {
+    expect(refineItems({ ...base, resultStale: true }).map((i) => i.action)).not.toContain("regenerate");
+    const find = (input: typeof base) => refineItems(input).find((i) => i.action === "regenerate");
+    expect(find(base)).toMatchObject({ label: "초안 다시 만들기", disabled: false });
+    expect(find({ ...base, canGenerate: false })?.disabled).toBe(true);
+    expect(find({ ...base, busy: true })?.disabled).toBe(true);
   });
 
   it("없는 방법은 빼고, 고칠 답이 없으면 답 고치기를 막는다", () => {
     const items = refineItems({ ...base, hasEditableAnswer: false, supplementCount: 0, evidenceSources: 0 });
-    expect(items.map((i) => i.action)).toEqual(["deepen", "change_answers", "edit_text"]);
+    expect(items.map((i) => i.action)).toEqual(["deepen", "change_answers", "edit_text", "continue", "regenerate"]);
     expect(items[1].disabled).toBe(true);
   });
 

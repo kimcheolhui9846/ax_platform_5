@@ -68,12 +68,22 @@ describe("QuestionCard", () => {
       <QuestionCard question={question} help={help} helpOpen={helpOpen} glossary={[]} text="" onTextChange={noop} kicker={kicker} request="수제 향초" defaultPrivate={defaultPrivate} busy={false} onAnswer={noop} onExample={noop} onEarlyDraft={noop} />,
     );
 
-  it("다른 예시·모르겠어요는 답변 상자의 보내기 앞에(보조 → 주), 초안 만들기는 상자 밖 아래 줄에 둔다(C03 1448:1112)", () => {
+  it("모르겠어요는 답변 상자의 보내기 앞에(보조 → 주), 초안 만들기는 상자 밖 아래 줄에 둔다(C03 1448:1112)", () => {
     const html = card();
     const formEnd = html.indexOf("</form>");
     expect(html.indexOf("아직 모르겠어요")).toBeLessThan(html.indexOf("전송"));
     expect(html.indexOf("전송")).toBeLessThan(formEnd);
     expect(html.indexOf("현재 정보로 초안 만들기")).toBeGreaterThan(formEnd);
+  });
+
+  it("다른 예시 보기는 선택지 옆(선택지 뒤·답변 상자 앞)에 있고 답변 상자 안에는 없다(12.05 11)", () => {
+    const html = card(makeQuestion({ level: 1 }), "다른 예시");
+    const formStart = html.indexOf("<form");
+    const at = (text: string) => html.indexOf(text);
+    expect(at("다른 예시 보기")).toBeGreaterThan(at("20~30대 1인 가구"));
+    expect(at("다른 예시 보기")).toBeLessThan(formStart);
+    expect(at("원래 예시 보기")).toBeLessThan(formStart);
+    expect(at("원래 예시 보기")).toBeGreaterThan(at("20~30대 1인 가구"));
   });
 
   it("요청·제목·선택지·도움 버튼을 그린다", () => {
@@ -142,6 +152,13 @@ describe("ReviseCard", () => {
     expect(html).toContain("고치지 않고 돌아가기");
   });
 
+  it("고친 답 보내기는 입력 끝에 있고 취소는 그 앞의 보조 버튼이다(12.05 11)", () => {
+    const html = renderToString(<ReviseCard defaultPrivate={false} text="부모" onTextChange={noop} item={item({})} busy={false} onRevise={noop} onCancel={noop} />);
+    const formEnd = html.indexOf("</form>");
+    expect(html.indexOf("고치지 않고 돌아가기")).toBeLessThan(html.indexOf("고친 답 보내기"));
+    expect(html.indexOf("고친 답 보내기")).toBeLessThan(formEnd);
+  });
+
   it("같은 체크 칸이 있고 기본값을 따른다", () => {
     const html = (hidden: boolean) => renderToString(<ReviseCard defaultPrivate={hidden} text="부모" onTextChange={noop} item={item({})} busy={false} onRevise={noop} onCancel={noop} />);
     expect(html(false)).toContain("🔒 이 답은 AI에 보내지 않기");
@@ -168,13 +185,13 @@ describe("FlowPanel", () => {
     makeFlowItem({ field: "problem", label: "고객 문제", status: "current", question: makeQuestion({ question_id: "q_problem" }) }),
     makeFlowItem({ field: "value", label: "핵심 가치", status: "upcoming" }),
   ];
-  const panel = (atConfirm: boolean, onPrevious: (() => void) | null) =>
+  const panel = (atConfirm: boolean) =>
     renderToString(
-      <FlowPanel modeLabel="스탠다드" position="질문 3/5" request="수제 향초" stages={coachingSteps(1)} flow={flow} atConfirm={atConfirm} busy={false} onEdit={noop} onPrevious={onPrevious} />,
+      <FlowPanel modeLabel="스탠다드" position="질문 3/5" request="수제 향초" stages={coachingSteps(1)} flow={flow} atConfirm={atConfirm} />,
     );
 
   it("코칭 3단계를 한 줄로 보이고 지금 단계만 현재로 표시한다(헤더 맥락 줄을 없앤 자리)", () => {
-    const html = panel(false, noop);
+    const html = panel(false);
     expect(html).toContain('aria-label="코칭 단계"');
     expect(html).toContain('<li class="flow-stage is-current" aria-current="step">2 함께 구체화</li>');
     expect(html).toContain('<li class="flow-stage">1 내 요청</li>');
@@ -182,7 +199,7 @@ describe("FlowPanel", () => {
   });
 
   it("요청 → 질문(번호·상태) → 답변 확인 순서로 그린다", () => {
-    const html = panel(false, noop);
+    const html = panel(false);
     expect(html).toContain("스탠다드 · 질문 3/5");
     expect(html).toContain("01 요청 정리 · 완료");
     expect(html).toContain("02 사용자 · 완료");
@@ -191,24 +208,23 @@ describe("FlowPanel", () => {
     expect(html).toContain("05 핵심 가치 · 예정");
     expect(html).toContain('aria-current="step"');
     expect(html).toContain("다음 · 답변 확인 → 초안 만들기");
-    expect(html).toContain("← 이전 단계");
   });
 
-  it("답한·미정 항목만 고칠 수 있다", () => {
-    const html = panel(false, null);
-    expect(html.match(/답변 수정"/g)).toHaveLength(2);
-    expect(html).toContain('aria-label="사용자 답변 수정"');
-    expect(html).not.toContain("← 이전 단계");
+  it("오른쪽 패널은 단계와 현재 위치만 보인다: 답 수정·이전 단계 버튼이 없다(12.05 04·11)", () => {
+    const html = panel(false);
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain("답변 수정");
+    expect(html).not.toContain("이전 단계");
   });
 
   it("항목마다 단계 표시를 붙인다: 요청·답한·미정은 완료, 지금은 진행 중, 예정·확인은 대기(C03 연결형 흐름)", () => {
-    const states = [...panel(false, null).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]);
+    const states = [...panel(false).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]);
     expect(states).toEqual(["complete", "complete", "complete", "current", "upcoming", "upcoming"]);
-    expect([...panel(true, null).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]).at(-1)).toBe("current");
+    expect([...panel(true).matchAll(/step-indicator is-(\w+)/g)].map((m) => m[1]).at(-1)).toBe("current");
   });
 
   it("답변 확인 화면에서는 확인이 현재 단계다", () => {
-    expect(panel(true, null)).toContain("현재 · 답변 확인 → 초안 만들기");
+    expect(panel(true)).toContain("현재 · 답변 확인 → 초안 만들기");
   });
 });
 
@@ -234,6 +250,16 @@ describe("FlowSummary·CriteriaBox", () => {
     expect(html).toContain(" · 직접 입력");
     expect(html).toContain("아직 미정");
     expect(html).not.toContain("AI에 보내지 않음");
+  });
+
+  it("고칠 수 있는 행에만 수정 버튼이 붙는다(12.05 12)", () => {
+    const { summary } = makeSession();
+    const rows = criteriaRows(summary, [{ field: "mvp", label: "MVP 구성" }]);
+    const none = renderToString(<CriteriaBox rows={rows} />);
+    expect(none).not.toContain("<button");
+    const html = renderToString(<CriteriaBox rows={rows} edit={{ fields: ["mvp"], busy: false, onEdit: noop }} />);
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="MVP 구성 답변 수정"');
   });
 
   it("AI에 보내지 않은 행에는 표시가 붙는다", () => {
@@ -403,14 +429,12 @@ describe("SupplementForm", () => {
     expect(html).not.toMatch(/<input type="checkbox"[^>]*disabled=""/);
   });
 
-  it("예시 넣기·확인 전으로 버튼과 비공개 체크는 항목마다 한 줄 묶음(field-tools)에 같이 있다", () => {
-    const tools = html.match(/<div class="field-tools">.*?<\/label><\/div>/g) ?? [];
-    expect(tools).toHaveLength(2);
-    for (const tool of tools) {
-      expect(tool).toContain("예시 넣기");
-      expect(tool).toContain("확인 전으로");
-      expect(tool).toContain('class="privacy-toggle"');
-    }
+  it("처음에는 첫 칸(입력 중인 칸)에만 예시 넣기가 있고, 되돌리기는 값이 있는 칸에만 있다. 비공개 체크는 항목마다 묶음에 있다(12.05 13)", () => {
+    expect(html.match(/class="field-tools"/g)).toHaveLength(2);
+    expect(html.match(/예시 넣기/g)).toHaveLength(1);
+    expect(html.match(/>되돌리기</g)).toHaveLength(1);
+    expect(html).toContain('aria-label="소재 되돌리기"');
+    expect(html.match(/class="privacy-toggle"/g)).toHaveLength(2);
   });
 
   it("항목마다 AI에 보내지 않기 체크 칸이 있고, 비공개 항목은 체크돼 있다", () => {
@@ -421,11 +445,10 @@ describe("SupplementForm", () => {
     expect(hidden.match(/<input type="checkbox"[^>]*checked/g)).toHaveLength(1);
   });
 
-  it("항목마다 지금 값(미확인은 빈 칸)과 예시 넣기·확인 전으로", () => {
+  it("항목마다 지금 값(미확인은 빈 칸)", () => {
     expect(html).toContain('<h2 id="t">확인 전 정보를 채워 주세요</h2>');
     expect(html).toContain('value="면"');
     expect(html).toContain('placeholder="확인 전"');
-    expect(html.match(/확인 전으로/g)).toHaveLength(2);
   });
 
   it("열면 첫 입력칸에만 포커스가 간다", () => {
@@ -434,8 +457,10 @@ describe("SupplementForm", () => {
     expect(html).toMatch(/<input[^>]*id="t-material"[^>]*autofocus|<input[^>]*autofocus[^>]*id="t-material"/);
   });
 
-  it("예시가 없는 항목은 예시 넣기를 누를 수 없다", () => {
-    expect(html.match(/<button type="button" class="btn compact" disabled="">예시 넣기<\/button>/g)).toHaveLength(1);
+  it("예시가 없는 항목에는 예시 넣기를 두지 않는다", () => {
+    expect(html).not.toContain('disabled="">예시 넣기');
+    const noExample = renderToString(<SupplementForm titleId="t" items={[items[1], items[0]]} busy={false} onSave={noop} onCancel={noop} />);
+    expect(noExample).not.toContain("예시 넣기"); // 첫 칸(크기)은 예시가 없다
   });
 
   it("확인 전임을 알리고 저장·취소가 있다", () => {
@@ -715,21 +740,21 @@ describe("작업 이름·삭제 대화상자", () => {
     expect(html).toContain(">취소<");
   });
 
-  it("WorkItemActions는 busy면 두 버튼을 막는다", () => {
+  it("WorkItemActions는 이름 바꾸기·삭제를 카드별 더보기 메뉴 하나로 묶고, busy면 막는다(12.05 16)", () => {
     const summary = makeSessionSummary();
     const on = renderToString(<WorkItemActions summary={summary} busy={false} onRename={noop} onDelete={noop} />);
-    expect(on).toContain("이름 바꾸기");
-    expect(on).toContain(`aria-label="${summary.name} 이름 바꾸기"`);
-    expect(on).toContain(`aria-label="${summary.name} 삭제"`);
+    expect(on).toContain(`aria-label="${summary.name} 더보기"`);
+    expect(on).toContain('aria-haspopup="menu"');
+    expect(on).not.toContain("이름 바꾸기"); // 메뉴를 열기 전에는 항목이 없다
     expect(on).not.toContain("disabled");
     const off = renderToString(<WorkItemActions summary={summary} busy={true} onRename={noop} onDelete={noop} />);
-    expect(off.match(/disabled/g)).toHaveLength(2);
+    expect(off.match(/disabled/g)).toHaveLength(1);
   });
 });
 
 describe("SavedMain", () => {
   const html = () =>
-    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished={false} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
 
   it("버튼 줄 하나에 목록·다시 보기·내려받기 메뉴가 같이 있고, 세 갈래는 그 아래에 놓인다", () => {
     const out = html();
@@ -740,6 +765,14 @@ describe("SavedMain", () => {
     expect(group).toContain('class="download-menu stack8"');
     expect(group).not.toContain("시작");
     expect(out.indexOf("세 갈래 자리")).toBeGreaterThan(out.indexOf("saved-actions"));
+  });
+
+  it("저장한 결과 다시 보기가 맨 앞이고 주 버튼이다. 마무리한 뒤에는 주 버튼이 아니다(12.05 14)", () => {
+    const out = html();
+    expect(out.indexOf("저장한 결과 다시 보기")).toBeLessThan(out.indexOf("결과물 목록 보기"));
+    expect(out).toMatch(/class="btn primary"[^>]*>저장한 결과 다시 보기/);
+    const done = renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+    expect(done).not.toContain("primary");
   });
 
   it("결과물 목록 보기는 주 버튼이 아니다", () => {
