@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 
 import type { SessionSummary, TaskSummary } from "../api/types";
 import { GuideDialog } from "../components/GuideDialog";
+import { ArrowRightIcon } from "../layout/icons";
 import { latestByTask, resumeLabel } from "../lib/sessions";
 
 type Props = {
@@ -28,6 +29,7 @@ export function HomeScreen({ tasks, sessions, onStart, onResume, onWork }: Props
           const resume = latest.get(task.task_type);
           return (
             <article key={task.task_type} className="card task stack">
+              <ArrowRightIcon className="task-arrow" />
               <p className="small">{task.title}</p>
               <h2>{task.heading}</h2>
               <p className="muted">{task.description}</p>

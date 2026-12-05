@@ -140,6 +140,9 @@
   --inventory-stat-height: 120px; /* S04 요약 카드 H120 */
   --image-slot-min: 160px;
   --image-slot-max: 280px;
+  --task-arrow-top: 18.982px; /* 12.05 C01: 카드 화살표 위치·제목 영역 폭(카드 폭 − 73.964px) */
+  --task-arrow-right: 16.982px;
+  --task-title-reserve: 41.964px; /* 73.964 − 좌우 패딩 32 */
   --list-action-width: 264px;
   --dialog-width: 864px; /* M01 1448:8699·M02 1448:8756 모달 W864 */
 }

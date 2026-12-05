@@ -17,6 +17,10 @@
 .task h2 { font-size: var(--text-card); line-height: var(--text-card-line); font-weight: var(--font-bold); letter-spacing: 0; }
 .task > .muted { font-size: var(--text-md); line-height: var(--text-md-line); }
 .task .btn { margin-top: auto; }
+/* 12.05 C01 화살표(Icon/arrow-right 1033:193, 24px): 카드 클릭을 알리는 장식. 제목 영역은 화살표 자리만큼 줄인다 */
+.task { position: relative; }
+.task-arrow { position: absolute; top: var(--task-arrow-top); right: var(--task-arrow-right); pointer-events: none; }
+.task > .small, .task > h2 { max-width: calc(100% - var(--task-title-reserve)); }
 
 /* 요청·입력창 */
 /* C02 1448:423 입력 작업 카드: W936·가운데(X335) */
