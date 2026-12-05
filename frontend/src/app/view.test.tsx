@@ -75,9 +75,18 @@ describe("renderScreen", () => {
     expect(main).toContain("이렇게 이해했어요. 맞나요?");
     expect(main).toContain("상품 콘셉트 · 첫 제작 기획서");
     expect(main).toContain("맞아요 · 이 정보로 초안 만들기");
-    expect(main).toContain("답변 바꿀게요");
+    expect(main).not.toContain("답변 바꿀게요");
     expect(main).not.toContain("남은 질문에 마저 답하기");
     expect(side).toContain("현재 · 답변 확인 → 초안 만들기");
+  });
+
+  it("답변 확인: 고칠 수 있는 답마다 본문에 수정 버튼이 있고 오른쪽 패널에는 없다(12.05 12)", () => {
+    const flowItem = { ...answered, field: "product_idea" };
+    const session = makeSession({ next_question: null, flow: [flowItem] });
+    const { main, side } = draw({ kind: "confirm", task, session });
+    expect(main).toContain('aria-label="상품 아이디어 답변 수정"');
+    expect(main.match(/답변 수정"/g)).toHaveLength(1);
+    expect(side).not.toContain("<button");
   });
 
   it("질문이 남은 채 확인하면 남은 질문으로 돌아갈 수 있다", () => {

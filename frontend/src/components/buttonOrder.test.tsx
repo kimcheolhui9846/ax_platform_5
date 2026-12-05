@@ -20,7 +20,7 @@ describe("한 줄 단추 순서(보조 → 주)", () => {
   });
 
   it("답변 확인 화면: 최신 결과가 있어도 낡아도 주 버튼이 맨 뒤", () => {
-    const props = { task: makeTask(), busy: false, onAct: noop, onChangeAnswers: noop, onBackToQuestion: noop, onClearContext: noop };
+    const props = { task: makeTask(), busy: false, onAct: noop, editableFields: [], onEditAnswer: noop, onBackToQuestion: noop, onClearContext: noop };
     for (const result_stale of [false, true]) {
       const html = renderToString(<ConfirmScreen {...props} session={makeSession({ has_result: true, result_stale })} />);
       expect(lastIsPrimary(html)).toBe(true);

@@ -10,19 +10,20 @@ type Props = {
   session: SessionView;
   busy: boolean;
   onAct: (action: ResultAction["action"]) => void;
-  onChangeAnswers: (() => void) | null;
+  editableFields: string[]; // 답을 고칠 수 있는 필드(각 답 행에 수정 버튼)
+  onEditAnswer: (field: string) => void;
   onBackToQuestion: (() => void) | null;
   onClearContext: () => void;
 };
 
-/** 03 답변 의미 확인: 이해한 기준을 보여 주고 초안을 만든다(최신 결과가 있으면 보기가 먼저). */
-export function ConfirmScreen({ task, session, busy, onAct, onChangeAnswers, onBackToQuestion, onClearContext }: Props) {
+/** 03 답변 의미 확인: 이해한 기준을 보여 주고(답마다 수정) 본문 끝에서 초안을 만든다(최신 결과가 있으면 보기가 먼저). */
+export function ConfirmScreen({ task, session, busy, onAct, editableFields, onEditAnswer, onBackToQuestion, onClearContext }: Props) {
   return (
     <section className="card confirm stack">
       <p className="small">02 / 답변 의미 확인</p>
       <h1>이렇게 이해했어요. 맞나요?</h1>
       {session.context && <ContextBox context={session.context} busy={busy} outdated={session.context_outdated} onExclude={onClearContext} />}
-      <CriteriaBox rows={criteriaRows(session.summary, session.unknowns)} />
+      <CriteriaBox rows={criteriaRows(session.summary, session.unknowns)} edit={{ fields: editableFields, busy, onEdit: onEditAnswer }} />
       {session.error && (
         <p className="error" role="alert">
           {session.error}
@@ -39,11 +40,6 @@ export function ConfirmScreen({ task, session, busy, onAct, onChangeAnswers, onB
         {onBackToQuestion && (
           <button type="button" className="btn" disabled={busy} onClick={onBackToQuestion}>
             남은 질문에 마저 답하기
-          </button>
-        )}
-        {onChangeAnswers && (
-          <button type="button" className="btn" disabled={busy} onClick={onChangeAnswers}>
-            답변 바꿀게요
           </button>
         )}
         {confirmActions(session).map((action) => {

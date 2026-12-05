@@ -11,7 +11,7 @@ import type { RailProps } from "../layout/Rail";
 import { firstSectionOrder } from "../lib/document";
 import type { DocumentFile } from "../lib/document";
 import type { DocumentFormat } from "../lib/documentFormats";
-import { answeredBefore, firstEditable, questionPosition } from "../lib/flowView";
+import { answeredBefore, firstEditable, isEditable, questionPosition } from "../lib/flowView";
 import { modeName } from "../lib/modes";
 import { isPrivate } from "../lib/privacy";
 import { questionKicker } from "../lib/question";
@@ -255,7 +255,7 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
       };
     }
     case "confirm": {
-      const editable = firstEditable(model.session.flow);
+      const editable = model.session.flow.filter(isEditable);
       return {
         main: (
           <ConfirmScreen
@@ -263,7 +263,11 @@ export function renderScreen(model: ScreenModel, busy: boolean, on: Handlers, gl
             session={model.session}
             busy={busy}
             onAct={(action) => (action === "generate" ? on.generate() : on.showResult())}
-            onChangeAnswers={editable ? () => on.edit(editable) : null}
+            editableFields={editable.map((item) => item.field)}
+            onEditAnswer={(field) => {
+              const item = editable.find((i) => i.field === field);
+              if (item) on.edit(item.question.question_id);
+            }}
             onBackToQuestion={model.session.next_question ? on.backToQuestions : null}
             onClearContext={on.clearContext}
           />

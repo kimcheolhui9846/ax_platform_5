@@ -252,6 +252,16 @@ describe("FlowSummary·CriteriaBox", () => {
     expect(html).not.toContain("AI에 보내지 않음");
   });
 
+  it("고칠 수 있는 행에만 수정 버튼이 붙는다(12.05 12)", () => {
+    const { summary } = makeSession();
+    const rows = criteriaRows(summary, [{ field: "mvp", label: "MVP 구성" }]);
+    const none = renderToString(<CriteriaBox rows={rows} />);
+    expect(none).not.toContain("<button");
+    const html = renderToString(<CriteriaBox rows={rows} edit={{ fields: ["mvp"], busy: false, onEdit: noop }} />);
+    expect(html.match(/<button/g)).toHaveLength(1);
+    expect(html).toContain('aria-label="MVP 구성 답변 수정"');
+  });
+
   it("AI에 보내지 않은 행에는 표시가 붙는다", () => {
     const { summary } = makeSession();
     const html = renderToString(<CriteriaBox rows={criteriaRows([{ ...summary[0], private: true }], [])} />);

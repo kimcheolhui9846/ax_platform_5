@@ -192,6 +192,10 @@
 .confirm .criteria .summary-row > :first-child { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
 .confirm .criteria .summary-row > :last-child { font-weight: var(--font-medium); overflow-wrap: anywhere; }
 .confirm .criteria .summary-row .muted { font-weight: var(--font-regular); }
+/* 12.05 12: 답마다 수정 버튼은 값 줄의 오른쪽 끝 */
+.confirm .criteria .summary-row:has(> .criteria-edit) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); }
+.confirm .criteria .summary-row:has(> .criteria-edit) > :first-child { grid-column: 1 / -1; }
+.criteria-edit { grid-column: 2; grid-row: 2; align-self: center; }
 /* C06 1448:2799 결과 문서: 패딩 32, 섹션 제목 Medium 18/28, 본문 16/26 */
 .document { padding: var(--space-8); gap: var(--space-4); }
 .document-section { display: flex; flex-direction: column; gap: var(--space-2); }
