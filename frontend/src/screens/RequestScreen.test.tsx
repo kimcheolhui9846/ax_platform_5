@@ -34,6 +34,12 @@ describe("RequestScreen 큰 패널", () => {
     expect(order.every((i) => i > at("request-panel"))).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
+  it("'짧게 적어도 괜찮아요.' 안내가 입력란 바로 아래(예시 앞)에 있다", () => {
+    const html = draw();
+    expect(html).toMatch(/<p class="small muted">짧게 적어도 괜찮아요\.<\/p>/);
+    expect(html.indexOf("짧게 적어도 괜찮아요.")).toBeGreaterThan(html.indexOf("</textarea>"));
+    expect(html.indexOf("짧게 적어도 괜찮아요.")).toBeLessThan(html.indexOf("이 문장 넣기"));
+  });
   it("별도 과제 이름 줄은 없다(12.05 02)", () => {
     expect(draw()).not.toContain("request-task");
   });

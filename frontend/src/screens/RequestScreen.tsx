@@ -72,6 +72,7 @@ export function RequestScreen({ task, form, draft, context, carryFailed, acknowl
           onChange={onChange}
           onSubmit={() => onStart(mode)}
         >
+          <p className="small muted">짧게 적어도 괜찮아요.</p>
           {example && (
             <div className="request-example">
               <div className="stack8 grow">
