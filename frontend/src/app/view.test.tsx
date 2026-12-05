@@ -97,8 +97,8 @@ describe("renderScreen", () => {
     const session = makeSession({ next_question: null, has_result: true, flow: [answered] });
     const { main, side } = draw({ kind: "result", task, session, result: makeResult(), images: {} });
     expect(main).toContain("상품기획 초안");
-    expect(side).toContain("질문 이어 가기");
-    expect(side).toContain("기준 답변 바꾸기");
+    expect(side).toContain("이 과제 더 보완하기");
+    for (const moved of ["질문 이어 가기", "기준 답변 바꾸기", "소개 문구 수정하기"]) expect(side).not.toContain(moved);
     const empty = draw({ kind: "result", task, session, result: null, images: {} });
     expect(empty.main).toContain("아직 만든 결과가 없어요");
     expect(empty.side).toBeNull();
@@ -154,17 +154,34 @@ describe("renderScreen", () => {
     expect(draw({ kind: "result", task, session, result: savedResult, images: {} }).side).toContain("저장한 버전이에요");
   });
 
-  it("결과 화면 오른쪽 주 버튼은 한 번에 하나: 저장 전 저장 → 저장 뒤 마무리 → 마무리 뒤 다른 과제, 근거 검토는 글자 버튼", () => {
+  it("결과 화면 오른쪽 주 버튼은 한 번에 하나: 저장 전 저장 → 저장 뒤 없음(마무리는 테두리) → 마무리 뒤 다른 과제, 근거 검토는 글자 버튼(12.05 05·09)", () => {
     const primaries = (side: string | null | undefined) => [...(side ?? "").matchAll(/<button[^>]*class="btn primary[^"]*"[^>]*>([^<]*)</g)].map((m) => m[1]);
     const task2 = makeTask({ evidence_sources: 2 });
     const session = makeSession({ next_question: null, has_result: true });
     const unsaved = draw({ kind: "result", task: task2, session, result: makeResult(), images: {} }).side;
     expect(primaries(unsaved)).toEqual(["현재 버전 저장"]);
     expect(unsaved).toMatch(/<button[^>]*class="btn textbtn[^"]*"[^>]*>근거 자료 검토 · 2건</);
+    // 저장 전에는 마무리·다른 과제가 보이지 않는다
+    expect(unsaved).not.toContain("이 과제 마무리");
+    expect(unsaved).not.toContain("다른 과제로 이어가기");
     const savedResult = makeResult({ version: { version: 1, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true } });
-    expect(primaries(draw({ kind: "result", task: task2, session, result: savedResult, images: {} }).side)).toEqual(["이 과제 마무리"]);
+    const saved = draw({ kind: "result", task: task2, session, result: savedResult, images: {} }).side;
+    expect(primaries(saved)).toEqual([]);
+    expect(saved).toMatch(/<button[^>]*class="btn full"[^>]*>이 과제 마무리</);
     const finished = makeSession({ next_question: null, has_result: true, finished: true });
-    expect(primaries(draw({ kind: "result", task: task2, session: finished, result: savedResult, images: {} }).side)).toEqual(["다른 과제로 이어가기"]);
+    const done = draw({ kind: "result", task: task2, session: finished, result: savedResult, images: {} }).side;
+    expect(primaries(done)).toEqual(["다른 과제로 이어가기"]);
+    expect(done).toContain("마무리했어요");
+    expect(done).not.toMatch(/<button[^>]*>마무리했어요</);
+    expect(done).not.toContain("이 과제 마무리");
+  });
+
+  it("저장·내려받기가 맨 앞이고, 보완 메뉴 입구와 근거 묶음은 그 뒤에 온다(12.05 09)", () => {
+    const side = draw({ kind: "result", task: makeTask({ evidence_sources: 2 }), session: makeSession({ next_question: null, has_result: true }), result: makeResult(), images: {} }).side ?? "";
+    const at = (text: string) => side.indexOf(text);
+    expect(at("현재 버전 저장")).toBeLessThan(at("문서 내려받기"));
+    expect(at("문서 내려받기")).toBeLessThan(at("이 과제 더 보완하기"));
+    expect(at("이 과제 더 보완하기")).toBeLessThan(at("근거 자료 검토"));
   });
 
   it("낡은 결과는 본문 위 배너, 저장·내려받기는 막고 이유를 보인다", () => {
@@ -220,7 +237,7 @@ describe("renderScreen", () => {
   it("저장 완료는 결과물·다시 보기·내려받기", () => {
     const session = makeSession({ next_question: null, has_result: true });
     const { main, side } = draw({ kind: "saved", task, session, version: makeVersionView(), images: {} });
-    expect(main).toContain("✓ 저장 완료");
+    expect(main).toMatch(/<h1[^>]*>✓ 저장 완료 · V1<\/h1>/);
     expect(main).toContain("상품기획 초안을 저장했어요.");
     expect(main).toContain("결과물 목록 보기");
     expect(main).toContain("저장한 결과 다시 보기");
@@ -256,11 +273,11 @@ describe("renderScreen", () => {
 describe("renderScreen — 보완·문구 수정", () => {
   const supplements = [{ name: "material", label: "소재", example: "", value: null, private: false }];
 
-  it("결과 오른쪽에 미확인 정보와 소개 문구 수정하기", () => {
+  it("결과 오른쪽에 미확인 정보(문구 수정은 보완 메뉴로 옮겼다)", () => {
     const session = makeSession({ has_result: true, supplements });
     const { side } = draw({ kind: "result", task, session, result: makeResult(), images: {} });
     expect(side).toContain("확인 전 정보 채우기");
-    expect(side).toContain("소개 문구 수정하기");
+    expect(side).not.toContain("소개 문구 수정하기");
   });
 
   it("문구 수정은 수정 카드와 흐름 요약·미확인 정보", () => {
@@ -469,14 +486,14 @@ describe("이어가기 화면", () => {
     };
     const propsOf = (element: unknown) => (element as ReactElement<Props>).props;
 
-    it("결과 화면의 세 갈래는 보고 있는 버전에서 이어 간다", () => {
+    it("결과 화면의 마무리·다른 과제(저장 뒤)는 보고 있는 버전에서 이어 가고, 보완은 입구 버튼이 연다", () => {
       const on = spyOn();
-      const result = makeResult({ version: { version: 3, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: false } });
+      const result = makeResult({ version: { version: 3, created_at: "2026-10-16T09:00:00Z", reason: "first", saved: true } });
       const { side } = renderScreen({ kind: "result", task, session: makeSession({ has_result: true }), result, images: {} }, false, on, []);
       const steps = propsOf(propsOf(side).next);
       steps.onAct("other");
       expect(on.openNext).toHaveBeenCalledWith(3);
-      steps.onAct("refine");
+      propsOf(side).onRefine();
       expect(on.openRefine).toHaveBeenCalled();
       steps.onAct("finish");
       expect(on.finish).toHaveBeenCalled();

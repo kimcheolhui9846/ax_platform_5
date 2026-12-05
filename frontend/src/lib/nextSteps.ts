@@ -1,7 +1,7 @@
 import type { NextTaskItem, SessionView } from "../api/types";
 
 /** 결과·저장 완료 화면의 '다음에 할 일' 세 갈래. */
-export type NextStep = { action: "finish" | "refine" | "other"; label: string; primary: boolean; disabled: boolean; hint: string | null };
+export type NextStep = { action: "finish" | "refine" | "other"; label: string; primary: boolean; disabled: boolean; hint: string | null; status: boolean }; // status: 버튼이 아니라 상태 글로 보인다(마무리했어요)
 
 export const FINISH_STALE_HINT = "바뀐 기준으로 결과를 먼저 다시 만들어야 마무리할 수 있어요.";
 export const FINISH_OLD_VERSION_HINT = "최신 버전에서 마무리할 수 있어요.";
@@ -10,30 +10,31 @@ export const REFINE_REQUEST_MAX = 500; // 백엔드 RefineRequest와 같다
 
 /**
  * [순수] 세 갈래 버튼. 마무리는 결과가 최신일 때만(낡은 결과는 저장할 수 없다).
- * 주 버튼은 한 번에 하나다: 저장 전에는 '현재 버전 저장'(saveButton)이라 세 갈래는 모두 보조, 보는 버전을 저장했으면 마무리, 마무리한 뒤에는 다른 과제가 주 버튼이다.
- * shownSaved는 지금 보는 버전을 저장했는지다.
+ * 주 버튼은 한 번에 하나다: 저장 전에는 '현재 버전 저장'(saveButton)이라 세 갈래는 모두 보조다. 저장한 뒤에도 마무리는 테두리 보조 버튼이고(12.05 05), 마무리한 뒤에는 마무리가 상태 글이 되고 다른 과제가 주 버튼이다.
+ * 지금 보는 버전의 저장 여부는 더 이상 주 버튼을 정하지 않는다(저장 뒤에도 마무리는 보조 버튼).
  * shownIsLatest는 지금 보는 버전이 마지막 버전인지다. 마무리는 늘 마지막 버전에 걸리므로 지난 버전을 보는 중에는 막는다.
  */
-export function nextSteps(session: Pick<SessionView, "finished" | "result_stale">, busy: boolean, shownIsLatest: boolean, shownSaved: boolean): NextStep[] {
+export function nextSteps(session: Pick<SessionView, "finished" | "result_stale">, busy: boolean, shownIsLatest: boolean, _shownSaved: boolean): NextStep[] {
   const finish: NextStep = session.finished
-    ? { action: "finish", label: "마무리했어요", primary: false, disabled: true, hint: null }
+    ? { action: "finish", label: "마무리했어요", primary: false, disabled: true, hint: null, status: true }
     : {
         action: "finish",
         label: "이 과제 마무리",
-        primary: shownSaved && shownIsLatest && !session.result_stale,
+        primary: false,
         disabled: busy || session.result_stale || !shownIsLatest,
         hint: !shownIsLatest ? FINISH_OLD_VERSION_HINT : session.result_stale ? FINISH_STALE_HINT : null,
+        status: false,
       };
   return [
     finish,
-    { action: "refine", label: "이 과제 더 보완하기", primary: false, disabled: busy, hint: null },
-    { action: "other", label: "다른 과제로 이어가기", primary: session.finished, disabled: busy, hint: null },
+    { action: "refine", label: "이 과제 더 보완하기", primary: false, disabled: busy, hint: null, status: false },
+    { action: "other", label: "다른 과제로 이어가기", primary: session.finished, disabled: busy, hint: null, status: false },
   ];
 }
 
 /** 보완 메뉴의 방법 하나('고쳐 달라고 말하기'는 메뉴 위 입력 칸이라 여기 없다). */
 export type RefineItem = {
-  action: "deepen" | "change_answers" | "supplements" | "edit_text" | "evidence";
+  action: "deepen" | "change_answers" | "supplements" | "edit_text" | "evidence" | "continue";
   label: string;
   description: string;
   disabled: boolean;
@@ -60,6 +61,7 @@ export function refineItems(input: RefineInput): RefineItem[] {
     input.evidenceSources > 0
       ? { action: "evidence", label: "근거 자료 검토", description: "참고 자료로 결과를 점검해요.", disabled: busy }
       : null,
+    { action: "continue", label: "질문 이어 가기", description: "남은 질문이 있으면 이어서 물어봐요.", disabled: busy },
   ];
   return items.filter((item): item is RefineItem => item !== null);
 }

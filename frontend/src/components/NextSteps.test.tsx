@@ -18,6 +18,14 @@ describe("NextSteps", () => {
     expect(button(tree, "다른 과제로 이어가기").props.disabled).toBe(false);
   });
 
+  it("마무리는 따로, 나머지는 한 묶음 행동으로 묶는다. 마무리했으면 마무리는 글로만 보인다(12.05 14)", () => {
+    const tree = draw(nextSteps(makeSession({ has_result: true, finished: true }), false, true, true));
+    expect(findAll(tree, "button", () => true).map(textOf)).toEqual(["이 과제 더 보완하기", "다른 과제로 이어가기"]);
+    expect(findAll(tree, "p", (element) => element.props.className === "finish-status").map(textOf)).toEqual(["마무리했어요"]);
+    const [group] = findAll(tree, "div", (element) => element.props.className === "next-actions");
+    expect(findAll(group, "button", () => true)).toHaveLength(2);
+  });
+
   it("묶음 이름은 보이는 '다음에 할 일' 글에 잇는다", () => {
     const tree = draw(nextSteps(makeSession({ has_result: true }), false, true, false));
     const [section] = findAll(tree, "section", () => true);

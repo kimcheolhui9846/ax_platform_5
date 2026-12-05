@@ -312,6 +312,10 @@
 .saved > .muted { font-size: var(--text-sm); line-height: var(--text-sm-body-line); color: var(--color-faint); }
 .saved-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: flex-end; gap: var(--space-3); }
 .version-notice { display: flex; align-items: center; gap: var(--space-3); }
+/* 12.05 14: 마무리는 따로, 보완·다른 과제는 한 묶음(다음 행동). 마무리했으면 상태 글 */
+.next-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.next-actions > * { flex: 1 1 0; }
+.finish-status { font-weight: var(--font-medium); color: var(--color-muted); }
 
 /* 흐름 안내 */
 .guide { gap: var(--space-6); }

@@ -755,7 +755,7 @@ describe("작업 이름·삭제 대화상자", () => {
 
 describe("SavedMain", () => {
   const html = () =>
-    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+    renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished={false} steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
 
   it("버튼 줄 하나에 목록·다시 보기·내려받기 메뉴가 같이 있고, 세 갈래는 그 아래에 놓인다", () => {
     const out = html();
@@ -766,6 +766,14 @@ describe("SavedMain", () => {
     expect(group).toContain('class="download-menu stack8"');
     expect(group).not.toContain("시작");
     expect(out.indexOf("세 갈래 자리")).toBeGreaterThan(out.indexOf("saved-actions"));
+  });
+
+  it("저장한 결과 다시 보기가 맨 앞이고 주 버튼이다. 마무리한 뒤에는 주 버튼이 아니다(12.05 14)", () => {
+    const out = html();
+    expect(out.indexOf("저장한 결과 다시 보기")).toBeLessThan(out.indexOf("결과물 목록 보기"));
+    expect(out).toMatch(/class="btn primary"[^>]*>저장한 결과 다시 보기/);
+    const done = renderToString(<SavedMain task={makeTask()} version={makeVersionView()} finished steps={<p>세 갈래 자리</p>} onDocuments={noop} onOpen={noop} onDownload={noop} />);
+    expect(done).not.toContain("primary");
   });
 
   it("결과물 목록 보기는 주 버튼이 아니다", () => {
