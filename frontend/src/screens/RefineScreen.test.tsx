@@ -39,9 +39,27 @@ describe("RefineMain", () => {
     expect(props.onRefine).not.toHaveBeenCalled();
   });
 
+  it("보완 방법은 선택 목록(ul·li)이고 한 줄에 이름과 설명이 같이 있다(12.05 15)", () => {
+    const { tree } = drawMain();
+    const [list] = findAll(tree, "ul", (element) => element.props.className === "method-list");
+    expect(findAll(list, "li", () => true)).toHaveLength(items.length);
+    expect(findAll(list, "button", () => true)).toHaveLength(items.length);
+  });
+
+  it("결과로 돌아가기는 글자 버튼이고 요청 보내기와 따로다(12.05 15)", () => {
+    const { props, tree } = drawMain();
+    const back = button(tree, /결과로 돌아가기/);
+    expect(String(back.props.className)).toContain("textbtn");
+    click(back);
+    expect(props.onBack).toHaveBeenCalled();
+    expect(props.onRefine).not.toHaveBeenCalled();
+  });
+
   it("다른 보완 방법을 누르면 그 방법을 알린다", () => {
     const { props, tree } = drawMain();
     click(button(tree, /질문 더 받기/));
     expect(props.onItem).toHaveBeenCalledWith("deepen");
+    click(button(tree, /질문 이어 가기/));
+    expect(props.onItem).toHaveBeenCalledWith("continue");
   });
 });

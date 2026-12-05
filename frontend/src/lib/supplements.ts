@@ -35,6 +35,11 @@ export function supplementDraft(items: SupplementItem[]): Record<string, string>
   return Object.fromEntries(items.map((item) => [item.name, item.value ?? ""]));
 }
 
+/** [순수] 칸마다 보일 도구: 예시 넣기는 입력 중인 칸의 예시가 있을 때, 되돌리기는 값이 있을 때만(12.05 13). */
+export function fieldTools(item: Pick<SupplementItem, "name" | "example">, value: string, activeName: string | null): { showExample: boolean; showRevert: boolean } {
+  return { showExample: activeName === item.name && item.example !== "", showRevert: value.trim() !== "" };
+}
+
 /** [순수] 저장할 값. 앞뒤 공백을 지우고, 빈 글은 미확인(null)이다. */
 export function supplementValues(draft: Record<string, string>): Record<string, string | null> {
   return Object.fromEntries(Object.entries(draft).map(([name, text]) => [name, text.trim() === "" ? null : text.trim()]));

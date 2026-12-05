@@ -299,6 +299,7 @@
 /* 버튼 줄과 비공개 체크는 라벨 칸까지 가로로 쓰는 한 줄(왼쪽 정렬, 모자라면 줄바꿈) */
 .field-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--space-3) var(--space-4); }
 .field-actions { display: flex; gap: var(--space-2); }
+.field-actions:empty { display: none; }
 /* 모달 행동 줄(M02 1448:8756): 오른쪽 정렬, 주 행동 먼저, 사이 12 */
 .dialog-footer { position: sticky; bottom: calc(-1 * var(--space-8)); justify-content: flex-end; flex-wrap: wrap; background: var(--color-surface); padding-top: var(--space-3); }
 .dialog h2 + .muted, .dialog h2 + p { font-size: var(--text-md); line-height: var(--text-md-line); color: var(--color-muted); }
@@ -391,6 +392,18 @@
 /* 과제 고르기 목록과 보완 메뉴의 섹션 고르기 */
 .next-tasks { list-style: none; margin: 0; padding: 0; }
 .refine-section { width: 100%; }
+/* 12.05 15: 보완 방법은 선택 목록. 한 줄에 이름과 설명, 줄 사이에 선 */
+.method-list { list-style: none; margin: 0; padding: 0; border: var(--line-width) solid var(--color-line); border-radius: var(--radius-card); overflow: hidden; }
+.method-list > li + li { border-top: var(--line-width) solid var(--color-line-soft); }
+.method-item {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); width: 100%;
+  padding: var(--space-4) var(--space-5); border: 0; background: var(--color-surface); color: var(--color-ink); text-align: left;
+}
+.method-item:enabled:hover { background: var(--color-tint); }
+.method-item:focus-visible { outline: var(--focus-ring) solid var(--color-accent); outline-offset: calc(-1 * var(--focus-ring)); }
+.method-item:disabled { color: var(--color-on-disabled); }
+.method-name { font-size: var(--text-md); line-height: var(--text-md-line); font-weight: var(--font-medium); }
+.refine-back { align-self: flex-start; }
 
 /* 디자인 V3: 고르는 카드·목록 상자·입력 모양 */
 .next-tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); }

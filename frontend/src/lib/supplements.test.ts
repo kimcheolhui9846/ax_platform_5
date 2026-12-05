@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { SupplementItem } from "../api/types";
-import { ALL_FILLED_NOTE, appliedRows, panelAfter, supplementDraft, supplementStatus, supplementValues } from "./supplements";
+import { ALL_FILLED_NOTE, appliedRows, fieldTools, panelAfter, supplementDraft, supplementStatus, supplementValues } from "./supplements";
 
 const item = (name: string, label: string, value: string | null): SupplementItem => ({ name, label, example: "", value, private: false });
 
@@ -82,5 +82,18 @@ describe("panelAfter(보완 대화상자 단계)", () => {
   it("저장 중이 아닐 때 온 끝남 신호는 무시한다", () => {
     expect(panelAfter("open", { type: "settled", saved: true })).toBe("open");
     expect(panelAfter("closed", { type: "settled", saved: false })).toBe("closed");
+  });
+});
+
+describe("fieldTools", () => {
+  const withExample = { ...item("material", "소재", null), example: "면 100%" };
+  it("예시 넣기는 지금 입력 중인 칸(예시가 있는 칸)에만, 되돌리기는 값이 있는 칸에만 보인다(12.05 13)", () => {
+    expect(fieldTools(withExample, "", "material")).toEqual({ showExample: true, showRevert: false });
+    expect(fieldTools(withExample, "면", "material")).toEqual({ showExample: true, showRevert: true });
+    expect(fieldTools(withExample, "면", "size")).toEqual({ showExample: false, showRevert: true });
+    expect(fieldTools(item("size", "크기", null), "", "size")).toEqual({ showExample: false, showRevert: false });
+  });
+  it("공백뿐인 글은 값이 아니다", () => {
+    expect(fieldTools(withExample, "  ", "x").showRevert).toBe(false);
   });
 });

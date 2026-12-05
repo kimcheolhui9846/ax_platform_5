@@ -429,14 +429,12 @@ describe("SupplementForm", () => {
     expect(html).not.toMatch(/<input type="checkbox"[^>]*disabled=""/);
   });
 
-  it("예시 넣기·확인 전으로 버튼과 비공개 체크는 항목마다 한 줄 묶음(field-tools)에 같이 있다", () => {
-    const tools = html.match(/<div class="field-tools">.*?<\/label><\/div>/g) ?? [];
-    expect(tools).toHaveLength(2);
-    for (const tool of tools) {
-      expect(tool).toContain("예시 넣기");
-      expect(tool).toContain("확인 전으로");
-      expect(tool).toContain('class="privacy-toggle"');
-    }
+  it("처음에는 첫 칸(입력 중인 칸)에만 예시 넣기가 있고, 되돌리기는 값이 있는 칸에만 있다. 비공개 체크는 항목마다 묶음에 있다(12.05 13)", () => {
+    expect(html.match(/class="field-tools"/g)).toHaveLength(2);
+    expect(html.match(/예시 넣기/g)).toHaveLength(1);
+    expect(html.match(/>되돌리기</g)).toHaveLength(1);
+    expect(html).toContain('aria-label="소재 되돌리기"');
+    expect(html.match(/class="privacy-toggle"/g)).toHaveLength(2);
   });
 
   it("항목마다 AI에 보내지 않기 체크 칸이 있고, 비공개 항목은 체크돼 있다", () => {
@@ -447,11 +445,10 @@ describe("SupplementForm", () => {
     expect(hidden.match(/<input type="checkbox"[^>]*checked/g)).toHaveLength(1);
   });
 
-  it("항목마다 지금 값(미확인은 빈 칸)과 예시 넣기·확인 전으로", () => {
+  it("항목마다 지금 값(미확인은 빈 칸)", () => {
     expect(html).toContain('<h2 id="t">확인 전 정보를 채워 주세요</h2>');
     expect(html).toContain('value="면"');
     expect(html).toContain('placeholder="확인 전"');
-    expect(html.match(/확인 전으로/g)).toHaveLength(2);
   });
 
   it("열면 첫 입력칸에만 포커스가 간다", () => {
@@ -460,8 +457,10 @@ describe("SupplementForm", () => {
     expect(html).toMatch(/<input[^>]*id="t-material"[^>]*autofocus|<input[^>]*autofocus[^>]*id="t-material"/);
   });
 
-  it("예시가 없는 항목은 예시 넣기를 누를 수 없다", () => {
-    expect(html.match(/<button type="button" class="btn compact" disabled="">예시 넣기<\/button>/g)).toHaveLength(1);
+  it("예시가 없는 항목에는 예시 넣기를 두지 않는다", () => {
+    expect(html).not.toContain('disabled="">예시 넣기');
+    const noExample = renderToString(<SupplementForm titleId="t" items={[items[1], items[0]]} busy={false} onSave={noop} onCancel={noop} />);
+    expect(noExample).not.toContain("예시 넣기"); // 첫 칸(크기)은 예시가 없다
   });
 
   it("확인 전임을 알리고 저장·취소가 있다", () => {
